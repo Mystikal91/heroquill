@@ -14,7 +14,7 @@ import { updateEntry } from "../../homebrew/entries";
 import { levelRows, valueColumns } from "../../homebrew/levelTables";
 import { ui } from "../../i18n/ui";
 import type { UserPackRecord } from "../../storage/packs";
-import { entriesOfKind } from "../build/fields";
+import { entriesOfKindAnyEdition, studioEntriesOfKind, uniqueIds } from "../build/fields";
 import { CheckBox, ManyBox, NumberBox, SelectBox } from "./Controls";
 import { columnLabel } from "./LevelTables";
 import { fieldLabel, optionLabel } from "./labels";
@@ -153,7 +153,7 @@ export function SubclassCasting({ record, entry }: { record: UserPackRecord; ent
             <SelectBox
               label={fieldLabel("castList")}
               value={now.list}
-              options={entriesOfKind("class")}
+              options={studioEntriesOfKind("class")}
               onChange={(v) => write({ list: v ?? "srd51:class/wizard" })}
             />
             <NumberBox
@@ -168,10 +168,12 @@ export function SubclassCasting({ record, entry }: { record: UserPackRecord; ent
           <ManyBox
             label={fieldLabel("castSchools")}
             value={now.schools}
-            options={entriesOfKind("school").map((e) => ({
-              id: e.id.split("/")[1] ?? e.id,
-              label: e.label,
-            }))}
+            options={uniqueIds(
+              entriesOfKindAnyEdition("school").map((e) => ({
+                id: e.id.split("/")[1] ?? e.id,
+                label: e.label,
+              })),
+            )}
             onChange={(v) => write({ schools: v })}
           />
         </>

@@ -20,7 +20,7 @@ import {
 import { warningsFor } from "../../homebrew/warnings";
 import { ui } from "../../i18n/ui";
 import type { UserPackRecord } from "../../storage/packs";
-import { entriesOfKind } from "../build/fields";
+import { studioEntriesOfKind } from "../build/fields";
 import { PackPicker } from "./Arrange";
 import { ClassCasting, SubclassCasting } from "./Casting";
 import { NumberBox, SelectBox, TextBox, withCurrent } from "./Controls";
@@ -510,7 +510,7 @@ export function SpeciesTabs({
             <SelectBox
               label={ui("studio.parent")}
               value={entry.parent}
-              options={entriesOfKind("species")}
+              options={studioEntriesOfKind("species")}
               blank={ui("form.none")}
               onChange={(v) =>
                 apply(
@@ -791,7 +791,7 @@ export function ClassTabs({
             <SelectBox
               label={ui("studio.parent")}
               value={entry.parent}
-              options={entriesOfKind("class")}
+              options={studioEntriesOfKind("class")}
               blank={ui("form.none")}
               onChange={(v) =>
                 apply(

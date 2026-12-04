@@ -1,4 +1,5 @@
 import { character, content } from "../../app/store";
+import { currentEntry } from "../../app/studio";
 import { userPacks } from "../../app/userPacks";
 import { inRuleset, isBackgroundOf2024, offeredIn, subclassOf } from "../../engine/rulesets";
 import { ui } from "../../i18n/ui";
@@ -101,16 +102,38 @@ function editionOf(e: { id: string; data: Record<string, unknown> }): string | u
 
 /**
  * Entries of one kind of both editions, whatever the open character is: for the Studio, where a pack is
- * written for any table. Sorted by name; a name may come more than once (the Darkvision of each species),
+ * written for any table (only those of one edition when the entry being written says it is of that edition). Sorted by name; a name may come more than once (the Darkvision of each species),
  * and the Studio's picker groups them (see `sourceOf`).
  */
 export function entriesOfKindAnyEdition(kind: string) {
   const c = content.value;
   if (!c) return [];
+  // An entry written for one edition (its field Edition) points only at what that edition offers.
+  const ruleset = currentEntry()?.data.ruleset;
   return [...c.index.values()]
     .filter((e) => e.kind === kind)
+    .filter((e) => typeof ruleset !== "string" || offeredIn(e, ruleset))
     .map((e) => ({ id: e.id, label: c.name(e.id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+/**
+ * Entries of one kind of both editions for a menu of the Studio: a name that comes more than once says where each
+ * is from ("Elf (2024 · SRD)"), since a pack is written for any table and the open character has nothing to do with it.
+ */
+export function studioEntriesOfKind(kind: string) {
+  const list = entriesOfKindAnyEdition(kind);
+  const count = new Map<string, number>();
+  for (const o of list) count.set(o.label, (count.get(o.label) ?? 0) + 1);
+  return list.map((o) =>
+    (count.get(o.label) ?? 0) > 1 ? { ...o, label: `${o.label} (${sourceOf(o.id)})` } : o,
+  );
+}
+
+/** Each id once: a list made of slugs (a skill, a school) has the same one from both editions. */
+export function uniqueIds<T extends { id: string }>(list: T[]): T[] {
+  const seen = new Set<string>();
+  return list.filter((o) => !seen.has(o.id) && Boolean(seen.add(o.id)));
 }
 
 /** Where an entry is from, in a few words: its edition and its book ("2024 · SRD"). */

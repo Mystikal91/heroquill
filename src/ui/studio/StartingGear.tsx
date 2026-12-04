@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { STARTING_CATEGORIES } from "../../data/startingEquipment";
 import { ui } from "../../i18n/ui";
-import { entriesOfKind } from "../build/fields";
+import { studioEntriesOfKind } from "../build/fields";
 import { NumberBox, SelectBox, withCurrent } from "./Controls";
 import { proficiencyTargets } from "./Effects";
 import { optionLabel } from "./labels";
@@ -67,7 +67,7 @@ function PartRow({
           <SelectBox
             label={ui("studio.gear.itemField")}
             value={typeof part.item === "string" && part.item ? part.item : undefined}
-            options={withCurrent(entriesOfKind("item"), part.item)}
+            options={withCurrent(studioEntriesOfKind("item"), part.item)}
             blank="—"
             onChange={(v) => onChange({ ...part, item: v ?? "" })}
           />

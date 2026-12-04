@@ -11,7 +11,7 @@ import {
   effectFields,
 } from "../../homebrew/catalog";
 import { type UiKey, ui } from "../../i18n/ui";
-import { entriesOfKind } from "../build/fields";
+import { entriesOfKindAnyEdition, studioEntriesOfKind, uniqueIds } from "../build/fields";
 import {
   ChipPicker,
   FieldControl,
@@ -106,25 +106,29 @@ function choiceOptions(grants: string): { id: string; label: string }[] | undefi
   switch (grants) {
     case "proficiency":
     case "expertise": {
-      const skills = entriesOfKind("skill").map((e) => ({
-        id: `skill:${slug(e.id)}`,
-        label: e.label,
-      }));
+      const skills = uniqueIds(
+        entriesOfKindAnyEdition("skill").map((e) => ({
+          id: `skill:${slug(e.id)}`,
+          label: e.label,
+        })),
+      );
       if (grants === "expertise") return skills;
-      const others = entriesOfKind("proficiency").flatMap((e) => {
+      const others = entriesOfKindAnyEdition("proficiency").flatMap((e) => {
         const data = c.index.get(e.id)?.data as { category?: string; target?: string } | undefined;
         return data?.category && data.target && data.category !== "skill"
           ? [{ id: `${data.category}:${data.target}`, label: e.label }]
           : [];
       });
-      return [...skills, ...others];
+      return uniqueIds([...skills, ...others]);
     }
     case "language":
-      return entriesOfKind("language").map((e) => ({ id: slug(e.id), label: e.label }));
+      return uniqueIds(
+        entriesOfKindAnyEdition("language").map((e) => ({ id: slug(e.id), label: e.label })),
+      );
     case "spell":
-      return entriesOfKind("spell");
+      return studioEntriesOfKind("spell");
     case "trait":
-      return entriesOfKind("trait");
+      return studioEntriesOfKind("trait");
     case "abilityBonus":
     case "spellAbility":
       return ABILITIES.map((id) => ({ id, label: optionLabel(id) }));
@@ -146,29 +150,33 @@ export function proficiencyTargets(category: string): Option[] | undefined {
   const slug = (id: string) => id.split("/")[1] ?? id;
   switch (category) {
     case "skill":
-      return entriesOfKind("skill").map((e) => ({ id: slug(e.id), label: e.label }));
+      return uniqueIds(
+        entriesOfKindAnyEdition("skill").map((e) => ({ id: slug(e.id), label: e.label })),
+      );
     case "save":
       return ABILITIES.map((id) => ({ id, label: optionLabel(id) }));
     case "language":
-      return entriesOfKind("language").map((e) => ({ id: slug(e.id), label: e.label }));
+      return uniqueIds(
+        entriesOfKindAnyEdition("language").map((e) => ({ id: slug(e.id), label: e.label })),
+      );
     case "weapon":
     case "armor":
     case "tool": {
-      const all = entriesOfKind("proficiency").flatMap((e) => {
+      const all = entriesOfKindAnyEdition("proficiency").flatMap((e) => {
         const data = c.index.get(e.id)?.data as { category?: string; target?: string } | undefined;
         return data?.category === category && data.target
           ? [{ id: data.target, label: e.label }]
           : [];
       });
       // Weapons and armor come in groups (light armor, simple weapons) and one by one: the groups first, apart.
-      if (category === "tool") return all;
+      if (category === "tool") return uniqueIds(all);
       const groups = PROFICIENCY_GROUPS[category] ?? [];
       return [
         ...groups.flatMap((id) => {
           const o = all.find((x) => x.id === id);
           return o ? [{ ...o, group: ui("studio.profGroups") }] : [];
         }),
-        ...all
+        ...uniqueIds(all)
           .filter((o) => !groups.includes(o.id))
           .map((o) => ({ ...o, group: ui("studio.profSingles") })),
       ];

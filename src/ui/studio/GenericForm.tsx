@@ -4,7 +4,7 @@ import { DATA_FIELDS } from "../../homebrew/catalog";
 import { readTable, setTable, updateEntry } from "../../homebrew/entries";
 import { ui } from "../../i18n/ui";
 import type { UserPackRecord } from "../../storage/packs";
-import { entriesOfKind } from "../build/fields";
+import { studioEntriesOfKind } from "../build/fields";
 import { ClassCasting, SubclassCasting } from "./Casting";
 import { FieldControl, SelectBox, TextBox } from "./Controls";
 import { EffectList } from "./Effects";
@@ -71,7 +71,7 @@ export function GenericForm({ record, entry }: { record: UserPackRecord; entry: 
         <SelectBox
           label={ui("studio.parent")}
           value={entry.parent}
-          options={entriesOfKind(layout.parent)}
+          options={studioEntriesOfKind(layout.parent)}
           blank={ui("form.none")}
           onChange={(v) =>
             applyChange(

@@ -10,7 +10,7 @@ import {
   textFromClauses,
 } from "../../homebrew/requirement";
 import { ui } from "../../i18n/ui";
-import { entriesOfKind } from "../build/fields";
+import { studioEntriesOfKind } from "../build/fields";
 import { optionLabel } from "./labels";
 import { humanize } from "./labels";
 import { kindName } from "./names";
@@ -56,7 +56,7 @@ function knownWords(): Word[] {
   const flags = new Set<string>();
   if (c) {
     for (const kind of HELD_KINDS)
-      for (const e of entriesOfKind(kind))
+      for (const e of studioEntriesOfKind(kind))
         add({ id: e.id, label: e.label, hint: kindName({ kind, data: {} }) });
     for (const entry of c.index.values()) flagsOf(entry.effects, flags);
   }

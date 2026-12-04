@@ -10,7 +10,7 @@ import { addWord } from "../../homebrew/words";
 import { type UiKey, ui } from "../../i18n/ui";
 import { feetFrom, feetTo, poundsTo } from "../../i18n/units";
 import { damageSlug } from "../../storage/packs";
-import { entriesOfKind, entriesOfKindAnyEdition, sourceOf } from "../build/fields";
+import { entriesOfKindAnyEdition, sourceOf, uniqueIds } from "../build/fields";
 import { originsOf } from "../rules/Variants";
 import { EffectList, proficiencyTargets } from "./Effects";
 import { HelpMark, Helped, NoHelp, fieldHelp } from "./Help";
@@ -882,10 +882,12 @@ function PlainFieldControl({
       );
     }
     case "slug": {
-      const options = entriesOfKind(type.kind).map((e) => ({
-        id: e.id.split("/")[1] ?? e.id,
-        label: e.label,
-      }));
+      const options = uniqueIds(
+        entriesOfKindAnyEdition(type.kind).map((e) => ({
+          id: e.id.split("/")[1] ?? e.id,
+          label: e.label,
+        })),
+      );
       return (
         <SelectBox
           label={label}

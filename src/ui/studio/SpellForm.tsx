@@ -5,7 +5,7 @@ import { setText, updateEntry } from "../../homebrew/entries";
 import { addWord } from "../../homebrew/words";
 import { ui } from "../../i18n/ui";
 import type { UserPackRecord } from "../../storage/packs";
-import { entriesOfKind } from "../build/fields";
+import { entriesOfKindAnyEdition, studioEntriesOfKind, uniqueIds } from "../build/fields";
 import { CheckBox, FieldControl, ManyBox, NumberBox, SelectBox, TextBox } from "./Controls";
 import { fieldHelp } from "./Help";
 import { fieldLabel } from "./labels";
@@ -51,10 +51,12 @@ function useSpell(record: UserPackRecord, entry: Entry) {
 /** The level and the school of a spell. */
 export function SpellLevelSchool({ record, entry }: Props) {
   const { data, writeData } = useSpell(record, entry);
-  const schools = entriesOfKind("school").map((e) => ({
-    id: e.id.split("/")[1] ?? e.id,
-    label: e.label,
-  }));
+  const schools = uniqueIds(
+    entriesOfKindAnyEdition("school").map((e) => ({
+      id: e.id.split("/")[1] ?? e.id,
+      label: e.label,
+    })),
+  );
   return (
     <div class="studio-grid">
       <SelectBox
@@ -226,7 +228,7 @@ export function SpellClasses({ record, entry }: Props) {
     <ManyBox
       label={ui("hb.f.classes")}
       value={Array.isArray(data.classes) ? (data.classes as string[]) : []}
-      options={entriesOfKind("class")}
+      options={studioEntriesOfKind("class")}
       onChange={(v) => writeData("classes", v)}
     />
   );
