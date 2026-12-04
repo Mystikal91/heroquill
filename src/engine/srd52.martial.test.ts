@@ -204,6 +204,40 @@ describe("a 2024 Rogue", () => {
     expect(pick?.options).not.toContain("srd52:item/longbow");
   });
 
+  it("is offered a mastery only of a weapon it is proficient with, whatever writes the choice", () => {
+    // A book's feat that offers the mastery of any weapon (as an Aurora feat writes it), to a wizard: simple weapons only.
+    const weapons = [...bothIndex.values()]
+      .filter((e) => e.kind === "item" && e.id.startsWith("srd52:") && e.data.weapon)
+      .map((e) => e.id);
+    const feat = {
+      id: "imp1:feat/drill",
+      kind: "feat",
+      effects: [{ type: "choice", id: "m", choose: 1, grants: "mastery", from: weapons }],
+      data: {},
+    } as const;
+    const index = new Map([...bothIndex, [feat.id, feat as never]]);
+    const wizard = make("wizard", 1);
+    wizard.feats = [feat.id];
+    const offered = (c: Character) =>
+      deriveSheet(c, index).choices.find((p) => p.source === feat.id)?.options ?? [];
+    expect(offered(wizard)).toContain("srd52:item/dagger");
+    expect(offered(wizard)).not.toContain("srd52:item/longsword");
+    // A pick made before stays.
+    wizard.selections[`${feat.id}/m`] = ["srd52:item/longsword"];
+    expect(offered(wizard)).toContain("srd52:item/longsword");
+    // A fighter is proficient with every weapon.
+    const fighter = make("fighter", 1);
+    fighter.feats = [feat.id];
+    expect(offered(fighter)).toHaveLength(weapons.length);
+    // The martial weapons a second class brings count: a wizard who takes a level of fighter masters a longsword.
+    const both = make("wizard", 1);
+    both.classes.push({ classId: "srd52:class/fighter", level: 1 });
+    const masteries = deriveSheet(both, bothIndex).choices.find(
+      (p) => p.key === "srd52:feature/fighter-weapon-mastery/masteries",
+    );
+    expect(masteries?.options).toContain("srd52:item/longsword");
+  });
+
   it("treats a low die as 10 on skills (Reliable Talent) and is proficient in Wisdom and Charisma saves", () => {
     expect(sheetOf(make("rogue", 6)).proficientSkillFloor).toBe(0);
     expect(sheetOf(make("rogue", 7)).proficientSkillFloor).toBe(10);

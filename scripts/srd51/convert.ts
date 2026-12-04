@@ -828,10 +828,8 @@ function convertItems(raw: RawSource): Converted {
     }
 
     entries.push({ id: id("item", e.index), kind: "item", effects: [], data });
-    strings[`${e.index}.name`] =
-      e.quantity !== undefined && e.gear_category?.index === "ammunition"
-        ? `${e.name} (${e.quantity})`
-        : e.name;
+    // Ammunition is counted in pieces (a line of 20 arrows): its name carries no count.
+    strings[`${e.index}.name`] = e.name;
     if (e.desc) strings[`${e.index}.desc`] = text(e.desc) ?? "";
     if (e.special) strings[`${e.index}.special`] = text(e.special) ?? "";
   }

@@ -7,7 +7,7 @@ import type { BoardSlot } from "./slots";
 import type { FeatureSetting } from "./uses";
 import { uuid } from "./uuid";
 
-export const CHARACTER_SCHEMA_VERSION = 6;
+export const CHARACTER_SCHEMA_VERSION = 7;
 
 /** How ability scores were generated. Only `manual` has no constraints on the numbers. */
 export type AbilityMethod = "manual" | "standard" | "pointbuy" | "roll";
@@ -172,11 +172,6 @@ export interface InventoryItem {
   itemId: string;
   quantity: number;
   equipped: boolean;
-  /**
-   * For an item sold in bundles ("Arrows (20)"): how many pieces of the bundle in use are gone. The line goes
-   * down by one bundle when the last piece of it is used. Absent means none.
-   */
-  spent?: number | undefined;
   /** The place of the board it is worn or held in (see `engine/slots.ts`); when it has none, the first that fits. */
   slot?: BoardSlot | undefined;
   /** An item of the player's own, with no entry in any pack: `itemId` is only a key. Weight is in pounds. */

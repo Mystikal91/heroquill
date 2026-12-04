@@ -13,12 +13,26 @@ describe("parseCharacter", () => {
     expect(parseCharacter(JSON.parse(JSON.stringify(c)))).toEqual(c);
   });
 
-  it("keeps the arrows shot from a bundle, and refuses a negative count", () => {
-    const c = createCharacter("srd52");
-    c.inventory = [{ itemId: "srd52:item/arrows", quantity: 1, equipped: false, spent: 3 }];
-    expect(parseCharacter(JSON.parse(JSON.stringify(c))).inventory[0]?.spent).toBe(3);
-    c.inventory = [{ itemId: "srd52:item/arrows", quantity: 1, equipped: false, spent: -1 }];
-    expect(() => parseCharacter(JSON.parse(JSON.stringify(c)))).toThrow(CharacterParseError);
+  it("turns the bundles of ammunition of version 6 into pieces", () => {
+    const line = (itemId: string, quantity: number) => ({ itemId, quantity, equipped: false });
+    const v6 = {
+      ...createCharacter("srd52"),
+      schemaVersion: 6,
+      inventory: [
+        line("srd52:item/arrows", 2),
+        line("srd51:item/blowgun-needle", 1),
+        line("srd52:item/bullets-firearm", 3),
+        // up to 1.26 the inventory held pieces: a count of a whole bundle or more is left as it is
+        line("srd51:item/crossbow-bolt", 20),
+        line("srd51:item/arrow", 25),
+        line("srd51:item/sling-bullet", 21),
+        line("srd52:item/torch", 10),
+        { ...line("srd52:item/arrows", 3), custom: { name: "Arrows" } },
+      ],
+    };
+    expect(parseCharacter(JSON.parse(JSON.stringify(v6))).inventory.map((i) => i.quantity)).toEqual(
+      [40, 50, 30, 20, 25, 21, 10, 3],
+    );
   });
 
   it("keeps the deity the player picked", () => {

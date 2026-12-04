@@ -1272,7 +1272,8 @@ function convertProperties(raw: RawSource): Converted {
 
 /**
  * The pieces of a bundle: the 2024 table lists ammunition as one entry ("Arrows", 1 GP) that is a
- * bundle of this many pieces, as the 2014 items ("Arrow (20)") already are.
+ * bundle of this many pieces, as the 2014 items are. The price and the weight are the bundle's; the
+ * inventory counts pieces.
  */
 const BUNDLES: Record<string, number> = {
   arrows: 20,
@@ -1381,8 +1382,8 @@ function convertEquipment(raw: RawSource): Converted {
     }
 
     entries.push({ id: id("item", e.index), kind: "item", effects: [], data });
-    const bundle = BUNDLES[e.index];
-    strings[`${e.index}.name`] = bundle ? `${e.name} (${bundle})` : e.name;
+    // Ammunition is counted in pieces (a line of 20 arrows): its name carries no count.
+    strings[`${e.index}.name`] = e.name;
     if (e.description) strings[`${e.index}.desc`] = text(e.description);
   }
   return { entries, strings };

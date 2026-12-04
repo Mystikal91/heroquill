@@ -1,5 +1,5 @@
 import { houseRules } from "../../app/houseRules";
-import { updateCharacter } from "../../app/store";
+import { sheet, updateCharacter } from "../../app/store";
 import { cryptoRandomInt } from "../../engine/dice";
 import { averageHp } from "../../engine/levelUp";
 import { ui } from "../../i18n/ui";
@@ -41,7 +41,13 @@ export function HpRolls({
       change(next);
       cl.hpRolls = next;
     });
+
   const roll = () => 1 + cryptoRandomInt(hitDie);
+  const conMod = sheet.value?.abilities.con.modifier ?? 0;
+  const valueAt = (l: number) => rolls?.[l - 1] ?? average;
+  const gained = (die: number) => Math.max(1, die + conMod);
+  const total =
+    (first ? gained(hitDie) : 0) + levels.reduce((sum, l) => sum + gained(valueAt(l)), 0);
 
   return (
     <fieldset class="hp-rolls">
@@ -49,35 +55,83 @@ export function HpRolls({
       <p class="muted">
         {ui(first ? "class.hpHint" : "class.hpHintMore", { die: hitDie, average })}
       </p>
-      <div class="hp-rolls-grid">
-        {levels.map((l) => (
-          <label key={l} class="hp-roll">
-            <span>{ui("class.hpLevel", { level: l })}</span>
-            <input
-              type="number"
-              min={1}
-              max={hitDie}
-              value={rolls?.[l - 1] ?? average}
-              onInput={(e) => {
-                if (e.currentTarget.value === "") return;
-                const value = Math.min(
-                  hitDie,
-                  Math.max(1, Number.parseInt(e.currentTarget.value, 10) || average),
-                );
-                set((next) => {
-                  next[l - 1] = value;
-                });
-              }}
-              onBlur={(e) => {
-                e.currentTarget.value = String(rolls?.[l - 1] ?? average);
-              }}
-            />
-          </label>
-        ))}
-      </div>
-      <div class="btn-row">
+      <table class="hp-rolls-table">
+        <thead>
+          <tr>
+            <th scope="col">{ui("form.level")}</th>
+            <th scope="col">d{hitDie}</th>
+            <th scope="col">
+              <span class="sr-only">{ui("play.roll")}</span>
+            </th>
+            <th scope="col">{ui("levelUp.hp")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {/* The very first level: the whole die, nothing to roll. */}
+          {first && (
+            <tr class="hp-rolls-fixed">
+              <th scope="row">1</th>
+              <td>{hitDie}</td>
+              <td class="muted">{ui("class.hpMax")}</td>
+              <td>+{gained(hitDie)}</td>
+            </tr>
+          )}
+          {levels.map((l) => (
+            <tr key={l}>
+              <th scope="row">{l}</th>
+              <td>
+                <input
+                  type="number"
+                  min={1}
+                  max={hitDie}
+                  aria-label={ui("class.hpDieAt", { die: hitDie, level: l })}
+                  value={valueAt(l)}
+                  onInput={(e) => {
+                    if (e.currentTarget.value === "") return;
+                    const value = Math.min(
+                      hitDie,
+                      Math.max(1, Number.parseInt(e.currentTarget.value, 10) || average),
+                    );
+                    set((next) => {
+                      next[l - 1] = value;
+                    });
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.value = String(valueAt(l));
+                  }}
+                />
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="secondary hp-roll-one"
+                  aria-label={ui("class.hpRollAt", { die: hitDie, level: l })}
+                  onClick={() =>
+                    set((next) => {
+                      next[l - 1] = roll();
+                    })
+                  }
+                >
+                  {ui("play.roll")}
+                </button>
+              </td>
+              <td>+{gained(valueAt(l))}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colSpan={3}>
+              {ui("class.hpTotal")}
+            </th>
+            <td>{total}</td>
+          </tr>
+        </tfoot>
+      </table>
+      <div class="hp-rolls-actions">
         <button
           type="button"
+          class="secondary"
           onClick={() =>
             set((next) => {
               for (const l of levels) next[l - 1] = roll();

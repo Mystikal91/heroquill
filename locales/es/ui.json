@@ -3081,11 +3081,15 @@
   "fd.damageImmunities": "Inmunidades al daño",
   "fdhelp.requires": "Escrito como lo escribe Aurora, con los identificadores de las entradas: una coma para «y», || para «o», ! para «no», [level:4] para un nivel y [str:13] para una puntuación. En una dote o una opción, si está rellenado, sustituye a los Requisitos de la pestaña principal.",
   "studio.variant": "Variante",
-  "inv.piecesLeft": "quedan {count}",
   "choice.originLanguages": "Idiomas: el común y dos idiomas estándar",
   "class.hpHint": "Cada nivel después del primero añade un d{die}: la media, {average}, si no lo tiras. Tira aquí o escribe lo que digan tus dados.",
-  "class.hpLevel": "Nivel {level}",
   "class.hpRollAll": "Tirar todos los d{die}",
   "class.hpAverageAll": "Tomar la media ({average})",
-  "class.hpHintMore": "Cada nivel de esta clase añade un d{die}: la media, {average}, si no lo tiras. Tira aquí o escribe lo que digan tus dados."
+  "class.hpHintMore": "Cada nivel de esta clase añade un d{die}: la media, {average}, si no lo tiras. Tira aquí o escribe lo que digan tus dados.",
+  "picker.bundle": "En lotes de {count}",
+  "class.hpMax": "máximo",
+  "class.hpDieAt": "d{die} del nivel {level}",
+  "class.hpRollAt": "Tirar el d{die} del nivel {level}",
+  "class.hpTotal": "De esta clase",
+  "inv.perBundle": "cada {count}"
 }

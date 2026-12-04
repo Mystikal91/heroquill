@@ -54,6 +54,11 @@ interface Input {
   levelOf?: (source: string) => number;
   /** The character's edition: an open choice lists only the feats of that edition's SRD and of added packs. */
   ruleset?: string;
+  /**
+   * Proficiencies the character has outside the entries walked (`weapon:martial-weapons`): those of a class taken as
+   * a second one, which derive adds afterwards. A choice of weapon masteries counts them.
+   */
+  proficientIn?: readonly string[];
 }
 
 /** The id without the number that makes it unique within its pack. */
@@ -218,7 +223,7 @@ export function collectEffects(entries: Entry[], input: Input, alsoHeld: string[
 
 function walkEffects(
   entries: Entry[],
-  { index, selections, warnings, levelOf, ruleset }: Input,
+  { index, selections, warnings, levelOf, ruleset, proficientIn }: Input,
   held: ReadonlySet<string>,
 ): Collected & { seen: Set<string>; gated: boolean } {
   const effects: Effect[] = [];
@@ -244,7 +249,17 @@ function walkEffects(
   // another" means another, so a later increase of the same entry cannot pick the same one.
   const taken = new Map<string, Set<string>>();
 
+  // A choice of weapon masteries is resolved last, when every weapon proficiency is known: the 2024 rules give
+  // the mastery of a kind of weapon the character is proficient with. A mastery grants no proficiency, so waiting
+  // changes nothing else.
+  const lateMasteries: [ChoiceEffect, string][] = [];
+  let late = false;
+
   const resolve = (choice: ChoiceEffect, source: string) => {
+    if (choice.grants === "mastery" && !late) {
+      lateMasteries.push([choice, source]);
+      return;
+    }
     const key = `${source}/${choice.id}`;
     const selected: string[] = [];
     const used = choice.grants === "abilityBonus" ? taken.get(source) : undefined;
@@ -260,7 +275,14 @@ function walkEffects(
             ),
           )
         : undefined;
-    const options = spoken ? all.filter((o) => !spoken.has(o) || picks.includes(o)) : all;
+    // A weapon the character is not proficient with is not offered for a mastery, though a pick made before stays.
+    const trained =
+      choice.grants === "mastery" ? weaponProficiencies(effects, proficientIn) : undefined;
+    const options = all.filter(
+      (o) =>
+        picks.includes(o) ||
+        ((!spoken || !spoken.has(o)) && (!trained || proficientWith(index.get(o), trained))),
+    );
     for (const picked of picks) {
       // An entry that was numbered differently when the pack was imported again (`charisma-2`
       // became `charisma-11`) is the one option of the choice with the same name.
@@ -313,5 +335,28 @@ function walkEffects(
   };
 
   for (const entry of entries) for (const effect of entry.effects) apply(effect, entry.id);
+  late = true;
+  for (const [choice, source] of lateMasteries) resolve(choice, source);
   return { effects, sourced, choices, seen, gated };
+}
+
+/** The weapon proficiencies among some effects, as the keys items write (`weapon:martial-weapons`). */
+function weaponProficiencies(
+  effects: readonly Effect[],
+  more: readonly string[] = [],
+): Set<string> {
+  return new Set([
+    ...effects.flatMap((e) =>
+      e.type === "proficiency" && e.category === "weapon" ? [`weapon:${e.target}`] : [],
+    ),
+    ...more.filter((k) => k.startsWith("weapon:")),
+  ]);
+}
+
+/** Whether a weapon is one of a kind the character is proficient with; an item that names none is. */
+function proficientWith(entry: Entry | undefined, held: ReadonlySet<string>): boolean {
+  const keys = (entry?.data as { weapon?: { proficiency?: unknown } } | undefined)?.weapon
+    ?.proficiency;
+  if (!Array.isArray(keys) || keys.length === 0) return true;
+  return keys.some((k) => typeof k === "string" && held.has(k));
 }

@@ -3081,11 +3081,15 @@
   "fd.damageImmunities": "Damage Immunities",
   "fdhelp.requires": "Written as Aurora writes it, with the ids of the entries: a comma for “and”, || for “or”, ! for “not”, [level:4] for a level and [str:13] for a score. For a feat or an option, when it is filled it takes the place of the Requirements of the main tab.",
   "studio.variant": "Variant",
-  "inv.piecesLeft": "{count} left",
   "choice.originLanguages": "Languages: Common and two Standard languages",
   "class.hpHint": "Each level after the first adds a d{die}: the average, {average}, unless you roll it. Roll here or write what your dice say.",
-  "class.hpLevel": "Level {level}",
   "class.hpRollAll": "Roll every d{die}",
   "class.hpAverageAll": "Take the average ({average})",
-  "class.hpHintMore": "Each level of this class adds a d{die}: the average, {average}, unless you roll it. Roll here or write what your dice say."
+  "class.hpHintMore": "Each level of this class adds a d{die}: the average, {average}, unless you roll it. Roll here or write what your dice say.",
+  "picker.bundle": "Sold by {count}",
+  "class.hpMax": "highest",
+  "class.hpDieAt": "d{die} of level {level}",
+  "class.hpRollAt": "Roll the d{die} of level {level}",
+  "class.hpTotal": "From this class",
+  "inv.perBundle": "per {count}"
 }

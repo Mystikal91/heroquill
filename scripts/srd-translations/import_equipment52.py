@@ -138,6 +138,10 @@ def run(lang: str) -> None:
     target = ROOT / f"locales/{lang}/srd52/items.json"
     existing = json.loads(target.read_text(encoding="utf-8")) if target.exists() else {}
     existing.update(out)
+    # Ammunition is counted in pieces (an inventory line of 20 arrows): its name carries no count.
+    for slug in ("arrows", "bolts", "bullets-firearm", "bullets-sling", "needles"):
+        if f"{slug}.name" in existing:
+            existing[f"{slug}.name"] = re.sub(r"\s*\(\d+\)$", "", existing[f"{slug}.name"])
     target.write_text(json.dumps(existing, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{lang}: {len(secs)} sections, {len(written_names)} with a description, {kept} names from 5.1, {len(dropped)} left English")
     print("  names from the weapons table or a section with the same price:", by_table)

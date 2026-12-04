@@ -188,7 +188,7 @@ describe("character migration", () => {
     };
     const upgraded = parseCharacter(v1);
     expect(upgraded).toMatchObject({
-      schemaVersion: 6,
+      schemaVersion: 7,
       feats: [],
       story: { ideals: "", notes: "" },
       spells: {},

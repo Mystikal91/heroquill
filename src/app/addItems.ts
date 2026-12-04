@@ -1,18 +1,27 @@
 import type { InventoryItem } from "../engine/character";
 import { NO_COINS } from "../engine/coins";
-import { addToInventory, newCustomItemId, packContents, priceOf } from "../engine/gear";
+import {
+  addToInventory,
+  bundleSizeOf,
+  newCustomItemId,
+  packContents,
+  priceOf,
+} from "../engine/gear";
 import { spendFromPurse } from "./purse";
 import { noteRecentItem } from "./recentItems";
 import { character, content, updateCharacter } from "./store";
 
-/** Puts items in the inventory: a pack adds everything it holds, ammunition and the rest as they are. */
+/**
+ * Puts items in the inventory: a pack adds everything it holds, ammunition the pieces of the bundles the book sells
+ * (one "Arrows" is 20 arrows), the rest as they are.
+ */
 export function addItem(itemId: string, quantity = 1) {
   const entry = content.value?.index.get(itemId);
   const parts = entry ? packContents(entry) : [];
   updateCharacter((d) => {
     if (parts.length > 0)
       for (const part of parts) addToInventory(d.inventory, part.item, part.quantity * quantity);
-    else addToInventory(d.inventory, itemId, quantity);
+    else addToInventory(d.inventory, itemId, quantity * bundleSizeOf(entry));
   });
   noteRecentItem(itemId);
 }
@@ -44,12 +53,13 @@ export function buyItem(itemId: string, quantity = 1) {
   };
 }
 
-/** Takes back some of what `addItem` put (the line goes with the last one). */
+/** Takes back some of what `addItem` put, a bundle of ammunition at a time (the line goes with the last one). */
 export function removeSome(itemId: string, quantity = 1) {
+  const bundle = bundleSizeOf(content.value?.index.get(itemId));
   updateCharacter((d) => {
     const found = d.inventory.find((i) => i.itemId === itemId);
     if (!found) return;
-    found.quantity -= quantity;
+    found.quantity -= quantity * bundle;
     if (found.quantity <= 0) d.inventory = d.inventory.filter((i) => i !== found);
   });
 }

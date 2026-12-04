@@ -38,24 +38,13 @@ export function itemKind(entry: Entry): ItemKind {
 }
 
 /**
- * How many of an item a starting equipment line puts in the inventory. The rules count pieces
- * ("20 arrows") and the items are the bundles the book sells ("Arrow (20)", one line of 20), so a
- * count of ammunition becomes that many bundles; anything else is taken as it is.
+ * How many pieces the book sells together, at the price and weight of the item: 20 arrows for 1 gp, 1 for anything
+ * not sold in bundles. The inventory counts pieces (a line of 20 arrows, one used at a time), so buying one of the
+ * item adds a whole bundle and a piece weighs the bundle's weight divided by this.
  */
-export function startingQuantity(entry: Entry | undefined, quantity: number): number {
-  const size = bundleSizeOf(entry);
-  return size > 1 ? Math.max(1, Math.round(quantity / size)) : quantity;
-}
-
-/** How many pieces one of an item holds: 20 for "Arrows (20)", 1 for anything not sold in bundles. */
 export function bundleSizeOf(entry: Entry | undefined): number {
   const size = (entry?.data as { gear?: { bundleSize?: unknown } } | undefined)?.gear?.bundleSize;
   return typeof size === "number" && Number.isInteger(size) && size > 1 ? size : 1;
-}
-
-/** The pieces left in a line of bundles: three bundles of 20 with 5 arrows shot are 55. */
-export function piecesLeft(item: InventoryItem, bundle: number): number {
-  return item.quantity * bundle - Math.min(item.spent ?? 0, bundle - 1);
 }
 
 /** Adds what an entry hands out without a choice; a pack adds everything it holds instead of itself. */
@@ -66,8 +55,7 @@ export function addStartingItems(
 ): void {
   for (const { item, quantity } of items) {
     const contents = packContents(index.get(item) ?? ({ data: {} } as Entry));
-    if (contents.length === 0)
-      addToInventory(inventory, item, startingQuantity(index.get(item), quantity));
+    if (contents.length === 0) addToInventory(inventory, item, quantity);
     else
       for (const part of contents) addToInventory(inventory, part.item, part.quantity * quantity);
   }
@@ -84,22 +72,11 @@ export function healingOf(entry: Entry | undefined): string | undefined {
   return typeof use?.heal === "string" ? use.heal : undefined;
 }
 
-/**
- * Uses up one of an item: the line goes when the last one is used. False if there is none. An item sold in
- * bundles (`bundle` pieces each, see `bundleSizeOf`) loses one piece: a bundle goes when its last piece does.
- */
-export function useOne(inventory: InventoryItem[], itemId: string, bundle = 1): boolean {
+/** Uses up one of an item: the line goes when the last one is used. False if there is none. */
+export function useOne(inventory: InventoryItem[], itemId: string): boolean {
   const index = inventory.findIndex((i) => i.itemId === itemId);
   const item = inventory[index];
   if (!item) return false;
-  if (bundle > 1) {
-    const spent = (item.spent ?? 0) + 1;
-    if (spent < bundle) {
-      item.spent = spent;
-      return true;
-    }
-    item.spent = undefined;
-  }
   if (item.quantity > 1) item.quantity -= 1;
   else inventory.splice(index, 1);
   return true;

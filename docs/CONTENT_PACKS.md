@@ -158,8 +158,10 @@ Some data fields are not effects:
 - `replaces` of a feature: ids of the features it makes obsolete (the earlier steps of an improving feature). They are hidden
   from the sheet while the character has the new one, unless the person turns them back on.
 - `hiddenByDefault: true` on a feature, trait or feat keeps it off the sheet unless the person turns it on (its effects apply).
-- `gear.bundleSize` on an item (ammunition): how many pieces one unit holds; starting equipment counts pieces and the
-  inventory bundles.
+- `gear.bundleSize` on an item (ammunition): how many pieces the book sells together, at the item's `cost` and `weight`.
+  The inventory counts pieces: adding or buying one of the item puts that many pieces, and a piece weighs the weight
+  divided by it. Before 1.45 the inventory counted bundles: a character saved then keeps the count of a pack's own
+  ammunition as it was (the SRD's is converted), so the person may need to correct it once.
 
 The features of the SRD get theirs from `scripts/srd51/effects.ts`; a feature that offers options
 (a fighting style) has a `choice` over its child features. Class features and subclass features

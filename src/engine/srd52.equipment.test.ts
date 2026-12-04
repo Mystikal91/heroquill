@@ -47,7 +47,7 @@ describe("2024 equipment", () => {
     expect(shield).toMatchObject({ category: "shield", base: 2 });
   });
 
-  it("counts ammunition in bundles, like the 2014 items", () => {
+  it("sells ammunition in bundles, like the 2014 items", () => {
     const arrows = bothIndex.get("srd52:item/arrows");
     expect((arrows?.data.gear as { bundleSize?: number }).bundleSize).toBe(20);
   });
@@ -71,12 +71,12 @@ describe("2024 equipment", () => {
     expect(resolveStarting(fighter().choices, noPicks()).complete).toBe(false);
   });
 
-  it("opens a pack into what it holds and turns 20 arrows into one bundle", () => {
+  it("opens a pack into what it holds and counts the arrows one by one", () => {
     const b = resolveStarting(fighter().choices, { options: [1], items: {} });
     const inventory: { itemId: string; quantity: number; equipped?: boolean }[] = [];
     addStartingItems(inventory as never, bothIndex, b.items);
     const quantity = (id: string) => inventory.find((i) => i.itemId === id)?.quantity;
-    expect(quantity("srd52:item/arrows")).toBe(1);
+    expect(quantity("srd52:item/arrows")).toBe(20);
     expect(quantity("srd52:item/torch")).toBe(10);
     expect(quantity("srd52:item/dungeoneer-pack")).toBeUndefined();
     expect(b.gold).toBe(11);

@@ -18,7 +18,7 @@ import {
   exhaustionLevel,
   exhaustionMode,
 } from "../engine/exhaustion";
-import { bundleSizeOf, healingOf, useOne } from "../engine/gear";
+import { healingOf, useOne } from "../engine/gear";
 import { exhaustionRuleset } from "../engine/houseRules";
 import {
   applyDamage,
@@ -456,10 +456,8 @@ export function useItem(itemId: string) {
   if (!c || !found) return;
   const name = found.custom?.name ?? c.name(itemId);
   const heal = healingOf(c.index.get(itemId));
-  // Ammunition sold in bundles ("Arrows (20)") goes one piece at a time.
-  const bundle = found.custom ? 1 : bundleSizeOf(c.index.get(itemId));
   updateCharacter((draft) => {
-    useOne(draft.inventory, itemId, bundle);
+    useOne(draft.inventory, itemId);
   });
   const v = vitals();
   const roll = heal && v ? rollDiceText(name, heal) : undefined;

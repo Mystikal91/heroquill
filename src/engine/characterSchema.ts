@@ -21,7 +21,6 @@ const InventoryItemSchema = v.object({
   itemId: v.string(),
   quantity: v.pipe(v.number(), v.integer(), v.minValue(1)),
   equipped: v.boolean(),
-  spent: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
   slot: v.optional(v.picklist(BOARD_SLOTS)),
   custom: v.optional(
     v.object({
@@ -228,7 +227,40 @@ const migrations: Record<number, (doc: Record<string, unknown>) => Record<string
   4: (doc) => ({ ...doc, story: createStory() }),
   // 5 -> 6: feats, taken in place of ability score improvements.
   5: (doc) => ({ ...doc, feats: [] }),
+  // 6 -> 7: ammunition counted in pieces, not in the bundles the book sells (one "Arrow (20)" becomes 20 arrows).
+  6: (doc) => ({ ...doc, inventory: ammunitionInPieces(doc.inventory) }),
 };
+
+/**
+ * The ammunition of the SRD that version 6 counted in bundles, with the pieces of one. Fixed: the pieces of a bundle
+ * as the data had them when the migration was written (`gear.bundleSize`), so it never changes.
+ */
+const BUNDLED_IN_V6: Record<string, number> = {
+  "srd51:item/arrow": 20,
+  "srd51:item/blowgun-needle": 50,
+  "srd51:item/crossbow-bolt": 20,
+  "srd51:item/sling-bullet": 20,
+  "srd52:item/arrows": 20,
+  "srd52:item/bolts": 20,
+  "srd52:item/bullets-firearm": 10,
+  "srd52:item/bullets-sling": 20,
+  "srd52:item/needles": 50,
+};
+
+function ammunitionInPieces(inventory: unknown): unknown {
+  if (!Array.isArray(inventory)) return inventory;
+  return inventory.map((raw) => {
+    const item = raw as { itemId?: unknown; quantity?: unknown; custom?: unknown };
+    const size = typeof item.itemId === "string" ? BUNDLED_IN_V6[item.itemId] : undefined;
+    if (!size || item.custom || typeof item.quantity !== "number") return raw;
+    // Up to 1.26 the inventory held pieces (the starting equipment put 20 arrows, "Use" took one off); from 1.27 it
+    // held bundles, in practice one to three. A count of a whole bundle or more is taken as pieces (twenty bundles,
+    // 400 arrows, is not believable); a smaller one as bundles. An old count of fewer pieces than a bundle (12 arrows
+    // left of 20) cannot be told from bundles and is multiplied: the one case this guess gets wrong.
+    if (item.quantity >= size) return raw;
+    return { ...item, quantity: item.quantity * size };
+  });
+}
 
 export class CharacterParseError extends Error {}
 

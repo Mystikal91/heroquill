@@ -416,7 +416,17 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
       ...(starting?.entry ? [starting.entry] : []),
       ...reached,
     ],
-    { index, selections: character.selections, warnings, levelOf, ruleset: character.ruleset },
+    {
+      index,
+      selections: character.selections,
+      warnings,
+      levelOf,
+      ruleset: character.ruleset,
+      // The weapons a second class brings count for the masteries it offers (added to the sheet below).
+      proficientIn: others.flatMap(({ entry }) =>
+        entry ? classData(entry).multiclassing.proficiencies : [],
+      ),
+    },
     [
       ...character.classes.flatMap((cl) => [cl.classId, cl.subclassId ?? ""]),
       ...Object.values(character.choices),

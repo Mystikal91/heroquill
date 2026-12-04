@@ -3081,11 +3081,15 @@
   "fd.damageImmunities": "Immunités aux dégâts",
   "fdhelp.requires": "Écrit comme Aurora l'écrit, avec les identifiants des entrées : une virgule pour « et », || pour « ou », ! pour « non », [level:4] pour un niveau et [str:13] pour une caractéristique. Pour un don ou une option, s'il est rempli, il remplace les Conditions de l'onglet principal.",
   "studio.variant": "Variante",
-  "inv.piecesLeft": "il en reste {count}",
   "choice.originLanguages": "Langues : le commun et deux langues standard",
   "class.hpHint": "Chaque niveau après le premier ajoute un d{die} : la moyenne, {average}, si tu ne le lances pas. Lance ici ou écris ce que disent tes dés.",
-  "class.hpLevel": "Niveau {level}",
   "class.hpRollAll": "Lancer tous les d{die}",
   "class.hpAverageAll": "Prendre la moyenne ({average})",
-  "class.hpHintMore": "Chaque niveau de cette classe ajoute un d{die} : la moyenne, {average}, si tu ne le lances pas. Lance ici ou écris ce que disent tes dés."
+  "class.hpHintMore": "Chaque niveau de cette classe ajoute un d{die} : la moyenne, {average}, si tu ne le lances pas. Lance ici ou écris ce que disent tes dés.",
+  "picker.bundle": "Vendu par {count}",
+  "class.hpMax": "maximum",
+  "class.hpDieAt": "d{die} du niveau {level}",
+  "class.hpRollAt": "Lancer le d{die} du niveau {level}",
+  "class.hpTotal": "De cette classe",
+  "inv.perBundle": "les {count}"
 }

@@ -217,23 +217,75 @@ fieldset.card-select {
   margin-bottom: 0.75rem;
 }
 
-.hp-rolls-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-  gap: 0.4rem 0.6rem;
-  margin-bottom: 0.6rem;
+/* One row a level: the level, the die, a button to roll it, and what it gives with Constitution. */
+.hp-rolls-table {
+  width: 100%;
+  max-width: 24rem;
+  border-collapse: collapse;
+  margin-bottom: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.hp-roll {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+.hp-rolls-table th,
+.hp-rolls-table td {
+  padding: 0.25rem 0.4rem;
+  text-align: center;
+  vertical-align: middle;
 }
 
-.hp-roll input {
+.hp-rolls-table thead th {
+  font-size: 0.85rem;
+  font-weight: normal;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.hp-rolls-table tbody th {
+  font-weight: normal;
+}
+
+.hp-rolls-table tbody tr + tr {
+  border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+}
+
+.hp-rolls-table tfoot th,
+.hp-rolls-table tfoot td {
+  border-top: 1px solid var(--border);
+  font-weight: bold;
+}
+
+.hp-rolls-table tfoot th {
+  text-align: right;
+}
+
+.hp-rolls-table input {
   width: 3.6rem;
   min-height: 2.5rem;
   text-align: center;
+}
+
+.hp-rolls-fixed td:first-of-type {
+  height: 2.5rem;
+}
+
+/* `button.secondary` has a margin under it everywhere (styles.css): in a row of the table it would lift the button
+   above the field beside it. */
+:root[data-style] .hp-rolls-table .hp-roll-one {
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.2rem 0.8rem;
+}
+
+/* The two buttons under the table, one above the other and of one size, as wide as the table. */
+.hp-rolls-actions {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 24rem;
+}
+
+:root[data-style] .hp-rolls-actions button {
+  min-height: 2.5rem;
+  margin: 0;
 }
 
 /* ---- The first step: which rules ---- */

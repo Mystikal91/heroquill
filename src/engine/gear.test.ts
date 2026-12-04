@@ -8,8 +8,6 @@ import {
   healingOf,
   isUsable,
   packContents,
-  piecesLeft,
-  startingQuantity,
   useOne,
 } from "./gear";
 
@@ -69,38 +67,6 @@ describe("adding to the inventory", () => {
     expect(useOne(inventory, "srd51:item/arrow")).toBe(false);
   });
 
-  it("uses up one piece of a bundle, and a bundle goes with its last piece", () => {
-    const arrows = entry("srd51:item/arrow");
-    const bundle = bundleSizeOf(arrows);
-    expect(bundle).toBe(20);
-    expect(bundleSizeOf(entry("srd51:item/torch"))).toBe(1);
-    const inventory: InventoryItem[] = [
-      { itemId: "srd51:item/arrow", quantity: 2, equipped: false },
-    ];
-    const line = () => inventory[0] as InventoryItem;
-    expect(piecesLeft(line(), bundle)).toBe(40);
-    expect(useOne(inventory, "srd51:item/arrow", bundle)).toBe(true);
-    expect(line()).toMatchObject({ quantity: 2, spent: 1 });
-    expect(piecesLeft(line(), bundle)).toBe(39);
-    for (let i = 0; i < 19; i++) useOne(inventory, "srd51:item/arrow", bundle);
-    expect(line().quantity).toBe(1);
-    expect(line().spent).toBeUndefined();
-    expect(piecesLeft(line(), bundle)).toBe(20);
-    for (let i = 0; i < 19; i++) useOne(inventory, "srd51:item/arrow", bundle);
-    expect(piecesLeft(line(), bundle)).toBe(1);
-    expect(useOne(inventory, "srd51:item/arrow", bundle)).toBe(true);
-    expect(inventory).toEqual([]);
-  });
-
-  it("never counts more pieces gone than a bundle holds", () => {
-    const item: InventoryItem = { itemId: "x", quantity: 2, equipped: false, spent: 25 };
-    expect(piecesLeft(item, 20)).toBe(21);
-    const inventory = [item];
-    useOne(inventory, "x", 20);
-    expect(inventory[0]).toMatchObject({ quantity: 1, spent: undefined });
-    expect(piecesLeft(inventory[0] as InventoryItem, 20)).toBe(20);
-  });
-
   it("tells what can be used and what a potion heals", () => {
     expect(isUsable("gear")).toBe(true);
     expect(isUsable("magic")).toBe(true);
@@ -122,18 +88,18 @@ describe("adding to the inventory", () => {
     expect(inventory.find((i) => i.itemId === "srd51:item/javelin")?.quantity).toBe(4);
   });
 
-  it("counts ammunition in the bundles the book sells, not in pieces", () => {
+  it("counts ammunition in pieces, with the price and the weight of the bundle the book sells", () => {
     const inventory: InventoryItem[] = [];
     addStartingItems(inventory, srd51Index, [
       { item: "srd51:item/arrow", quantity: 20 },
       { item: "srd51:item/crossbow-bolt", quantity: 40 },
-      { item: "srd51:item/dart", quantity: 10 },
     ]);
     const quantity = (id: string) => inventory.find((i) => i.itemId === id)?.quantity;
-    expect(quantity("srd51:item/arrow")).toBe(1);
-    expect(quantity("srd51:item/crossbow-bolt")).toBe(2);
-    expect(quantity("srd51:item/dart")).toBe(10); // a dart is sold one at a time
-    expect(startingQuantity(entry("srd51:item/blowgun-needle"), 50)).toBe(1);
-    expect(startingQuantity(undefined, 3)).toBe(3);
+    expect(quantity("srd51:item/arrow")).toBe(20);
+    expect(quantity("srd51:item/crossbow-bolt")).toBe(40);
+    expect(bundleSizeOf(entry("srd51:item/arrow"))).toBe(20);
+    expect(bundleSizeOf(entry("srd51:item/blowgun-needle"))).toBe(50);
+    expect(bundleSizeOf(entry("srd51:item/torch"))).toBe(1);
+    expect(bundleSizeOf(undefined)).toBe(1);
   });
 });

@@ -5,6 +5,7 @@ import type { SourcedEffect } from "./choices";
 import { coinWeight } from "./coins";
 import { type DamageReduction, deriveDamageReductions } from "./damageReduction";
 import type { AbilityResult, PackIndex } from "./derive";
+import { bundleSizeOf } from "./gear";
 import { type AppliedModifier, type ArmorState, appliedModifiers, total } from "./modifiers";
 import { placeEquipment } from "./slots";
 import { type Warning, warn } from "./warnings";
@@ -464,7 +465,8 @@ function deriveLoad(ctx: Context): LoadResult {
       else warn(ctx.warnings, "unknownEntry", { id: item.itemId });
       continue;
     }
-    carried += (itemData(entry).weight ?? 0) * item.quantity;
+    // Ammunition weighs as the book's bundle does: a piece is a share of it (20 arrows weigh 1 lb).
+    carried += ((itemData(entry).weight ?? 0) * item.quantity) / bundleSizeOf(entry);
   }
   carried += coinWeight(ctx.character.coins);
   return { carried, capacity: ctx.abilities.str.score * 15 };

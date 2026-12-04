@@ -2,7 +2,7 @@ import { isHomebrewId } from "../app/homebrew";
 import { character, content, sheet, updateCharacter } from "../app/store";
 import { itemData } from "../data/items";
 import type { InventoryItem } from "../engine/character";
-import { itemKind } from "../engine/gear";
+import { bundleSizeOf, itemKind } from "../engine/gear";
 import { itemSlot } from "../engine/slots";
 import { type UiKey, ui } from "../i18n/ui";
 import { weight } from "../i18n/units";
@@ -74,6 +74,9 @@ function Row({ item, removable }: { item: InventoryItem; removable: boolean }) {
   }
   const perItem = item.custom?.weight ?? data?.weight;
   const cost = data?.cost;
+  // Ammunition: the book's price and weight are of a bundle, the line counts pieces.
+  const bundle = item.custom ? 1 : bundleSizeOf(entry);
+  const per = bundle > 1 ? ` ${ui("inv.perBundle", { count: bundle })}` : "";
   const hasInfo = Boolean(item.custom?.note || perItem !== undefined || cost || (!entry && desc));
   const meta = [tag, facts].filter(Boolean).join(" · ");
 
@@ -180,7 +183,10 @@ function Row({ item, removable }: { item: InventoryItem; removable: boolean }) {
             {perItem !== undefined && (
               <>
                 <dt>{ui("inv.weight")}</dt>
-                <dd>{weight(perItem)}</dd>
+                <dd>
+                  {weight(perItem)}
+                  {item.custom ? "" : per}
+                </dd>
               </>
             )}
             {cost && (
@@ -188,6 +194,7 @@ function Row({ item, removable }: { item: InventoryItem; removable: boolean }) {
                 <dt>{ui("inv.cost")}</dt>
                 <dd>
                   {cost.amount} {cost.unit}
+                  {per}
                 </dd>
               </>
             )}
