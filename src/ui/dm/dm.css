@@ -1550,12 +1550,6 @@
   cursor: pointer;
 }
 
-/* The theme gives a secondary button a margin under it: inside the editors and windows it would push it out of line. */
-.dm-pop button.secondary,
-.dm-dialog button.secondary {
-  margin: 0;
-}
-
 .dm-area-count {
   flex: 1 1 auto;
   color: var(--muted);
@@ -2373,11 +2367,6 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink);
-}
-
-.dm-campaigns button,
-.dm-campaigns button.secondary {
-  margin: 0;
 }
 
 .dm-campaign-side {

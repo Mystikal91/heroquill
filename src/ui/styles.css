@@ -35,6 +35,11 @@ h2 {
   margin: 0 0 0.75rem;
 }
 
+/* A page that opens with its Back button: the title keeps its distance from it. */
+.card > button:first-child + h2 {
+  margin-top: 0.75rem;
+}
+
 h3 {
   margin: 0 0 0.5rem;
   font-size: 1rem;
@@ -288,7 +293,6 @@ button.secondary {
 }
 
 button.secondary {
-  margin-bottom: 0.75rem;
   padding: 0 0.9rem;
 }
 
