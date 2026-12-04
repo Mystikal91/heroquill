@@ -309,6 +309,19 @@ const ALL_SKILLS = [
   "survival",
 ];
 
+const EXPERTISE_ID = /^ID_INTERNAL_PROFICIENCY_SKILL_EXPERTISE_(.+)$/;
+
+/**
+ * The skills a select of expertise offers, as the expertise effect names them: every skill for "Skill Expertise",
+ * the listed ones for a list of the internal expertise elements; undefined for a select of anything else.
+ */
+function skillExpertise(supports: string): string[] | undefined {
+  if (/^\s*skill expertise\s*$/i.test(supports)) return ALL_SKILLS;
+  const listed = supports.split(/\s*[,|]+\s*/).filter((t) => t.startsWith("ID_"));
+  if (listed.length === 0 || !listed.every((t) => EXPERTISE_ID.test(t))) return undefined;
+  return listed.map((t) => slugify((t.match(EXPERTISE_ID)?.[1] ?? "").replace(/_/g, " ")));
+}
+
 export const SCHOOLS = new Set([
   "abjuration",
   "conjuration",
@@ -1029,7 +1042,7 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
     if (rule.tag === "grant") {
       if (rule.type === "Proficiency") {
         const p = proficiencyOf(ctx, rule.id);
-        const expertise = rule.id.match(/^ID_INTERNAL_PROFICIENCY_SKILL_EXPERTISE_(.+)$/);
+        const expertise = rule.id.match(EXPERTISE_ID);
         if (p) mapped.effects.push({ type: "proficiency", ...p });
         else if (expertise?.[1])
           mapped.effects.push({
@@ -1123,6 +1136,17 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
         choose: rule.number,
         grants: "language",
         from: allLanguages(ctx),
+      });
+    } else if (rule.type === "Proficiency" && skillExpertise(rule.supports)) {
+      // Expertise, not a proficiency: "Skill Expertise" (the 2024 rogue, bard, ranger, Skill Expert) or a list of
+      // the internal expertise elements (the 2024 wizard's Scholar). The engine offers only skills the
+      // character is proficient in.
+      mapped.effects.push({
+        type: "choice",
+        id: nextChoiceId(),
+        choose: rule.number,
+        grants: "expertise",
+        from: skillExpertise(rule.supports) as string[],
       });
     } else if (rule.type === "Proficiency") {
       const listed = rule.supports.split(/\s*[,|]+\s*/).filter((t) => t.startsWith("ID_"));

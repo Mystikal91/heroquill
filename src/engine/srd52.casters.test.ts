@@ -280,7 +280,14 @@ describe("a 2024 Wizard", () => {
   });
 
   it("picks one skill to be an expert in with Scholar, and the Evoker adds its Intelligence to a damage roll", () => {
-    expect(choice(make("wizard", 2), "wizard-scholar", "expertise")?.options.length).toBe(6);
+    // Only a skill of the list that the wizard is proficient in: of Arcana and Insight, Arcana.
+    const scholar = make("wizard", 2);
+    scholar.selections["srd52:class/wizard/wizard-proficiency-1"] = [
+      "skill:arcana",
+      "skill:insight",
+    ];
+    expect(choice(make("wizard", 2), "wizard-scholar", "expertise")?.options).toEqual([]);
+    expect(choice(scholar, "wizard-scholar", "expertise")?.options).toEqual(["arcana"]);
     expect(sheetOf(make("wizard", 10, "evoker")).spellDamage).toContainEqual(
       expect.objectContaining({ school: "evocation", once: true }),
     );

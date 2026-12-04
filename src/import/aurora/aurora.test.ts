@@ -2835,3 +2835,31 @@ describe("a skill of a class's list", () => {
     for (const list of picks) expect(list).toHaveLength(18);
   });
 });
+
+describe("a select of expertise", () => {
+  const set = wrap(`
+  <element name="Sharp" type="Race" source="Test Book (2024)" id="ID_K_RACE_SHARP">
+    <description><p>Very good at it.</p></description>
+    <rules>
+      <select type="Proficiency" name="Expertise" number="2" supports="Skill Expertise" />
+      <select type="Proficiency" name="Scholar" supports="ID_INTERNAL_PROFICIENCY_SKILL_EXPERTISE_ARCANA|ID_INTERNAL_PROFICIENCY_SKILL_EXPERTISE_ANIMAL_HANDLING" />
+    </rules>
+  </element>`);
+  const result = parseAurora([set], {
+    ...options,
+    index: indexPacks(...srd51Packs, ...srd52Packs),
+  });
+  const choices = byId(result, "imp1:species/sharp").effects.flatMap((e) =>
+    e.type === "choice" ? [e] : [],
+  );
+
+  it("is a choice of expertise in skills, not of a proficiency", () => {
+    expect(choices.map((c) => [c.grants, c.choose])).toEqual([
+      ["expertise", 2],
+      ["expertise", 1],
+    ]);
+    expect(choices[0]?.from).toHaveLength(18);
+    expect(choices[0]?.from).toContain("deception");
+    expect(choices[1]?.from).toEqual(["arcana", "animal-handling"]);
+  });
+});

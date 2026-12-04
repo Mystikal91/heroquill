@@ -16,6 +16,7 @@ import {
   searchItems,
   splitQuantity,
 } from "../engine/itemSearch";
+import { offeredIn } from "../engine/rulesets";
 import { type UiKey, ui } from "../i18n/ui";
 import { itemFacts, itemTag } from "./ItemTag";
 import { coinsText, copperText } from "./coinText";
@@ -208,10 +209,9 @@ export function ItemPickerDialog() {
     if (!c) return [];
     return (
       [...c.index.values()]
-        .filter((e) => e.kind === "item")
-        .filter((e) => e.id.startsWith("srd51:") || !/^srd\d+:/.test(e.id))
-        // Of an item that a book has in both editions, the version of the character's.
-        .filter((e) => typeof e.data.ruleset !== "string" || e.data.ruleset === ruleset)
+        // The items of the SRD of the character's edition and of the packs added; of an item that a book has in
+        // both editions, the version of the character's.
+        .filter((e) => e.kind === "item" && offeredIn(e, ruleset))
         .flatMap((e) => {
           const kind = itemKind(e);
           return kind === "enchantment"

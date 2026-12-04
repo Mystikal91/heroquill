@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { Entry } from "../data/schema";
 import { srd51Index as index } from "../test/srd51";
 import { type Character, createCharacter } from "./character";
+import { collectEffects } from "./choices";
 import { deriveSheet } from "./derive";
 
 function make(
@@ -206,6 +208,49 @@ describe("expertise", () => {
     const sheet = deriveSheet(c, index);
     expect(sheet.warnings.map((w) => w.code)).toContain("expertiseNeedsProficiency");
     expect(sheet.skills.find((s) => s.id.endsWith("/stealth"))?.bonus).toBe(3);
+  });
+
+  it("offers only the skills and tools the rogue is proficient in, and not the same twice", () => {
+    const c = make("rogue", 6, { dex: 16 });
+    c.selections["srd51:class/rogue/rogue-proficiency-1"] = ["skill:stealth", "skill:deception"];
+    c.selections[PICK] = ["stealth", "thieves-tools"];
+    const choices = deriveSheet(c, index).choices;
+    const first = choices.find((ch) => ch.key === PICK)?.options;
+    expect(first?.sort()).toEqual(["deception", "stealth", "thieves-tools"]);
+    const second = choices.find((ch) => ch.key === "srd51:feature/rogue-expertise-2/expertise");
+    expect(second?.options).toEqual(["deception"]);
+  });
+
+  it("offers the thieves' tools of a rogue taken as a second class", () => {
+    const c = make("fighter", 1, { dex: 16 });
+    c.classes.push({ classId: "srd51:class/rogue", level: 1 });
+    const options = deriveSheet(c, index).choices.find((ch) => ch.key === PICK)?.options;
+    expect(options).toContain("thieves-tools");
+  });
+
+  it("takes an option written as a proficiency (`skill:stealth`, as the Studio writes it)", () => {
+    const feat: Entry = {
+      id: "hb:feat/sharp",
+      kind: "feat",
+      effects: [
+        { type: "proficiency", category: "skill", target: "stealth" },
+        {
+          type: "choice",
+          id: "x",
+          choose: 1,
+          grants: "expertise",
+          from: ["skill:stealth", "skill:arcana"],
+        },
+      ],
+      data: {},
+    };
+    const { choices, effects } = collectEffects([feat], {
+      index: new Map([[feat.id, feat]]),
+      selections: { "hb:feat/sharp/x": ["skill:stealth"] },
+      warnings: [],
+    });
+    expect(choices[0]?.options).toEqual(["skill:stealth"]);
+    expect(effects).toContainEqual({ type: "expertise", skill: "stealth" });
   });
 });
 

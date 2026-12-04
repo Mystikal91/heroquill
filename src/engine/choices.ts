@@ -185,7 +185,8 @@ function grantEffect(choice: ChoiceEffect, option: string): Effect {
     case "feat":
       return { type: "trait", id: option };
     case "expertise":
-      return { type: "expertise", skill: option };
+      // The Studio writes the options of expertise as it does a proficiency's (`skill:stealth`).
+      return { type: "expertise", skill: bareSkill(option) };
     case "mastery":
       return { type: "weaponMastery", item: option };
     case "size":
@@ -249,15 +250,16 @@ function walkEffects(
   // another" means another, so a later increase of the same entry cannot pick the same one.
   const taken = new Map<string, Set<string>>();
 
-  // A choice of weapon masteries is resolved last, when every weapon proficiency is known: the 2024 rules give
-  // the mastery of a kind of weapon the character is proficient with. A mastery grants no proficiency, so waiting
-  // changes nothing else.
-  const lateMasteries: [ChoiceEffect, string][] = [];
+  // A choice of weapon masteries or of expertise is resolved last, when every proficiency is known: the 2024 rules
+  // give the mastery of a kind of weapon the character is proficient with, and both editions double the bonus of
+  // a skill (or the rogue's thieves' tools) the character is proficient in. Neither grants a proficiency, so
+  // waiting changes nothing else. They keep their order, so a second expertise sees what the first took.
+  const deferred: [ChoiceEffect, string][] = [];
   let late = false;
 
   const resolve = (choice: ChoiceEffect, source: string) => {
-    if (choice.grants === "mastery" && !late) {
-      lateMasteries.push([choice, source]);
+    if ((choice.grants === "mastery" || choice.grants === "expertise") && !late) {
+      deferred.push([choice, source]);
       return;
     }
     const key = `${source}/${choice.id}`;
@@ -278,10 +280,16 @@ function walkEffects(
     // A weapon the character is not proficient with is not offered for a mastery, though a pick made before stays.
     const trained =
       choice.grants === "mastery" ? weaponProficiencies(effects, proficientIn) : undefined;
+    // Expertise is offered only for a skill or tool the character is proficient in and has no expertise in yet.
+    const skilled =
+      choice.grants === "expertise" ? skillProficiencies(effects, proficientIn) : undefined;
     const options = all.filter(
       (o) =>
         picks.includes(o) ||
-        ((!spoken || !spoken.has(o)) && (!trained || proficientWith(index.get(o), trained))),
+        ((!spoken || !spoken.has(o)) &&
+          (!trained || proficientWith(index.get(o), trained)) &&
+          (!skilled ||
+            (skilled.proficient.has(bareSkill(o)) && !skilled.expert.has(bareSkill(o))))),
     );
     for (const picked of picks) {
       // An entry that was numbered differently when the pack was imported again (`charisma-2`
@@ -336,8 +344,32 @@ function walkEffects(
 
   for (const entry of entries) for (const effect of entry.effects) apply(effect, entry.id);
   late = true;
-  for (const [choice, source] of lateMasteries) resolve(choice, source);
+  for (const [choice, source] of deferred) resolve(choice, source);
   return { effects, sourced, choices, seen, gated };
+}
+
+/** A skill or tool as expertise names it: `stealth`, also when written as a proficiency (`skill:stealth`). */
+const bareSkill = (option: string) => option.replace(/^(?:skill|tool):/, "");
+
+/**
+ * The skills and tools the character is proficient in, and those they already have expertise in. `more` are the
+ * proficiencies of a second class (`tool:thieves-tools` of a rogue taken by multiclassing).
+ */
+function skillProficiencies(
+  effects: readonly Effect[],
+  more: readonly string[] = [],
+): {
+  proficient: Set<string>;
+  expert: Set<string>;
+} {
+  const proficient = new Set<string>(more.filter((k) => /^(?:skill|tool):/.test(k)).map(bareSkill));
+  const expert = new Set<string>();
+  for (const e of effects) {
+    if (e.type === "proficiency" && (e.category === "skill" || e.category === "tool"))
+      proficient.add(e.target);
+    else if (e.type === "expertise") expert.add(e.skill);
+  }
+  return { proficient, expert };
 }
 
 /** The weapon proficiencies among some effects, as the keys items write (`weapon:martial-weapons`). */
