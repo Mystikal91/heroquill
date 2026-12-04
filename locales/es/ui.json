@@ -3073,5 +3073,10 @@
   "sheet.castingSource": "Conjuros de",
   "spells.schoolBonus": "{bonus} de estos conjuros son gratuitos y deben ser de estas escuelas: {schools}. Conjuros de otras escuelas: quedan {free}.",
   "studio.notSavedEntry": "Sin guardar, falta completar algo en:",
-  "studio.notSaved": "Sin guardar: falta completar algo."
+  "studio.notSaved": "Sin guardar: falta completar algo.",
+  "fd.ruleset": "Edición",
+  "fd.variantOf": "Versión de",
+  "fd.damageVulnerabilities": "Vulnerabilidades al daño",
+  "fd.damageResistances": "Resistencias al daño",
+  "fd.damageImmunities": "Inmunidades al daño"
 }

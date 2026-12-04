@@ -3073,5 +3073,10 @@
   "sheet.castingSource": "Sorts de",
   "spells.schoolBonus": "{bonus} de ces sorts sont gratuits et doivent être de ces écoles : {schools}. Sorts d'autres écoles : {free} restant(s).",
   "studio.notSavedEntry": "Non enregistré, il reste quelque chose à compléter dans :",
-  "studio.notSaved": "Non enregistré : il reste quelque chose à compléter."
+  "studio.notSaved": "Non enregistré : il reste quelque chose à compléter.",
+  "fd.ruleset": "Édition",
+  "fd.variantOf": "Version de",
+  "fd.damageVulnerabilities": "Vulnérabilités aux dégâts",
+  "fd.damageResistances": "Résistances aux dégâts",
+  "fd.damageImmunities": "Immunités aux dégâts"
 }

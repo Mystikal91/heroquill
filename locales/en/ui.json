@@ -3073,5 +3073,10 @@
   "sheet.castingSource": "Spells of",
   "spells.schoolBonus": "{bonus} of these spells are free and must be of these schools: {schools}. Spells of other schools: {free} left.",
   "studio.notSavedEntry": "Not saved, something is left half done in:",
-  "studio.notSaved": "Not saved: something is left half done."
+  "studio.notSaved": "Not saved: something is left half done.",
+  "fd.ruleset": "Edition",
+  "fd.variantOf": "Version of",
+  "fd.damageVulnerabilities": "Damage Vulnerabilities",
+  "fd.damageResistances": "Damage Resistances",
+  "fd.damageImmunities": "Damage Immunities"
 }

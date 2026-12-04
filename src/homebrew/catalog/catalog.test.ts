@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import en from "../../../locales/en/ui.json";
 import { loadContent } from "../../content/browser";
 import { ItemDataSchema } from "../../data/items";
 import { ClassDataSchema, SubclassDataSchema } from "../../data/progression";
 import { ENTRY_KINDS, type Effect, MODIFIER_TARGETS, PlainEffectSchema } from "../../data/schema";
 import { effectFields } from "./effects";
-import { checkFields, checkValue } from "./fields";
+import { type FieldSpec, checkFields, checkValue } from "./fields";
 import { DATA_FIELDS, EFFECT_META, EFFECT_TYPES, KIND_META, MAIN_KINDS, checkData } from "./index";
 import { typeOf } from "./introspect";
 
@@ -149,5 +150,24 @@ describe("the catalog against the rules that ship with the app", () => {
       "wings: unknown field",
     ]);
     expect(checkData("species", {})).toEqual(["speed: required"]);
+  });
+});
+
+describe("the labels of the fields", () => {
+  // The fields of a class that casts with points have a form of their own, with its own texts (Casting.tsx).
+  const OWN_FORM = new Set(["slots", "reserve", "maxLevel", "limit"]);
+
+  it("every field the Studio draws has a label in the language, not its key", () => {
+    const missing = new Set<string>();
+    const visit = (kind: string, specs: FieldSpec[]) => {
+      for (const s of specs) {
+        if (!OWN_FORM.has(s.key) && !(`fd.${s.key}` in en) && !(`hb.f.${s.key}` in en))
+          missing.add(`${kind}.${s.key}`);
+        if (s.type.type === "object") visit(kind, s.type.fields);
+        if (s.type.type === "list" && s.type.of.type === "object") visit(kind, s.type.of.fields);
+      }
+    };
+    for (const [kind, specs] of Object.entries(DATA_FIELDS)) visit(kind, specs as FieldSpec[]);
+    expect([...missing]).toEqual([]);
   });
 });

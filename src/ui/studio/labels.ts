@@ -28,6 +28,9 @@ export function optionLabel(id: string): string {
     return content.value?.name(`srd51:ability/${id}`) ?? id.toUpperCase();
   const text = `hb.o.${id}`;
   if (has(text)) return ui(text);
+  // An edition (`srd51`, `srd52`) by the name the rest of the app gives it: "2014 rules".
+  const edition = `edition.${id}.name`;
+  if (has(edition)) return ui(edition);
   return humanize(id);
 }
 

@@ -3073,5 +3073,10 @@
   "sheet.castingSource": "Zauber von",
   "spells.schoolBonus": "{bonus} dieser Zauber sind kostenlos und müssen aus diesen Schulen stammen: {schools}. Zauber anderer Schulen: noch {free}.",
   "studio.notSavedEntry": "Nicht gespeichert, etwas ist noch unvollständig in:",
-  "studio.notSaved": "Nicht gespeichert: etwas ist noch unvollständig."
+  "studio.notSaved": "Nicht gespeichert: etwas ist noch unvollständig.",
+  "fd.ruleset": "Edition",
+  "fd.variantOf": "Version von",
+  "fd.damageVulnerabilities": "Schadensanfälligkeiten",
+  "fd.damageResistances": "Schadenswiderstände",
+  "fd.damageImmunities": "Schadensimmunitäten"
 }

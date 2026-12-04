@@ -3073,5 +3073,10 @@
   "sheet.castingSource": "Incantesimi di",
   "spells.schoolBonus": "{bonus} di questi incantesimi sono gratuiti e devono essere di queste scuole: {schools}. Incantesimi di altre scuole: ne restano {free}.",
   "studio.notSavedEntry": "Non salvato, c'è qualcosa da completare in:",
-  "studio.notSaved": "Non salvato: c'è qualcosa da completare."
+  "studio.notSaved": "Non salvato: c'è qualcosa da completare.",
+  "fd.ruleset": "Edizione",
+  "fd.variantOf": "Versione di",
+  "fd.damageVulnerabilities": "Vulnerabilità ai danni",
+  "fd.damageResistances": "Resistenze ai danni",
+  "fd.damageImmunities": "Immunità ai danni"
 }
