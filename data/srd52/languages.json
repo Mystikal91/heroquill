@@ -116,7 +116,7 @@
       "kind": "language",
       "effects": [],
       "data": {
-        "type": "standard"
+        "type": "secret"
       }
     },
     {
@@ -148,7 +148,7 @@
       "kind": "language",
       "effects": [],
       "data": {
-        "type": "exotic"
+        "type": "secret"
       }
     },
     {

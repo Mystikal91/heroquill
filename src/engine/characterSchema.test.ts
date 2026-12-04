@@ -13,6 +13,14 @@ describe("parseCharacter", () => {
     expect(parseCharacter(JSON.parse(JSON.stringify(c)))).toEqual(c);
   });
 
+  it("keeps the arrows shot from a bundle, and refuses a negative count", () => {
+    const c = createCharacter("srd52");
+    c.inventory = [{ itemId: "srd52:item/arrows", quantity: 1, equipped: false, spent: 3 }];
+    expect(parseCharacter(JSON.parse(JSON.stringify(c))).inventory[0]?.spent).toBe(3);
+    c.inventory = [{ itemId: "srd52:item/arrows", quantity: 1, equipped: false, spent: -1 }];
+    expect(() => parseCharacter(JSON.parse(JSON.stringify(c)))).toThrow(CharacterParseError);
+  });
+
   it("keeps the deity the player picked", () => {
     const c = createCharacter("srd51");
     c.story.deity = "imp1:deity/auril";

@@ -30,6 +30,7 @@ import { type AppliedModifier, appliedModifiers, total } from "./modifiers";
 import { type Movement, deriveMovement, deriveSenses } from "./movement";
 import { type CasterInput, casterKind, slotPools, unmetPrerequisites } from "./multiclass";
 import { type OptionNeed, checkNeeds, needsOf } from "./optionNeeds";
+import { originLanguagesEntry } from "./originLanguages";
 import { OVERRIDE, numberOverride } from "./overrides";
 import { type ClassFact, type ClassResource, type ExtraDamage, classResources } from "./resources";
 import { inRuleset, ownedBy, subclassOf } from "./rulesets";
@@ -392,6 +393,14 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     ...(rules.levelOneFeat && character.classes.length > 0 && hasFeats(index, character.ruleset)
       ? [houseFeatEntry]
       : []),
+    // The 2024 rules: Common and two Standard languages, unless the species gives languages of its own.
+    ...[
+      originLanguagesEntry(
+        character.ruleset,
+        index,
+        chosen.filter((e) => e.kind === "species" || e.kind === "subspecies"),
+      ),
+    ].filter((e): e is Entry => e !== undefined),
   ];
   const {
     effects,

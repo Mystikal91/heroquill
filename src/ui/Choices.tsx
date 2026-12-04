@@ -2,6 +2,7 @@ import { character, content, sheet, updateCharacter } from "../app/store";
 import type { Content } from "../content/browser";
 import type { PendingChoice } from "../engine/choices";
 import { HOUSE_FEAT_SOURCE } from "../engine/houseRules";
+import { ORIGIN_LANGUAGES_SOURCE } from "../engine/originLanguages";
 import { type UiKey, signed, ui } from "../i18n/ui";
 import { type ChoiceOrigin, characterOrigins, choiceOrigin } from "./choiceOrigin";
 import { needLabel } from "./needLabel";
@@ -9,9 +10,13 @@ import { RuleInfoButton } from "./rules/EntryDetail";
 import { RulesText } from "./sheet/parts";
 import { SpellInfoButton } from "./spells/SpellInfo";
 
-/** The name of what gives a choice; the feat of the house rule has no entry in the packs. */
+/** The name of what gives a choice; the feat of the house rule and the 2024 languages have no entry in the packs. */
 const sourceName = (c: Content, id: string): string =>
-  id === HOUSE_FEAT_SOURCE ? ui("house.levelOneFeat.choice") : c.name(id);
+  id === HOUSE_FEAT_SOURCE
+    ? ui("house.levelOneFeat.choice")
+    : id === ORIGIN_LANGUAGES_SOURCE
+      ? ui("choice.originLanguages")
+      : c.name(id);
 
 /** The display name of one option of a choice, whatever it grants. */
 function optionLabel(c: Content, ruleset: string, choice: PendingChoice, option: string): string {

@@ -268,6 +268,26 @@ function groupedProficiencies(supports: string): string[] | undefined {
   ];
 }
 
+/**
+ * "Skill,Fighter", "Skill,PHB24 Fighter": a skill of the ones a class lets its 1st level choose (the 2024
+ * Battle Master's Student of War). The list is the SRD class's of the edition of the book; undefined when the
+ * other tag names no SRD class.
+ */
+function classSkills(ctx: Context, source: Source, supports: string): string[] | undefined {
+  const parts = supports.split(",").map((p) => p.trim());
+  if (parts.length !== 2 || !parts.some((p) => p.toLowerCase() === "skill")) return undefined;
+  const other = parts.find((p) => p.toLowerCase() !== "skill") ?? "";
+  const newer = /^PHB24 /i.test(other) || is2024(source);
+  const slug = slugify(other.replace(/^PHB24 /i, ""));
+  const entry = ctx.options.index.get(`${newer ? "srd52" : "srd51"}:class/${slug}`);
+  for (const effect of entry?.effects ?? []) {
+    if (effect.type !== "choice" || effect.grants !== "proficiency") continue;
+    const from = effect.from ?? [];
+    if (from.length > 0 && from.every((f) => f.startsWith("skill:"))) return [...from];
+  }
+  return undefined;
+}
+
 const ALL_SKILLS = [
   "acrobatics",
   "animal-handling",
@@ -1113,6 +1133,7 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
               .filter((p): p is NonNullable<typeof p> => Boolean(p))
               .map((p) => `${p.category}:${p.target}`)
           : (groupedProficiencies(rule.supports) ??
+            classSkills(ctx, source, rule.supports) ??
             (/skill/i.test(rule.supports)
               ? ALL_SKILLS.map((s) => `skill:${s}`)
               : taggedProficiencies(ctx, rule.supports)));

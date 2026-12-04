@@ -7,7 +7,7 @@ import { useItem } from "../../app/play";
 import { character, content, sheet, updateCharacter } from "../../app/store";
 import { itemData } from "../../data/items";
 import type { InventoryItem } from "../../engine/character";
-import { healingOf, isUsable, itemKind } from "../../engine/gear";
+import { bundleSizeOf, healingOf, isUsable, itemKind, piecesLeft } from "../../engine/gear";
 import { isPotion } from "../../engine/houseRules";
 import {
   BOARD_SLOTS,
@@ -199,6 +199,7 @@ function PackRow({ item, mode }: { item: InventoryItem; mode: Mode }) {
   if (!c) return null;
   const entry = c.index.get(item.itemId);
   const kind = item.custom || !entry ? "custom" : itemKind(entry);
+  const bundle = item.custom ? 1 : bundleSizeOf(entry);
   const name = nameOf(item);
   const detail = detailOf(item, true);
   const wearable =
@@ -236,8 +237,12 @@ function PackRow({ item, mode }: { item: InventoryItem; mode: Mode }) {
         ) : (
           <span class="equip-pack-name">{name}</span>
         )}
+        {/* A bundle ("Arrows (20)") says how many pieces are left, at the table and on the sheet. */}
+        {bundle > 1 && (
+          <b class="play-item-qty">{ui("inv.piecesLeft", { count: piecesLeft(item, bundle) })}</b>
+        )}
         {/* At the table how many is beside the name, so a pile of arrows takes no more room than one. */}
-        {mode === "play" && item.quantity > 1 && (
+        {mode === "play" && bundle === 1 && item.quantity > 1 && (
           <b class="play-item-qty" aria-label={ui("inv.quantity", { name })}>
             ×{item.quantity}
           </b>

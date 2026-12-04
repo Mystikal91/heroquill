@@ -1,10 +1,12 @@
 import { character, content, sheet, updateCharacter } from "../../app/store";
+import { classData } from "../../data/progression";
 import { MAX_LEVEL } from "../../engine/levelUp";
 import { subclassLevel } from "../../engine/subclass";
 import { ui } from "../../i18n/ui";
 import { Choices } from "../Choices";
 import { CardSelect, classFact } from "./CardSelect";
 import { ClassInfo } from "./EntryInfo";
+import { HpRolls } from "./HpRolls";
 import { Select, entriesOfKind, parseWhole } from "./fields";
 
 /** The classes of the character: level and subclass of each, and a way to add another. */
@@ -112,6 +114,18 @@ export function ClassStep() {
                     }
                   />
                 )}
+              {(() => {
+                const entry = index?.get(cl.classId);
+                return entry ? (
+                  <HpRolls
+                    row={i}
+                    hitDie={classData(entry).hitDie}
+                    first={i === 0}
+                    level={cl.level}
+                    rolls={cl.hpRolls}
+                  />
+                ) : null;
+              })()}
               {i > 0 && (
                 <button
                   type="button"

@@ -4,9 +4,11 @@ import type { InventoryItem } from "./character";
 import {
   addStartingItems,
   addToInventory,
+  bundleSizeOf,
   healingOf,
   isUsable,
   packContents,
+  piecesLeft,
   startingQuantity,
   useOne,
 } from "./gear";
@@ -65,6 +67,38 @@ describe("adding to the inventory", () => {
     expect(useOne(inventory, "srd51:item/arrow")).toBe(true);
     expect(inventory).toEqual([]);
     expect(useOne(inventory, "srd51:item/arrow")).toBe(false);
+  });
+
+  it("uses up one piece of a bundle, and a bundle goes with its last piece", () => {
+    const arrows = entry("srd51:item/arrow");
+    const bundle = bundleSizeOf(arrows);
+    expect(bundle).toBe(20);
+    expect(bundleSizeOf(entry("srd51:item/torch"))).toBe(1);
+    const inventory: InventoryItem[] = [
+      { itemId: "srd51:item/arrow", quantity: 2, equipped: false },
+    ];
+    const line = () => inventory[0] as InventoryItem;
+    expect(piecesLeft(line(), bundle)).toBe(40);
+    expect(useOne(inventory, "srd51:item/arrow", bundle)).toBe(true);
+    expect(line()).toMatchObject({ quantity: 2, spent: 1 });
+    expect(piecesLeft(line(), bundle)).toBe(39);
+    for (let i = 0; i < 19; i++) useOne(inventory, "srd51:item/arrow", bundle);
+    expect(line().quantity).toBe(1);
+    expect(line().spent).toBeUndefined();
+    expect(piecesLeft(line(), bundle)).toBe(20);
+    for (let i = 0; i < 19; i++) useOne(inventory, "srd51:item/arrow", bundle);
+    expect(piecesLeft(line(), bundle)).toBe(1);
+    expect(useOne(inventory, "srd51:item/arrow", bundle)).toBe(true);
+    expect(inventory).toEqual([]);
+  });
+
+  it("never counts more pieces gone than a bundle holds", () => {
+    const item: InventoryItem = { itemId: "x", quantity: 2, equipped: false, spent: 25 };
+    expect(piecesLeft(item, 20)).toBe(21);
+    const inventory = [item];
+    useOne(inventory, "x", 20);
+    expect(inventory[0]).toMatchObject({ quantity: 1, spent: undefined });
+    expect(piecesLeft(inventory[0] as InventoryItem, 20)).toBe(20);
   });
 
   it("tells what can be used and what a potion heals", () => {

@@ -3080,5 +3080,12 @@
   "fd.damageResistances": "Resistenze ai danni",
   "fd.damageImmunities": "Immunità ai danni",
   "fdhelp.requires": "Scritto come lo scrive Aurora, con gli id delle voci: la virgola per “e”, || per “o”, ! per “non”, [level:4] per un livello e [str:13] per un punteggio. Per un talento o un'opzione, se è compilato prende il posto dei Requisiti della scheda principale.",
-  "studio.variant": "Variante"
+  "studio.variant": "Variante",
+  "inv.piecesLeft": "ne restano {count}",
+  "choice.originLanguages": "Lingue: il Comune e due lingue standard",
+  "class.hpHint": "Ogni livello dopo il primo aggiunge un d{die}: la media, {average}, se non lo tiri. Tira qui o scrivi quello che dicono i tuoi dadi.",
+  "class.hpLevel": "Livello {level}",
+  "class.hpRollAll": "Tira tutti i d{die}",
+  "class.hpAverageAll": "Prendi la media ({average})",
+  "class.hpHintMore": "Ogni livello di questa classe aggiunge un d{die}: la media, {average}, se non lo tiri. Tira qui o scrivi quello che dicono i tuoi dadi."
 }

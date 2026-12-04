@@ -1,3 +1,5 @@
+import { ORIGIN_LANGUAGES_SOURCE } from "../engine/originLanguages";
+
 /** Where a choice comes from, so that it can be asked in the step that gave it. */
 export type ChoiceOrigin = "species" | "background" | "class" | "other";
 
@@ -82,6 +84,8 @@ export function choiceOrigin(
   source: string,
   origins?: ReadonlyMap<string, ChoiceOrigin>,
 ): ChoiceOrigin {
+  // The 2024 languages are part of the origin, asked with the background (Player's Handbook 2024, step 2).
+  if (source === ORIGIN_LANGUAGES_SOURCE) return "background";
   let id: string | undefined = source;
   // A chain of parents is short; the limit only guards against a loop in imported data.
   for (let step = 0; id !== undefined && step < 6; step++) {

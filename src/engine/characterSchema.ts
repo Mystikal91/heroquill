@@ -21,6 +21,7 @@ const InventoryItemSchema = v.object({
   itemId: v.string(),
   quantity: v.pipe(v.number(), v.integer(), v.minValue(1)),
   equipped: v.boolean(),
+  spent: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
   slot: v.optional(v.picklist(BOARD_SLOTS)),
   custom: v.optional(
     v.object({

@@ -2791,3 +2791,47 @@ describe("the categories of the 2024 feats", () => {
     ]);
   });
 });
+
+describe("a skill of a class's list", () => {
+  const set = wrap(`
+  <element name="Drill Sergeant" type="Race" source="Test Book" id="ID_K_RACE_DRILL">
+    <description><p>Old school.</p></description>
+    <rules><select type="Proficiency" name="Skill" supports="Skill,Fighter" /></rules>
+  </element>
+  <element name="New Drill Sergeant" type="Race" source="Test Book (2024)" id="ID_K_RACE_DRILL24">
+    <description><p>New school.</p></description>
+    <rules>
+      <select type="Proficiency" name="Skill" supports="Skill,Fighter" />
+      <select type="Proficiency" name="Skill" supports="Skill,PHB24 Fighter" />
+    </rules>
+  </element>
+  <element name="Envoy" type="Race" source="Test Book" id="ID_K_RACE_ENVOY">
+    <description><p>Not of a class.</p></description>
+    <rules>
+      <select type="Proficiency" name="Skill" supports="Skill,(Intelligence||Wisdom||Charisma)" />
+      <select type="Proficiency" name="Skill" supports="Skill,Tinkerer" />
+    </rules>
+  </element>`);
+  const index = indexPacks(...srd51Packs, ...srd52Packs);
+  const result = parseAurora([set], { ...options, index });
+  const lists = (id: string) =>
+    byId(result, id).effects.flatMap((e) => (e.type === "choice" ? [e.from] : []));
+
+  it("offers the skills of the SRD class of the book's edition, not all of them", () => {
+    const [old] = lists("imp1:species/drill-sergeant");
+    expect(old).toContain("skill:athletics");
+    expect(old).not.toContain("skill:arcana");
+    expect(old).not.toContain("skill:persuasion");
+    // The 2024 Battle Master writes "Fighter": the 2024 fighter's list, with Persuasion.
+    for (const list of lists("imp1:species/new-drill-sergeant")) {
+      expect(list).toContain("skill:persuasion");
+      expect(list).not.toContain("skill:arcana");
+    }
+  });
+
+  it("offers every skill, as before, when the other tag names no class of the SRD", () => {
+    const picks = lists("imp1:species/envoy");
+    expect(picks).toHaveLength(2);
+    for (const list of picks) expect(list).toHaveLength(18);
+  });
+});

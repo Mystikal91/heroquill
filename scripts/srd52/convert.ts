@@ -242,6 +242,8 @@ function convertSkills(raw: RawSource): Converted {
   return { entries, strings };
 }
 
+const SECRET_LANGUAGES = new Set(["druidic", "thieves-cant"]);
+
 function convertLanguages(raw: RawSource): Converted {
   const entries: Entry[] = [];
   const strings: Strings = {};
@@ -250,7 +252,8 @@ function convertLanguages(raw: RawSource): Converted {
       id: id("language", l.index),
       kind: "language",
       effects: [],
-      data: { type: l.is_rare ? "exotic" : "standard" },
+      // Druidic and Thieves' Cant are taught by a class, not chosen (the source has them as a standard and a rare language).
+      data: { type: SECRET_LANGUAGES.has(l.index) ? "secret" : l.is_rare ? "exotic" : "standard" },
     });
     strings[`${l.index}.name`] = l.name;
     if (l.note) strings[`${l.index}.note`] = l.note;

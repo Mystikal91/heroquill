@@ -3080,5 +3080,12 @@
   "fd.damageResistances": "Schadenswiderstände",
   "fd.damageImmunities": "Schadensimmunitäten",
   "fdhelp.requires": "So geschrieben wie in Aurora, mit den IDs der Einträge: ein Komma für „und“, || für „oder“, ! für „nicht“, [level:4] für eine Stufe und [str:13] für einen Attributswert. Bei einem Talent oder einer Option ersetzt er, wenn er ausgefüllt ist, die Voraussetzungen des Haupttabs.",
-  "studio.variant": "Variante"
+  "studio.variant": "Variante",
+  "inv.piecesLeft": "noch {count}",
+  "choice.originLanguages": "Sprachen: Gemeinsprache und zwei Standardsprachen",
+  "class.hpHint": "Jede Stufe nach der ersten fügt einen W{die} hinzu: den Durchschnitt, {average}, wenn du nicht würfelst. Würfle hier oder trage ein, was deine Würfel zeigen.",
+  "class.hpLevel": "Stufe {level}",
+  "class.hpRollAll": "Alle W{die} würfeln",
+  "class.hpAverageAll": "Den Durchschnitt nehmen ({average})",
+  "class.hpHintMore": "Jede Stufe dieser Klasse fügt einen W{die} hinzu: den Durchschnitt, {average}, wenn du nicht würfelst. Würfle hier oder trage ein, was deine Würfel zeigen."
 }
