@@ -2404,9 +2404,22 @@
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
 }
 
-/* A field that is only a button (the first of a list): it sits on the line of the inputs next to it, not of their labels. */
-.studio-grid > .studio-field:has(> button:only-child) {
+/*
+ * A field that is only a button (the first of a list): it sits on the line of the inputs next to it, not of their
+ * labels. Also when it comes wrapped in the box of its help (`.studio-helped`), as the requirements of a feat do.
+ */
+.studio-grid > .studio-field:has(> button:only-child),
+.studio-grid > .studio-helped:has(> .studio-field:only-child > button:only-child) {
   align-self: end;
+}
+
+/* Its bottom is that of the inputs: the same margin as the `label.field` beside it. */
+.studio-grid .studio-field:has(> button:only-child) {
+  margin-bottom: 0.75rem;
+}
+
+:root[data-style] .studio-grid .studio-field > button:only-child {
+  min-height: 2rem;
 }
 
 .studio-grid > .studio-field > button:only-child {
