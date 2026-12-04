@@ -91,8 +91,26 @@ function optionsOf(
     typeof e?.data.ruleset === "string" &&
     e.data.ruleset !== ruleset &&
     !picks.includes(e.id);
-  if (choice.from.length > 0) return choice.from.filter((id) => !otherEdition(index.get(id)));
   const offered = (e: Entry) => !ruleset || offeredIn(e, ruleset) || picks.includes(e.id);
+  if (choice.from.length > 0) {
+    const listed = choice.from.filter((id) => !otherEdition(index.get(id)));
+    if (choice.grants !== "feat" || !choice.featCategory) return listed;
+    // The feats of the category that a pack adds (the styles of a book), after the ones the choice lists.
+    // A style the book prints and the SRD has too (Archery) is not offered twice.
+    const sameName = new Set(listed.map(withoutPack));
+    const more = [...index.values()]
+      .filter(
+        (e) =>
+          e.kind === "feat" &&
+          e.data.category === choice.featCategory &&
+          !e.data.variantOf &&
+          !listed.includes(e.id) &&
+          !sameName.has(withoutPack(e.id)) &&
+          offered(e),
+      )
+      .map((e) => e.id);
+    return [...listed, ...more];
+  }
   // A version of a feat that something else gives (Magic Initiate (Wizard) of the Sage) is not offered on its own.
   if (choice.grants === "feat")
     return [...index.values()]
@@ -295,5 +313,17 @@ function walkEffects(
   };
 
   for (const entry of entries) for (const effect of entry.effects) apply(effect, entry.id);
+  // The feat a background names in its data is given too, though its effects do not say so (a background made in the
+  // Studio sets the field; the 2024 SRD ones also carry the effect, and then nothing is added).
+  for (const entry of entries) {
+    const feat = entry.kind === "background" ? entry.data.feat : undefined;
+    const given = typeof feat === "string" ? index.get(feat) : undefined;
+    if (typeof feat !== "string" || given?.kind !== "feat") continue;
+    if (ruleset && !offeredIn(given, ruleset)) continue;
+    // A background copied from the SRD keeps the effect that gives its own feat: that one stands.
+    if (entry.effects.some((e) => e.type === "trait" && index.get(e.id)?.kind === "feat")) continue;
+    if (!effects.some((e) => e.type === "trait" && e.id === feat))
+      apply({ type: "trait", id: feat as `${string}:${string}/${string}` }, entry.id);
+  }
   return { effects, sourced, choices, seen, gated };
 }

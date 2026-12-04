@@ -1538,7 +1538,7 @@ Gives the character a trait: another entry (kind `trait` or `feature`) with its 
 
 #### `choice`
 
-The person picks `choose` of the options in `from`. `grants` says what each pick is: `proficiency` (options are `category:target`, such as `skill:arcana`), `language` (language slugs, or no `from` to offer every language but those of type `secret` and `monster`), `spell` (entry ids, or no `from` to open the whole list through `spellLevel`, `spellUpTo`, `spellClass` and `ritual`), `trait` (entry ids), `abilityBonus` (ability ids, `value` each), `expertise` (skill slugs), `feat` (entry ids; an empty `from` offers every feat), `mastery` (weapon items), `size` (creature sizes) and `spellAbility` (ability ids: the ability the spells of the entry are cast with). A spell pick can be cast without a slot with `free` (`rest` says which rest) or `atWill`. `chooseBy` replaces the fixed `choose` by a column of the class table.
+The person picks `choose` of the options in `from`. `grants` says what each pick is: `proficiency` (options are `category:target`, such as `skill:arcana`), `language` (language slugs, or no `from` to offer every language but those of type `secret` and `monster`), `spell` (entry ids, or no `from` to open the whole list through `spellLevel`, `spellUpTo`, `spellClass` and `ritual`), `trait` (entry ids), `abilityBonus` (ability ids, `value` each), `expertise` (skill slugs), `feat` (entry ids; an empty `from` offers every feat), `mastery` (weapon items), `size` (creature sizes) and `spellAbility` (ability ids: the ability the spells of the entry are cast with). A spell pick can be cast without a slot with `free` (`rest` says which rest) or `atWill`. `chooseBy` replaces the fixed `choose` by a column of the class table. For a `feat` choice that lists feats, `featCategory` (`fighting-style`, `epic-boon`) also offers the feats of that category that a pack adds.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1555,6 +1555,7 @@ The person picks `choose` of the options in `from`. `grants` says what each pick
 | `atWill` | boolean | no |  |
 | `rest` | `short` or `long` | no |  |
 | `chooseBy` | text (picked: column) | no |  |
+| `featCategory` | text | no |  |
 
 #### `grantSpell`
 

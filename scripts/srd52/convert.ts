@@ -1540,6 +1540,7 @@ export function convertAll(raw: RawSource): Record<string, Converted> {
           choose: 1,
           grants: "feat",
           from: featIdsOf(raw, pick.category),
+          featCategory: pick.category,
         },
       ];
     const mastery = MASTERY_PICKS[slug];

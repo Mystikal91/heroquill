@@ -261,7 +261,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -464,7 +465,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -606,7 +608,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -757,7 +760,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -788,7 +792,8 @@
             "srd52:feat/defense",
             "srd52:feat/great-weapon-fighting",
             "srd52:feat/two-weapon-fighting"
-          ]
+          ],
+          "featCategory": "fighting-style"
         }
       ],
       "data": {
@@ -1045,7 +1050,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -1373,7 +1379,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -1492,7 +1499,8 @@
             "srd52:feat/defense",
             "srd52:feat/great-weapon-fighting",
             "srd52:feat/two-weapon-fighting"
-          ]
+          ],
+          "featCategory": "fighting-style"
         }
       ],
       "data": {
@@ -1682,7 +1690,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -1849,7 +1858,8 @@
             "srd52:feat/defense",
             "srd52:feat/great-weapon-fighting",
             "srd52:feat/two-weapon-fighting"
-          ]
+          ],
+          "featCategory": "fighting-style"
         }
       ],
       "data": {
@@ -2039,7 +2049,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -2324,7 +2335,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -2516,7 +2528,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -2775,7 +2788,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -3650,7 +3664,8 @@
             "srd52:feat/boon-of-spell-recall",
             "srd52:feat/boon-of-the-night-spirit",
             "srd52:feat/boon-of-truesight"
-          ]
+          ],
+          "featCategory": "epic-boon"
         }
       ],
       "data": {
@@ -4046,7 +4061,8 @@
             "srd52:feat/defense",
             "srd52:feat/great-weapon-fighting",
             "srd52:feat/two-weapon-fighting"
-          ]
+          ],
+          "featCategory": "fighting-style"
         }
       ],
       "data": {

@@ -40,6 +40,64 @@ describe("a 2024 Fighter", () => {
     ]);
   });
 
+  it("also offers the Fighting Style feats that a pack adds", () => {
+    const index = new Map(bothIndex);
+    index.set("book:feat/blind-fighting", {
+      id: "book:feat/blind-fighting",
+      kind: "feat",
+      effects: [],
+      data: { category: "fighting-style" },
+    });
+    // A feat of another category, and one that is a version of another, are not styles to pick.
+    index.set("book:feat/lucky", {
+      id: "book:feat/lucky",
+      kind: "feat",
+      effects: [],
+      data: { category: "general" },
+    });
+    // The book's own Archery is the SRD's: not offered twice. A version of another feat is not a style to pick.
+    index.set("book:feat/archery", {
+      id: "book:feat/archery",
+      kind: "feat",
+      effects: [],
+      data: { category: "fighting-style" },
+    });
+    index.set("book:feat/variant-style", {
+      id: "book:feat/variant-style",
+      kind: "feat",
+      effects: [],
+      data: { category: "fighting-style", variantOf: "book:feat/blind-fighting" },
+    });
+    const pick = deriveSheet(fighter(1), index).choices.find((c) => c.key === STYLE);
+    expect(pick?.options).not.toContain("book:feat/archery");
+    expect(pick?.options).not.toContain("book:feat/variant-style");
+    expect(pick?.options).toContain("book:feat/blind-fighting");
+    expect(pick?.options).not.toContain("book:feat/lucky");
+    expect(pick?.options.length).toBe(5);
+  });
+
+  it("gives the feat that a background of the Studio names in its data", () => {
+    const index = new Map(bothIndex);
+    index.set("mine:feat/tough-guy", {
+      id: "mine:feat/tough-guy",
+      kind: "feat",
+      effects: [{ type: "modifier", target: "initiative", value: 5 }],
+      data: {},
+    });
+    index.set("mine:background/brawler", {
+      id: "mine:background/brawler",
+      kind: "background",
+      effects: [],
+      data: { feat: "mine:feat/tough-guy" },
+    });
+    const plain = deriveSheet(fighter(1), index).initiative;
+    const c = fighter(1);
+    c.choices.background = "mine:background/brawler";
+    const sheet = deriveSheet(c, index);
+    expect(sheet.initiative).toBe(plain + 5);
+    expect(sheet.feats).toContain("mine:feat/tough-guy");
+  });
+
   it("gets +1 armor class from Defense only while wearing armor", () => {
     const c = fighter(1);
     c.selections[STYLE] = ["srd52:feat/defense"];

@@ -179,6 +179,11 @@ export const PlainEffectSchema = v.variant("type", [
      * class level, and `choose` is only a placeholder. Invocations and metamagic grow this way.
      */
     chooseBy: v.optional(v.string()),
+    /**
+     * For a `feat` choice that lists some feats: every feat of this category (`fighting-style`, `epic-boon`) that a
+     * pack adds is offered too, so the Fighting Style of the 2024 Fighter shows the styles of an imported book.
+     */
+    featCategory: v.optional(v.string()),
   }),
   v.object({
     type: v.literal("grantSpell"),
