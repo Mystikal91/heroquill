@@ -313,17 +313,5 @@ function walkEffects(
   };
 
   for (const entry of entries) for (const effect of entry.effects) apply(effect, entry.id);
-  // The feat a background names in its data is given too, though its effects do not say so (a background made in the
-  // Studio sets the field; the 2024 SRD ones also carry the effect, and then nothing is added).
-  for (const entry of entries) {
-    const feat = entry.kind === "background" ? entry.data.feat : undefined;
-    const given = typeof feat === "string" ? index.get(feat) : undefined;
-    if (typeof feat !== "string" || given?.kind !== "feat") continue;
-    if (ruleset && !offeredIn(given, ruleset)) continue;
-    // A background copied from the SRD keeps the effect that gives its own feat: that one stands.
-    if (entry.effects.some((e) => e.type === "trait" && index.get(e.id)?.kind === "feat")) continue;
-    if (!effects.some((e) => e.type === "trait" && e.id === feat))
-      apply({ type: "trait", id: feat as `${string}:${string}/${string}` }, entry.id);
-  }
   return { effects, sourced, choices, seen, gated };
 }

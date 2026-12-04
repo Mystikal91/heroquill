@@ -8,6 +8,8 @@ import {
   selectedEntry,
   studioLanguage,
   undoChange,
+  unsavedEntry,
+  workingPack,
 } from "../../app/studio";
 import { setText } from "../../homebrew/entries";
 import { canRedo, canUndo } from "../../homebrew/history";
@@ -33,6 +35,31 @@ import { kindName } from "./names";
 
 function SaveState() {
   const state = saveState.value;
+  if (state === "invalid") {
+    // Which entry keeps the pack from being written, with a way to open it.
+    const id = unsavedEntry.value;
+    const name = id ? workingPack()?.strings[`${id}.name`] || ui("studio.unnamed") : undefined;
+    return (
+      <output class="studio-saved invalid">
+        {name && id ? (
+          <>
+            {ui("studio.notSavedEntry")}{" "}
+            <button
+              type="button"
+              class="link"
+              onClick={() => {
+                selectedEntry.value = id;
+              }}
+            >
+              {name}
+            </button>
+          </>
+        ) : (
+          ui("studio.notSaved")
+        )}
+      </output>
+    );
+  }
   return (
     <span class={`studio-saved ${state}`} aria-live="polite">
       {ui(

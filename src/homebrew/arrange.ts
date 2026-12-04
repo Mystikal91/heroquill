@@ -1,5 +1,6 @@
 import type { Entry } from "../data/schema";
 import { slugify } from "../import/aurora/xml";
+import { backgroundFeatAsEffect } from "../storage/packFormat";
 import type { EntryOrigin, UserPackRecord } from "../storage/packs";
 import { dropEntries, ownedEntries, ownedFrom } from "./entries";
 
@@ -157,7 +158,8 @@ export function importBundle(
   for (const entry of bundle.entries) idMap.set(entry.id, freshId(taken, target.id, entry.id));
 
   const entries = bundle.entries.map((e) => {
-    const next = rewriteIds(e, idMap);
+    // A copied background gives its feat by an effect, as the Studio writes it (ackgroundFeatAsEffect).
+    const next = backgroundFeatAsEffect(rewriteIds(e, idMap));
     return { ...next, id: idMap.get(e.id) as Entry["id"] };
   });
   const rekey = (texts: Record<string, string>) =>

@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Personalità",
   "studio.tab.backgroundFeature": "Privilegio",
   "studio.bg2014": "Nelle regole 2014 un background dà due abilità, strumenti o lingue, un privilegio e una personalità (tratti, ideali, legami, difetti). Compila quello che ha il tuo libro.",
-  "studio.bg2024": "Nelle regole 2024 un background dà tre punteggi da aumentare, un talento di origine, abilità e uno strumento: i primi due sono qui, il resto negli effetti.",
+  "studio.bg2024": "Nelle regole 2024 un background dà tre punteggi da aumentare, un talento di origine, abilità e uno strumento: i punteggi sono qui, il resto negli effetti (il talento con “Dà un tratto”).",
   "studio.tab.startingGear": "Equipaggiamento iniziale",
   "studio.gear.fixed": "Ha sempre",
   "studio.gear.fixedHint": "Quello con cui un personaggio comincia, senza scegliere.",
@@ -3071,5 +3071,7 @@
   "featureValue.damage": "Danni",
   "choice.kind.spellAbility": "Caratteristica da incantatore",
   "sheet.castingSource": "Incantesimi di",
-  "spells.schoolBonus": "{bonus} di questi incantesimi sono gratuiti e devono essere di queste scuole: {schools}. Incantesimi di altre scuole: ne restano {free}."
+  "spells.schoolBonus": "{bonus} di questi incantesimi sono gratuiti e devono essere di queste scuole: {schools}. Incantesimi di altre scuole: ne restano {free}.",
+  "studio.notSavedEntry": "Non salvato, c'è qualcosa da completare in:",
+  "studio.notSaved": "Non salvato: c'è qualcosa da completare."
 }

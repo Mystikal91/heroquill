@@ -21,16 +21,20 @@ export function backgroundFeature(
 }
 
 /**
- * The feat a 2024 background gives (its Origin feat): the entry the background names in its data,
- * with its name and text. Nothing for a background that names none (every 2014 one).
+ * The feat a 2024 background gives (its Origin feat): the first feat its effects give, with its name
+ * and text. Nothing for a background that gives none (every 2014 one).
  */
 export function originFeat(
   ch: Pick<Character, "choices">,
   c: Content,
 ): { name: string; text: string | undefined } | undefined {
   const background = ch.choices.background;
-  const id = background ? c.index.get(background)?.data.feat : undefined;
-  if (typeof id !== "string" || !c.index.has(id)) return undefined;
+  const given = (background ? c.index.get(background)?.effects : undefined)?.find(
+    (e): e is Extract<typeof e, { type: "trait" }> =>
+      e.type === "trait" && c.index.get(e.id)?.kind === "feat",
+  );
+  const id = given?.id;
+  if (!id) return undefined;
   return { name: c.name(id), text: c.text(id, "desc") };
 }
 

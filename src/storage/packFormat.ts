@@ -115,6 +115,42 @@ function wordsAsEntries(record: Raw): Raw {
   };
 }
 
+/**
+ * A background of a pack gives its feat with an effect, `{ "type": "trait", "id": <feat> }`, as every other
+ * entry gives what it gives. The Studio once had a field for it, `data.feat`: that feat becomes the effect
+ * and the field goes, unless the background already gives a feat by an effect (a copy of a 2024 background
+ * keeps the effect of its feat, perhaps changed to another, and the field it inherited): then, as before, the
+ * effect is what counts and the field just goes. Entries of other kinds are returned as they are.
+ */
+export function backgroundFeatAsEffect<T>(entry: T): T {
+  const e = entry as Raw;
+  if (typeof e !== "object" || e === null) return entry;
+  const data = e.data as Raw | undefined;
+  if (e.kind !== "background" || typeof data !== "object" || !data || !("feat" in data))
+    return entry;
+  const { feat, ...rest } = data;
+  const effects = Array.isArray(e.effects) ? (e.effects as unknown[]) : [];
+  // A feat given anywhere in the effects, a gated one too (`pack:feat/slug`: the id says the kind).
+  const givesFeat = (list: unknown[]): boolean =>
+    list.some((x) => {
+      if (typeof x !== "object" || x === null) return false;
+      const fx = x as Raw;
+      if (fx.type === "trait") return typeof fx.id === "string" && /^[^:]+:feat\//.test(fx.id);
+      return fx.type === "when" && Array.isArray(fx.effects) && givesFeat(fx.effects);
+    });
+  const more =
+    typeof feat === "string" && feat && !givesFeat(effects) ? [{ type: "trait", id: feat }] : [];
+  return { ...e, effects: [...effects, ...more], data: rest } as T;
+}
+
+/** Every background of a raw record, with its feat as an effect (see `backgroundFeatAsEffect`). */
+function backgroundFeatsAsEffects(record: Raw): Raw {
+  const pack = record.pack as { entries?: unknown } | undefined;
+  if (!pack || !Array.isArray(pack.entries)) return record;
+  if (!pack.entries.some((e) => (e as Raw | null)?.kind === "background")) return record;
+  return { ...record, pack: { ...pack, entries: pack.entries.map(backgroundFeatAsEffect) } };
+}
+
 /** The version a raw record says it is; a record without one is from before versions existed. */
 export function versionOf(raw: unknown): number {
   const v = (raw as { formatVersion?: unknown } | null)?.formatVersion;
@@ -137,5 +173,6 @@ export function migratePackRecord(raw: unknown): unknown {
     record = step(record);
     version += 1;
   }
-  return record;
+  // Not a step of its own: a pack that has it done reads the same in an app that does not know it.
+  return backgroundFeatsAsEffects(record);
 }

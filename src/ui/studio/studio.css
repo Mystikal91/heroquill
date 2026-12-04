@@ -313,6 +313,15 @@
   color: var(--accent);
 }
 
+.studio-saved.invalid {
+  color: var(--text);
+}
+
+.studio-saved.invalid::before {
+  content: "⚠ ";
+  color: var(--danger, #e07a7a);
+}
+
 .studio-work {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22rem;

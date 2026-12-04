@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { Entry } from "../data/schema";
+import { backgroundFeatAsEffect } from "../storage/packFormat";
 import { bothIndex } from "../test/srd52";
 import { createCharacter } from "./character";
 import { deriveSheet } from "./derive";
@@ -76,7 +78,7 @@ describe("a 2024 Fighter", () => {
     expect(pick?.options.length).toBe(5);
   });
 
-  it("gives the feat that a background of the Studio names in its data", () => {
+  it("gives the feat that a background of the Studio named in its data, once the pack is read", () => {
     const index = new Map(bothIndex);
     index.set("mine:feat/tough-guy", {
       id: "mine:feat/tough-guy",
@@ -84,12 +86,15 @@ describe("a 2024 Fighter", () => {
       effects: [{ type: "modifier", target: "initiative", value: 5 }],
       data: {},
     });
-    index.set("mine:background/brawler", {
+    // The field of older packs becomes the effect when the pack is read (migratePackRecord).
+    const brawler: Entry = backgroundFeatAsEffect({
       id: "mine:background/brawler",
       kind: "background",
       effects: [],
       data: { feat: "mine:feat/tough-guy" },
     });
+    expect(brawler.data.feat).toBeUndefined();
+    index.set(brawler.id, brawler);
     const plain = deriveSheet(fighter(1), index).initiative;
     const c = fighter(1);
     c.choices.background = "mine:background/brawler";

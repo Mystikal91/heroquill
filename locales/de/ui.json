@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Persönlichkeit",
   "studio.tab.backgroundFeature": "Merkmal",
   "studio.bg2014": "In den Regeln von 2014 gibt ein Hintergrund zwei Fertigkeiten, Werkzeuge oder Sprachen, ein Merkmal und eine Persönlichkeit (Züge, Ideale, Bindungen, Makel). Fülle aus, was dein Buch enthält.",
-  "studio.bg2024": "In den Regeln von 2024 gibt ein Hintergrund drei Attributswerte zum Erhöhen, ein Herkunftstalent, Fertigkeiten und ein Werkzeug: die ersten beiden stehen hier, der Rest in den Effekten.",
+  "studio.bg2024": "In den Regeln von 2024 gibt ein Hintergrund drei Attributswerte zum Erhöhen, ein Herkunftstalent, Fertigkeiten und ein Werkzeug: die Attributswerte stehen hier, der Rest in den Effekten (das Talent mit „Gibt ein Merkmal“).",
   "studio.tab.startingGear": "Startausrüstung",
   "studio.gear.fixed": "Hat immer",
   "studio.gear.fixedHint": "Womit ein Charakter beginnt, ohne zu wählen.",
@@ -3071,5 +3071,7 @@
   "featureValue.damage": "Schaden",
   "choice.kind.spellAbility": "Zauberattribut",
   "sheet.castingSource": "Zauber von",
-  "spells.schoolBonus": "{bonus} dieser Zauber sind kostenlos und müssen aus diesen Schulen stammen: {schools}. Zauber anderer Schulen: noch {free}."
+  "spells.schoolBonus": "{bonus} dieser Zauber sind kostenlos und müssen aus diesen Schulen stammen: {schools}. Zauber anderer Schulen: noch {free}.",
+  "studio.notSavedEntry": "Nicht gespeichert, etwas ist noch unvollständig in:",
+  "studio.notSaved": "Nicht gespeichert: etwas ist noch unvollständig."
 }

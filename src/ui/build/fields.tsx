@@ -93,6 +93,30 @@ function bookOf(id: string): string {
   return record?.books?.[id] ?? record?.name ?? id.split(":")[0] ?? id;
 }
 
+/** The edition an entry is written for, when it says: "2014" or "2024". */
+function editionOf(e: { id: string; data: Record<string, unknown> }): string | undefined {
+  const ruleset = /^(srd\d+):/.exec(e.id)?.[1] ?? e.data.ruleset;
+  return ruleset === "srd51" ? "2014" : ruleset === "srd52" ? "2024" : undefined;
+}
+
+/**
+ * Entries of one kind of both editions, whatever the open character is: for the Studio, where a pack is
+ * written for any table. A name that comes twice says its edition, or its book.
+ */
+export function entriesOfKindAnyEdition(kind: string) {
+  const c = content.value;
+  if (!c) return [];
+  const found = [...c.index.values()]
+    .filter((e) => e.kind === kind)
+    .map((e) => ({ id: e.id, label: c.name(e.id), entry: e }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  return found.map(({ id, label, entry }) => {
+    if (found.filter((other) => other.label === label).length < 2) return { id, label };
+    const edition = editionOf(entry);
+    return { id, label: `${label} (${edition ? `${edition}, ` : ""}${bookOf(id)})` };
+  });
+}
+
 interface SelectProps {
   label: string;
   value: string | undefined;

@@ -58,7 +58,7 @@ export const LAYOUTS: Record<EntryKind, Layout> = {
       ["featureName", false],
       ["featureDesc", true],
     ],
-    guided: () => ["abilityScores", "feat"],
+    guided: () => ["abilityScores"],
     effects: true,
     tables: [
       ["personalityTraits", 2],

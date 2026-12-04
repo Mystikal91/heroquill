@@ -91,7 +91,7 @@ export const EFFECT_META: Record<EffectType, EffectMeta> = {
 
 /** Which kinds of entry the id of a field names, when only some do. */
 const REFS: Record<string, readonly EntryKind[]> = {
-  "trait.id": ["trait", "feature"],
+  "trait.id": ["trait", "feature", "feat"],
   "grantSpell.spell": ["spell"],
   "spellDamage.spell": ["spell"],
   "spellList.spells": ["spell"],

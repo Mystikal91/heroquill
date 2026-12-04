@@ -1,5 +1,5 @@
 import type { Entry } from "../data/schema";
-import { evaluateRequirements, requirementWords } from "./requirements";
+import { evaluateRequirements, wantedWords } from "./requirements";
 
 /** `[level:9]`: the word that asks for a level of the class (of the character, for a feat). */
 const LEVEL_WORD = /^\[level:(\d+)\]$/;
@@ -72,14 +72,15 @@ export function needsMet(expression: string, state: NeedState): boolean {
 }
 
 /**
- * The words of the expression that can be shown: levels, minimum scores and entries the app knows.
+ * The words of the expression that can be shown: levels, minimum scores and entries the app knows, of those it asks to
+ * be held (a word it asks not to be held, `!B`, is never something to get).
  * Words that are not an entry the app has (the 2024 twin of a feature, which is not imported) are
  * left out, since the person could never hold them.
  */
 export function needWords(expression: string, knows: (id: string) => boolean): NeedWord[] {
   const seen = new Set<string>();
   const out: NeedWord[] = [];
-  for (const word of requirementWords(expression)) {
+  for (const word of wantedWords(expression)) {
     if (seen.has(word)) continue;
     seen.add(word);
     const level = LEVEL_WORD.exec(word);

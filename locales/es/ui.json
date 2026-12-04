@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Personalidad",
   "studio.tab.backgroundFeature": "Rasgo",
   "studio.bg2014": "En las reglas de 2014 un trasfondo da dos habilidades, herramientas o idiomas, un rasgo y una personalidad (rasgos, ideales, vínculos, defectos). Rellena lo que tenga tu libro.",
-  "studio.bg2024": "En las reglas de 2024 un trasfondo da tres puntuaciones que subir, una dote de origen, habilidades y una herramienta: las dos primeras están aquí, el resto en los efectos.",
+  "studio.bg2024": "En las reglas de 2024 un trasfondo da tres puntuaciones que subir, una dote de origen, habilidades y una herramienta: las puntuaciones están aquí, el resto en los efectos (la dote con «Da un rasgo»).",
   "studio.tab.startingGear": "Equipo inicial",
   "studio.gear.fixed": "Siempre tiene",
   "studio.gear.fixedHint": "Con lo que un personaje empieza, sin elegir.",
@@ -3071,5 +3071,7 @@
   "featureValue.damage": "Daño",
   "choice.kind.spellAbility": "Característica de lanzamiento",
   "sheet.castingSource": "Conjuros de",
-  "spells.schoolBonus": "{bonus} de estos conjuros son gratuitos y deben ser de estas escuelas: {schools}. Conjuros de otras escuelas: quedan {free}."
+  "spells.schoolBonus": "{bonus} de estos conjuros son gratuitos y deben ser de estas escuelas: {schools}. Conjuros de otras escuelas: quedan {free}.",
+  "studio.notSavedEntry": "Sin guardar, falta completar algo en:",
+  "studio.notSaved": "Sin guardar: falta completar algo."
 }

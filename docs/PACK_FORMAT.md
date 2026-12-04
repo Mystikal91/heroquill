@@ -630,7 +630,10 @@ features of the subclass count only once the character has reached their level.
 
 A `background` has `desc`, the background feature (`featureName` and `featureDesc`), the tables of
 personality traits, ideals, bonds and flaws, and effects for the skill and tool proficiencies,
-languages and starting equipment (`data.startingEquipment`, `data.startingChoices`).
+languages and starting equipment (`data.startingEquipment`, `data.startingChoices`). A 2024
+background lists its three abilities in `data.abilityScores` and gives its feat with an effect,
+`{ "type": "trait", "id": "pack:feat/..." }`. A `data.feat` of an older pack becomes that effect when the pack
+is read, unless the background already gives a feat by an effect.
 
 ### Feats
 
@@ -1180,7 +1183,6 @@ it by hand. Run `npm run docs:pack` to update it.
 | `startingChoices[].options[].items` | list of object { item, quantity? } or object { category, count? } or object { gold } | **yes** |  |
 | `startingChoices[].options[].requires` | text | no |  |
 | `abilityScores` | list of `str` or `dex` or `con` or `int` or `wis` or `cha` | no |  |
-| `feat` | entry id (feat) | no |  |
 | `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 
 #### `trait`
@@ -1533,7 +1535,7 @@ Gives the character a trait: another entry (kind `trait` or `feature`) with its 
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `id` | entry id (trait, feature) | **yes** |  |
+| `id` | entry id (trait, feature, feat) | **yes** |  |
 | `minLevel` | number | no |  |
 
 #### `choice`

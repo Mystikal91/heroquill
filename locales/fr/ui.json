@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Personnalité",
   "studio.tab.backgroundFeature": "Capacité",
   "studio.bg2014": "Dans les règles 2014, un historique donne deux compétences, outils ou langues, une capacité et une personnalité (traits, idéaux, liens, défauts). Remplissez ce que contient votre livre.",
-  "studio.bg2024": "Dans les règles 2024, un historique donne trois caractéristiques à augmenter, un don d'origine, des compétences et un outil : les deux premiers sont ici, le reste dans les effets.",
+  "studio.bg2024": "Dans les règles 2024, un historique donne trois caractéristiques à augmenter, un don d'origine, des compétences et un outil : les caractéristiques sont ici, le reste dans les effets (le don avec « Donne un trait »).",
   "studio.tab.startingGear": "Équipement de départ",
   "studio.gear.fixed": "A toujours",
   "studio.gear.fixedHint": "Ce avec quoi un personnage commence, sans choisir.",
@@ -3071,5 +3071,7 @@
   "featureValue.damage": "Dégâts",
   "choice.kind.spellAbility": "Caractéristique d'incantation",
   "sheet.castingSource": "Sorts de",
-  "spells.schoolBonus": "{bonus} de ces sorts sont gratuits et doivent être de ces écoles : {schools}. Sorts d'autres écoles : {free} restant(s)."
+  "spells.schoolBonus": "{bonus} de ces sorts sont gratuits et doivent être de ces écoles : {schools}. Sorts d'autres écoles : {free} restant(s).",
+  "studio.notSavedEntry": "Non enregistré, il reste quelque chose à compléter dans :",
+  "studio.notSaved": "Non enregistré : il reste quelque chose à compléter."
 }

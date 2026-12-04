@@ -597,7 +597,6 @@ function convertBackgrounds(
       effects,
       data: {
         abilityScores: (b.ability_scores as Raw[]).map((a) => a.index),
-        feat,
         startingChoices: startingChoices(b.equipment_options),
       },
     });

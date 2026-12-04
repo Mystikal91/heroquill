@@ -7,7 +7,7 @@ import type { Effect } from "../data/schema";
  */
 export function evaluateRequirements(
   requirements: string,
-  isHeld: (word: string) => boolean,
+  isHeld: (word: string, negated: boolean) => boolean,
 ): boolean {
   const text = requirements.trim();
   if (!text) return true;
@@ -15,15 +15,16 @@ export function evaluateRequirements(
   const skip = () => {
     while (text[at] === " ") at++;
   };
-  const term = (): boolean => {
+  // `negated`: the word sits under an odd number of `!`, so the requirement asks for it not to be held.
+  const term = (negated: boolean): boolean => {
     skip();
     if (text[at] === "!") {
       at++;
-      return !term();
+      return !term(!negated);
     }
     if (text[at] === "(") {
       at++;
-      const inside = or();
+      const inside = or(negated);
       skip();
       if (text[at] === ")") at++;
       return inside;
@@ -35,31 +36,31 @@ export function evaluateRequirements(
       return true;
     }
     at += word[0].length;
-    return isHeld(word[0].trim());
+    return isHeld(word[0].trim(), negated);
   };
-  const and = (): boolean => {
-    let value = term();
+  const and = (negated: boolean): boolean => {
+    let value = term(negated);
     skip();
     while (text[at] === ",") {
       at++;
-      const next = term();
+      const next = term(negated);
       value = value && next;
       skip();
     }
     return value;
   };
-  const or = (): boolean => {
-    let value = and();
+  const or = (negated: boolean): boolean => {
+    let value = and(negated);
     skip();
     while (text[at] === "|") {
       at += text.startsWith("||", at) ? 2 : 1;
-      const next = and();
+      const next = and(negated);
       value = value || next;
       skip();
     }
     return value;
   };
-  return or();
+  return or(false);
 }
 
 /**
@@ -94,6 +95,19 @@ export function requirementWords(requirements: string): string[] {
   const words: string[] = [];
   evaluateRequirements(requirements, (word) => {
     words.push(word);
+    return false;
+  });
+  return words;
+}
+
+/**
+ * The words a requirement asks to be held, without those it asks not to be held: in
+ * `(A,!B)||C` they are A and C. What can be missing is only one of these.
+ */
+export function wantedWords(requirements: string): string[] {
+  const words: string[] = [];
+  evaluateRequirements(requirements, (word, negated) => {
+    if (!negated) words.push(word);
     return false;
   });
   return words;

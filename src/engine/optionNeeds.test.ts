@@ -3,7 +3,7 @@ import type { Entry } from "../data/schema";
 import { srd51Index } from "../test/srd51";
 import { type Character, createCharacter } from "./character";
 import { deriveSheet } from "./derive";
-import { checkNeeds, needsMet, needsOf } from "./optionNeeds";
+import { checkNeeds, needWords, needsMet, needsOf } from "./optionNeeds";
 
 const INVOCATIONS = "srd51:feature/eldritch-invocations/option";
 const PACT = "srd51:feature/pact-boon/option";
@@ -143,6 +143,20 @@ describe("what a feat asks for", () => {
     expect(
       checkNeeds(expression, { level: 1, held: new Set(), scores: { str: 14 } }, knows).met,
     ).toBe(true);
+  });
+
+  it("never counts a word asked not to be held as missing (a 2024 style of a book that knows the 2014 one)", () => {
+    // Aurora's Archery feat: the Fighting Style feature, and not the 2014 Archery feature already.
+    const expression =
+      "(ID_INTERNAL_GRANTS_FIGHTING_STYLE_FEATURE,!book:feature/archery-2014)||ID_UNLOCKER";
+    const knows = (id: string) => id === "book:feature/archery-2014";
+    expect(checkNeeds(expression, { level: 1, held: new Set() }, knows)).toEqual({
+      met: true,
+      missing: [],
+    });
+    expect(needWords("[level:4],!book:feature/x", () => true)).toEqual([{ level: 4 }]);
+    // A word under two negations is asked for again.
+    expect(needWords("!(!book:feature/x)", () => true)).toEqual([{ id: "book:feature/x" }]);
   });
 
   it("tells what the character has, so a picker can check it", () => {

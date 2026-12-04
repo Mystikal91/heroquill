@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { loadContent } from "../content/browser";
 import { deleteEntry } from "../homebrew/entries";
 import { mergeCarried } from "./carried";
-import { PACK_FORMAT_VERSION, migratePackRecord, versionOf } from "./packFormat";
+import {
+  PACK_FORMAT_VERSION,
+  backgroundFeatAsEffect,
+  migratePackRecord,
+  versionOf,
+} from "./packFormat";
 import {
   PackParseError,
   type UserPackRecord,
@@ -193,5 +198,67 @@ describe("keeping the extra fields while the pack is worked on", () => {
     expect(merged.added).toBe(1);
     expect(merged.record.translations?.it).toEqual({ [`${SPARK}.name`]: "Scintilla" });
     expect(merged.record.provenance).toEqual({ [SPARK]: { from: "srd51:spell/spark" } });
+  });
+});
+
+describe("the feat of a background", () => {
+  const bg = (effects: unknown[], data: Record<string, unknown>) => ({
+    id: "mine:background/smith",
+    kind: "background",
+    effects,
+    data,
+  });
+  const FEAT = "mine:feat/crafter";
+
+  it("becomes an effect, and the field goes", () => {
+    expect(backgroundFeatAsEffect(bg([], { feat: FEAT, abilityScores: ["str"] }))).toEqual(
+      bg([{ type: "trait", id: FEAT }], { abilityScores: ["str"] }),
+    );
+  });
+
+  it("is not given twice, and when the effects give a feat already they are what counts", () => {
+    const same = bg([{ type: "trait", id: FEAT }], { feat: FEAT });
+    expect(backgroundFeatAsEffect(same)).toEqual(bg([{ type: "trait", id: FEAT }], {}));
+    // A copy of the Soldier whose effect was changed to Tough keeps Tough alone, as before.
+    const changed = bg([{ type: "trait", id: "srd52:feat/tough" }], {
+      feat: "srd52:feat/savage-attacker",
+    });
+    expect(backgroundFeatAsEffect(changed)).toEqual(
+      bg([{ type: "trait", id: "srd52:feat/tough" }], {}),
+    );
+    const gated = [{ type: "when", requires: "x", effects: [{ type: "trait", id: FEAT }] }];
+    expect(backgroundFeatAsEffect(bg(gated, { feat: FEAT })).effects).toEqual(gated);
+    // A trait that is not a feat does not count.
+    expect(
+      backgroundFeatAsEffect(bg([{ type: "trait", id: "mine:trait/x" }], { feat: FEAT })).effects,
+    ).toEqual([
+      { type: "trait", id: "mine:trait/x" },
+      { type: "trait", id: FEAT },
+    ]);
+  });
+
+  it("leaves what is not an entry for the schema to refuse", () => {
+    expect(backgroundFeatAsEffect(null)).toBeNull();
+    expect(() =>
+      migratePackRecord({ ...record(), pack: { manifest: {}, entries: [null] } }),
+    ).not.toThrow();
+  });
+
+  it("drops an empty field, and leaves other kinds and backgrounds without it as they are", () => {
+    expect(backgroundFeatAsEffect(bg([], { feat: "" }))).toEqual(bg([], {}));
+    const plain = bg([], { abilityScores: [] });
+    expect(backgroundFeatAsEffect(plain)).toBe(plain);
+    const feat = { id: FEAT, kind: "feat", effects: [], data: { feat: "x" } };
+    expect(backgroundFeatAsEffect(feat)).toBe(feat);
+  });
+
+  it("is done when a stored pack is read, without changing its version", () => {
+    const stored = record();
+    stored.pack.entries.push(bg([], { feat: FEAT }) as never);
+    const read = parseUserPack(JSON.parse(JSON.stringify(stored)));
+    const smith = read.pack.entries.find((e) => e.id === "mine:background/smith");
+    expect(smith?.effects).toEqual([{ type: "trait", id: FEAT }]);
+    expect(smith?.data.feat).toBeUndefined();
+    expect(read.formatVersion).toBe(PACK_FORMAT_VERSION);
   });
 });

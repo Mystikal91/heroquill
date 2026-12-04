@@ -161,7 +161,9 @@ describe("the 2024 backgrounds", () => {
     for (const [slug, f] of Object.entries(feat)) {
       const entry = bothIndex.get(`srd52:background/${slug}`);
       expect(entry, slug).toBeDefined();
-      expect((entry?.data as { feat: string }).feat).toBe(`srd52:feat/${f}`);
+      // The feat is given by an effect, as every entry gives what it gives.
+      expect(entry?.effects).toContainEqual({ type: "trait", id: `srd52:feat/${f}` });
+      expect(entry?.data.feat).toBeUndefined();
     }
   });
 });

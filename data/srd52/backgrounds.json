@@ -47,7 +47,6 @@
           "wis",
           "cha"
         ],
-        "feat": "srd52:feat/magic-initiate-cleric",
         "startingChoices": [
           {
             "options": [
@@ -130,7 +129,6 @@
           "con",
           "int"
         ],
-        "feat": "srd52:feat/alert",
         "startingChoices": [
           {
             "options": [
@@ -213,7 +211,6 @@
           "int",
           "wis"
         ],
-        "feat": "srd52:feat/magic-initiate-wizard",
         "startingChoices": [
           {
             "options": [
@@ -303,7 +300,6 @@
           "dex",
           "con"
         ],
-        "feat": "srd52:feat/savage-attacker",
         "startingChoices": [
           {
             "options": [

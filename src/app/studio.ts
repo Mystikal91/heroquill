@@ -1,4 +1,6 @@
 import { effect, signal } from "@preact/signals";
+import * as v from "valibot";
+import { EntrySchema } from "../data/schema";
 import {
   type History,
   canRedo,
@@ -9,7 +11,7 @@ import {
   startHistory,
   undo,
 } from "../homebrew/history";
-import type { UserPackRecord } from "../storage/packs";
+import { PackParseError, type UserPackRecord } from "../storage/packs";
 import { noteChange } from "./backup";
 import { editingPackId } from "./homebrew";
 import { addUserPack, userPacks } from "./userPacks";
@@ -61,8 +63,19 @@ export const studioLanguage = signal<string | undefined>(undefined);
 /** The entry open in the editor. */
 export const selectedEntry = signal<string | undefined>(undefined);
 
-/** `saved` (on the device), `pending` (a change waits for its turn), `saving`. */
-export const saveState = signal<"saved" | "pending" | "saving">("saved");
+/**
+ * `saved` (on the device), `pending` (a change waits for its turn), `saving`, or `invalid`: the pack cannot
+ * be written as it is (an effect left half done), so the device keeps the last version that could.
+ */
+export const saveState = signal<"saved" | "pending" | "saving" | "invalid">("saved");
+
+/** The entry that keeps the pack from being written, while `saveState` is `invalid`. */
+export const unsavedEntry = signal<string | undefined>(undefined);
+
+/** The first entry of the pack that is not valid as it stands, for saying which one to finish. */
+function firstInvalid(record: UserPackRecord): string | undefined {
+  return record.pack.entries.find((e) => !v.safeParse(EntrySchema, e).success)?.id;
+}
 
 /** The pack as it is now, with the changes not yet written. */
 export const workingPack = (): UserPackRecord | undefined => history.value?.present;
@@ -76,7 +89,17 @@ async function write() {
   const record = workingPack();
   if (!record) return;
   saveState.value = "saving";
-  await addUserPack(record);
+  try {
+    await addUserPack(record);
+  } catch (error) {
+    // Half an effect (a trait not chosen yet) is not a pack the device can hold: the editing goes on, and the
+    // next change tries again. The state says so instead of saving forever.
+    if (!(error instanceof PackParseError)) console.error("Saving the pack failed", error);
+    unsavedEntry.value = firstInvalid(record);
+    saveState.value = timer ? "pending" : "invalid";
+    return;
+  }
+  unsavedEntry.value = undefined;
   // Something was changed while it was written: that is not saved yet.
   saveState.value = timer ? "pending" : "saved";
 }
@@ -127,6 +150,7 @@ export async function openStudioPack(id: string | undefined): Promise<void> {
   history.value = record ? startHistory(record) : undefined;
   selectedEntry.value = undefined;
   saveState.value = "saved";
+  unsavedEntry.value = undefined;
 }
 
 /**

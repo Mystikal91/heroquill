@@ -513,7 +513,6 @@ const OWN_FIELDS: Record<EntryKind, FieldSpec[]> = {
     field("startingEquipment", STARTING_FIXED),
     field("startingChoices", STARTING_CHOICES),
     field("abilityScores", list(ability), { level: g }),
-    field("feat", ref("feat"), { level: g }),
   ],
   trait: [
     field("activation", text, { level: g }),
