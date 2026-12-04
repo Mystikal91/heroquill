@@ -570,7 +570,10 @@ export function withCurrent(options: Option[], value: unknown): Option[] {
 /** Entries the person can point at, for a field that names some kinds of entry. */
 function refOptions(kinds: readonly string[] | undefined, mastery?: boolean): Option[] {
   // A pack is written for any table: what it points at is offered from both editions.
-  const all = (kinds ?? []).flatMap((kind) => entriesOfKindAnyEdition(kind));
+  // The kinds together in one order of names (traits, features and feats of "Gives a trait/feat"), not one after another.
+  const all = (kinds ?? [])
+    .flatMap((kind) => entriesOfKindAnyEdition(kind))
+    .sort((a, b) => a.label.localeCompare(b.label));
   if (mastery === undefined) return all;
   const index = content.value?.index;
   const isMastery = (id: string) => index?.get(id)?.data.mastery === true;
