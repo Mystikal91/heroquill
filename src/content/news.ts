@@ -23,6 +23,76 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.44.4",
+    date: "2026-12-04",
+    notes: [
+      {
+        kind: "improvement",
+        en: "In the homebrew editor the menus that pick an entry, such as the one of “Gives a trait/feat”, show each name only once, in alphabetical order, with how many variants there are beside it (“Darkvision · 3 variants”).",
+        it: "Nell'editor homebrew i menu che scelgono una voce, come quello di “Dà un tratto/talento”, mostrano ogni nome una sola volta, in ordine alfabetico, con accanto quante varianti esistono (“Scurovisione · 3 varianti”).",
+        fr: "Dans l'éditeur homebrew, les menus qui choisissent une entrée, comme celui de « Donne un trait/don », montrent chaque nom une seule fois, par ordre alphabétique, avec à côté le nombre de variantes (« Vision dans le noir · 3 variantes »).",
+        de: "Im Homebrew-Editor zeigen die Menüs zur Wahl eines Eintrags, etwa das von „Gibt ein Merkmal/Talent“, jeden Namen nur einmal, alphabetisch sortiert, mit der Zahl der Varianten daneben („Dunkelsicht · 3 Varianten“).",
+        es: "En el editor homebrew, los menús que eligen una entrada, como el de «Da un rasgo/dote», muestran cada nombre una sola vez, por orden alfabético, con el número de variantes al lado («Visión en la oscuridad · 3 variantes»).",
+      },
+      {
+        kind: "improvement",
+        en: "The effect “Gives a trait/feat” now offers feats too. Backgrounds made earlier are converted by themselves, without losing anything.",
+        it: "L'effetto “Dà un tratto/talento” ora offre anche i talenti. Gli sfondi già creati vengono convertiti da soli, senza perdere nulla.",
+        fr: "L'effet « Donne un trait/don » propose maintenant aussi les dons. Les historiques déjà créés sont convertis tout seuls, sans rien perdre.",
+        de: "Der Effekt „Gibt ein Merkmal/Talent“ bietet jetzt auch Talente an. Bereits erstellte Hintergründe werden von selbst umgewandelt, ohne dass etwas verloren geht.",
+        es: "El efecto «Da un rasgo/dote» ahora ofrece también las dotes. Los trasfondos ya creados se convierten solos, sin perder nada.",
+      },
+      {
+        kind: "improvement",
+        en: "The field “Requirement” is now called “Requirement as an expression” and has a short description of how it works. Some fields used only as an internal reference are hidden.",
+        it: "Il campo “Requisito” ora si chiama “Requisito come espressione” e ha una breve descrizione del funzionamento. Nascosti alcuni campi usati solo come riferimento interno.",
+        fr: "Le champ « Prérequis » s'appelle maintenant « Prérequis sous forme d'expression » et a une courte description de son fonctionnement. Certains champs servant seulement de référence interne sont masqués.",
+        de: "Das Feld „Voraussetzung“ heißt jetzt „Voraussetzung als Ausdruck“ und hat eine kurze Beschreibung seiner Funktionsweise. Einige Felder, die nur als interne Referenz dienen, sind ausgeblendet.",
+        es: "El campo «Requisito» ahora se llama «Requisito como expresión» y tiene una breve descripción de su funcionamiento. Se ocultaron algunos campos usados solo como referencia interna.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where a 2024 Fighter could not choose some fighting styles of imported books.",
+        it: "Risolto un bug per cui un Guerriero 2024 non poteva scegliere alcuni stili di combattimento dei libri importati.",
+        fr: "Correction d'un bug où un Guerrier 2024 ne pouvait pas choisir certains styles de combat des livres importés.",
+        de: "Ein Fehler wurde behoben, durch den ein Kämpfer nach den Regeln 2024 einige Kampfstile importierter Bücher nicht wählen konnte.",
+        es: "Se corrigió un error por el que un Guerrero 2024 no podía elegir algunos estilos de combate de los libros importados.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where the species, feats, features and entries to link in the homebrew editor depended on the edition of the character open in the main app: they now follow the Edition field of the entry.",
+        it: "Risolto un bug per cui le specie, talenti, privilegi e voci da collegare dipendevano dall'edizione del personaggio aperto nell'app principale: ora seguono il campo Edizione della voce.",
+        fr: "Correction d'un bug où les espèces, dons, aptitudes et entrées à relier dans l'éditeur homebrew dépendaient de l'édition du personnage ouvert dans l'application principale : ils suivent maintenant le champ Édition de l'entrée.",
+        de: "Ein Fehler wurde behoben, durch den Spezies, Talente, Merkmale und zu verknüpfende Einträge im Homebrew-Editor von der Edition des in der Haupt-App geöffneten Charakters abhingen: Sie folgen jetzt dem Feld Edition des Eintrags.",
+        es: "Se corrigió un error por el que las especies, dotes, rasgos y entradas que enlazar en el editor homebrew dependían de la edición del personaje abierto en la app principal: ahora siguen el campo Edición de la entrada.",
+      },
+      {
+        kind: "fix",
+        en: "The homebrew editor no longer stays stuck on “Saving…” when you leave an effect half done: it now says clearly “Not saved” and opens the entry to finish with one click.",
+        it: "L'editor homebrew non resta più fermo su “Salvataggio…” quando lasci un effetto a metà: ora dice chiaramente “Non salvato” e con un clic apre la voce da completare.",
+        fr: "L'éditeur homebrew ne reste plus bloqué sur « Enregistrement… » quand tu laisses un effet à moitié fait : il dit maintenant clairement « Non enregistré » et ouvre en un clic l'entrée à compléter.",
+        de: "Der Homebrew-Editor bleibt nicht mehr bei „Wird gespeichert…“ hängen, wenn du einen Effekt halb fertig lässt: Er sagt jetzt deutlich „Nicht gespeichert“ und öffnet mit einem Klick den Eintrag, der noch fertig werden muss.",
+        es: "El editor homebrew ya no se queda parado en «Guardando…» cuando dejas un efecto a medias: ahora dice claramente «Sin guardar» y con un clic abre la entrada que hay que completar.",
+      },
+      {
+        kind: "fix",
+        en: "The story page of the print shows the origin feat for the backgrounds of imported books too, not only for those of the SRD.",
+        it: "La pagina della storia nella stampa mostra il talento d'origine anche per gli sfondi dei libri importati, non solo per quelli dello SRD.",
+        fr: "La page de l'histoire à l'impression montre le don d'origine aussi pour les historiques des livres importés, pas seulement pour ceux du SRD.",
+        de: "Die Seite zur Geschichte im Druck zeigt das Herkunftstalent auch für die Hintergründe importierter Bücher, nicht nur für die des SRD.",
+        es: "La página de la historia en la impresión muestra la dote de origen también para los trasfondos de los libros importados, no solo para los del SRD.",
+      },
+      {
+        kind: "fix",
+        en: "In the homebrew editor the labels Edition, Version of, Damage Vulnerabilities, Damage Resistances and Damage Immunities are translated.",
+        it: "Nell'editor homebrew le etichette Edizione, Versione di, Vulnerabilità, Resistenze e Immunità ai danni sono tradotte.",
+        fr: "Dans l'éditeur homebrew, les libellés Édition, Version de, Vulnérabilités, Résistances et Immunités aux dégâts sont traduits.",
+        de: "Im Homebrew-Editor sind die Beschriftungen Edition, Version von, Schadensanfälligkeiten, Schadenswiderstände und Schadensimmunitäten übersetzt.",
+        es: "En el editor homebrew, las etiquetas Edición, Versión de, Vulnerabilidades, Resistencias e Inmunidades al daño están traducidas.",
+      },
+    ],
+  },
+  {
     version: "1.44.3",
     date: "2026-12-04",
     notes: [
