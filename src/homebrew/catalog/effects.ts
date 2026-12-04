@@ -78,7 +78,11 @@ export const EFFECT_META: Record<EffectType, EffectMeta> = {
   resource: meta("resources", "advanced", "A resource with a maximum and a recharge."),
   featureValue: meta("resources", "advanced", "A number a feature shows on the sheet."),
   attunementMax: meta("resources", "advanced", "More than three attuned items."),
-  trait: meta("structure", "guided", "Gives a trait: a named text, with its own effects."),
+  trait: meta(
+    "structure",
+    "guided",
+    "Gives a trait (a named text, with its own effects) or a feat.",
+  ),
   choice: meta("structure", "guided", "The person picks among options."),
   flag: meta("structure", "advanced", "A name other rules can ask for."),
   spellAbility: meta(
