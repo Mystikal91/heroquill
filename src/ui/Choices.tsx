@@ -179,6 +179,12 @@ export function Choices({ only }: { only?: ChoiceOrigin }) {
               : ""}{" "}
             · {ui("choice.hint", { n: choice.choose, left: choice.remaining })}
           </p>
+          {/* Expertise and weapon mastery offer only what the character is proficient in: before the other picks
+              there may be fewer options than the picks left. */}
+          {(choice.grants === "expertise" || choice.grants === "mastery") &&
+            choice.options.length - choice.selected.length < choice.remaining && (
+              <p class="note">{ui(`choice.${choice.grants}First`)}</p>
+            )}
           {choice.grants === "feat" ||
           choice.grants === "mastery" ||
           (choice.grants === "spell" && choice.options.length > 40) ? (

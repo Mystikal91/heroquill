@@ -3091,5 +3091,7 @@
   "class.hpDieAt": "d{die} du niveau {level}",
   "class.hpRollAt": "Lancer le d{die} du niveau {level}",
   "class.hpTotal": "De cette classe",
-  "inv.perBundle": "les {count}"
+  "inv.perBundle": "les {count}",
+  "choice.expertiseFirst": "Choisissez d'abord vos maîtrises de compétences : l'expertise ne s'applique qu'à une compétence que vous maîtrisez.",
+  "choice.masteryFirst": "Choisissez d'abord vos maîtrises d'armes : une maîtrise d'arme ne s'applique qu'à une arme que vous maîtrisez."
 }

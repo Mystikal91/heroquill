@@ -3091,5 +3091,7 @@
   "class.hpDieAt": "d{die} del nivel {level}",
   "class.hpRollAt": "Tirar el d{die} del nivel {level}",
   "class.hpTotal": "De esta clase",
-  "inv.perBundle": "cada {count}"
+  "inv.perBundle": "cada {count}",
+  "choice.expertiseFirst": "Elige primero tus competencias en habilidades: la pericia solo puede ir a una habilidad en la que seas competente.",
+  "choice.masteryFirst": "Elige primero tus competencias con armas: una maestría solo puede ir a un arma con la que seas competente."
 }
