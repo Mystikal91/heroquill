@@ -23,6 +23,28 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.44.3",
+    date: "2026-12-04",
+    notes: [
+      {
+        kind: "fix",
+        en: "Fixed a bug where the feat of a background made in the homebrew editor was not applied to the character.",
+        it: "Risolto un bug per cui il talento di uno sfondo creato nell'editor homebrew non veniva applicato al personaggio.",
+        fr: "Correction d'un bug où le don d'un historique créé dans l'éditeur homebrew n'était pas appliqué au personnage.",
+        de: "Ein Fehler wurde behoben, durch den das Talent eines im Homebrew-Editor erstellten Hintergrunds nicht auf den Charakter angewendet wurde.",
+        es: "Se corrigió un error por el que la dote de un trasfondo creado en el editor homebrew no se aplicaba al personaje.",
+      },
+      {
+        kind: "fix",
+        en: "In the 2024 rules the choice of Fighting Style (fighter, paladin, ranger) and that of Epic Boons now also show the feats of the books you imported.",
+        it: "Nelle regole 2024 la scelta dello Stile di combattimento (guerriero, paladino, ranger) e quella delle Epic Boon mostrano anche i talenti dei libri che hai importato.",
+        fr: "Dans les règles 2024, le choix du Style de combat (guerrier, paladin, rôdeur) et celui des Faveurs épiques montrent aussi les dons des livres que tu as importés.",
+        de: "In den Regeln 2024 zeigen die Wahl des Kampfstils (Kämpfer, Paladin, Waldläufer) und die der Epischen Gaben jetzt auch die Talente der Bücher, die du importiert hast.",
+        es: "En las reglas 2024, la elección del Estilo de combate (guerrero, paladín, explorador) y la de los Dones épicos muestran también las dotes de los libros que has importado.",
+      },
+    ],
+  },
+  {
     version: "1.44.2",
     date: "2026-12-03",
     notes: [
