@@ -101,20 +101,23 @@ function editionOf(e: { id: string; data: Record<string, unknown> }): string | u
 
 /**
  * Entries of one kind of both editions, whatever the open character is: for the Studio, where a pack is
- * written for any table. A name that comes twice says its edition, or its book.
+ * written for any table. Sorted by name; a name may come more than once (the Darkvision of each species),
+ * and the Studio's picker groups them (see `sourceOf`).
  */
 export function entriesOfKindAnyEdition(kind: string) {
   const c = content.value;
   if (!c) return [];
-  const found = [...c.index.values()]
+  return [...c.index.values()]
     .filter((e) => e.kind === kind)
-    .map((e) => ({ id: e.id, label: c.name(e.id), entry: e }))
+    .map((e) => ({ id: e.id, label: c.name(e.id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  return found.map(({ id, label, entry }) => {
-    if (found.filter((other) => other.label === label).length < 2) return { id, label };
-    const edition = editionOf(entry);
-    return { id, label: `${label} (${edition ? `${edition}, ` : ""}${bookOf(id)})` };
-  });
+}
+
+/** Where an entry is from, in a few words: its edition and its book ("2024 · SRD"). */
+export function sourceOf(id: string): string {
+  const entry = content.value?.index.get(id);
+  const edition = entry ? editionOf(entry) : undefined;
+  return edition ? `${edition} · ${bookOf(id)}` : bookOf(id);
 }
 
 interface SelectProps {

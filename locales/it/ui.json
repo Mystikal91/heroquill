@@ -3079,5 +3079,6 @@
   "fd.damageVulnerabilities": "Vulnerabilità ai danni",
   "fd.damageResistances": "Resistenze ai danni",
   "fd.damageImmunities": "Immunità ai danni",
-  "fdhelp.requires": "Scritto come lo scrive Aurora, con gli id delle voci: la virgola per “e”, || per “o”, ! per “non”, [level:4] per un livello e [str:13] per un punteggio. Per un talento o un'opzione, se è compilato prende il posto dei Requisiti della scheda principale."
+  "fdhelp.requires": "Scritto come lo scrive Aurora, con gli id delle voci: la virgola per “e”, || per “o”, ! per “non”, [level:4] per un livello e [str:13] per un punteggio. Per un talento o un'opzione, se è compilato prende il posto dei Requisiti della scheda principale.",
+  "studio.variant": "Variante"
 }

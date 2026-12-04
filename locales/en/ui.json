@@ -3079,5 +3079,6 @@
   "fd.damageVulnerabilities": "Damage Vulnerabilities",
   "fd.damageResistances": "Damage Resistances",
   "fd.damageImmunities": "Damage Immunities",
-  "fdhelp.requires": "Written as Aurora writes it, with the ids of the entries: a comma for “and”, || for “or”, ! for “not”, [level:4] for a level and [str:13] for a score. For a feat or an option, when it is filled it takes the place of the Requirements of the main tab."
+  "fdhelp.requires": "Written as Aurora writes it, with the ids of the entries: a comma for “and”, || for “or”, ! for “not”, [level:4] for a level and [str:13] for a score. For a feat or an option, when it is filled it takes the place of the Requirements of the main tab.",
+  "studio.variant": "Variant"
 }

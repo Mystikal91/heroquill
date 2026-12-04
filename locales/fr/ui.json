@@ -3079,5 +3079,6 @@
   "fd.damageVulnerabilities": "Vulnérabilités aux dégâts",
   "fd.damageResistances": "Résistances aux dégâts",
   "fd.damageImmunities": "Immunités aux dégâts",
-  "fdhelp.requires": "Écrit comme Aurora l'écrit, avec les identifiants des entrées : une virgule pour « et », || pour « ou », ! pour « non », [level:4] pour un niveau et [str:13] pour une caractéristique. Pour un don ou une option, s'il est rempli, il remplace les Conditions de l'onglet principal."
+  "fdhelp.requires": "Écrit comme Aurora l'écrit, avec les identifiants des entrées : une virgule pour « et », || pour « ou », ! pour « non », [level:4] pour un niveau et [str:13] pour une caractéristique. Pour un don ou une option, s'il est rempli, il remplace les Conditions de l'onglet principal.",
+  "studio.variant": "Variante"
 }

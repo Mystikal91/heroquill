@@ -3079,5 +3079,6 @@
   "fd.damageVulnerabilities": "Vulnerabilidades al daño",
   "fd.damageResistances": "Resistencias al daño",
   "fd.damageImmunities": "Inmunidades al daño",
-  "fdhelp.requires": "Escrito como lo escribe Aurora, con los identificadores de las entradas: una coma para «y», || para «o», ! para «no», [level:4] para un nivel y [str:13] para una puntuación. En una dote o una opción, si está rellenado, sustituye a los Requisitos de la pestaña principal."
+  "fdhelp.requires": "Escrito como lo escribe Aurora, con los identificadores de las entradas: una coma para «y», || para «o», ! para «no», [level:4] para un nivel y [str:13] para una puntuación. En una dote o una opción, si está rellenado, sustituye a los Requisitos de la pestaña principal.",
+  "studio.variant": "Variante"
 }
