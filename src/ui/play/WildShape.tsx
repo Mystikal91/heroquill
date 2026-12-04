@@ -169,13 +169,15 @@ export function WildShape() {
             </div>
           </>
         )}
-        <button
-          type="button"
-          class="secondary"
-          onClick={() => changePlay((p) => leaveBeast(p), { undo: false })}
-        >
-          {ui("play.wildShape.leave")}
-        </button>
+        <div class="btn-row wild-shape-leave">
+          <button
+            type="button"
+            class="secondary"
+            onClick={() => changePlay((p) => leaveBeast(p), { undo: false })}
+          >
+            {ui("play.wildShape.leave")}
+          </button>
+        </div>
         <details class="companion-block" open>
           <summary>{ui("play.companions.statBlock")}</summary>
           <MonsterBlock id={shape.monster} />

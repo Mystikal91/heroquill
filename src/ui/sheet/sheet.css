@@ -819,6 +819,11 @@
 
 /* ---- Attacks: a line each, the bonus beside the name and the damage under it ---- */
 
+/* The carried weapons to equip, when none is: their row keeps a line from the list. */
+.attack-equip {
+  margin-bottom: 0.75rem;
+}
+
 .attack-list {
   display: grid;
   gap: 0.5rem;

@@ -58,9 +58,11 @@ export function AbilityScores() {
       {c.abilityMethod === "pointbuy" && <PointsBar />}
       {c.abilityMethod === "pointbuy" && <PointBuyRulesEditor key={c.id} />}
       {c.abilityMethod === "roll" && (
-        <button type="button" class="secondary" onClick={() => updateCharacter((d) => reroll(d))}>
-          {ui("abilities.roll")}
-        </button>
+        <div class="ability-roll">
+          <button type="button" class="secondary" onClick={() => updateCharacter((d) => reroll(d))}>
+            {ui("abilities.roll")}
+          </button>
+        </div>
       )}
 
       <div class="ability-cards">

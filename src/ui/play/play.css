@@ -1867,6 +1867,11 @@ fieldset.segmented {
   grid-template-columns: repeat(4, 1fr);
 }
 
+/* Leaving the beast form: the stat block comes after, a line apart. */
+.wild-shape-leave {
+  margin-bottom: 0.75rem;
+}
+
 .companion-block summary {
   cursor: pointer;
   font-weight: 700;

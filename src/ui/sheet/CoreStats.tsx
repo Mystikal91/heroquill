@@ -125,21 +125,25 @@ export function Attacks() {
           <p class="muted">
             {ui(carried.length > 0 ? "sheet.noAttacksCarried" : "sheet.noAttacks")}
           </p>
-          {carried.map((id) => (
-            <button
-              type="button"
-              class="secondary"
-              key={id}
-              onClick={() =>
-                updateCharacter((d) => {
-                  const found = d.inventory.find((x) => x.itemId === id);
-                  if (found) found.equipped = true;
-                })
-              }
-            >
-              {ui("sheet.equipItem", { name: c.name(id) })}
-            </button>
-          ))}
+          {carried.length > 0 && (
+            <div class="btn-row attack-equip">
+              {carried.map((id) => (
+                <button
+                  type="button"
+                  class="secondary"
+                  key={id}
+                  onClick={() =>
+                    updateCharacter((d) => {
+                      const found = d.inventory.find((x) => x.itemId === id);
+                      if (found) found.equipped = true;
+                    })
+                  }
+                >
+                  {ui("sheet.equipItem", { name: c.name(id) })}
+                </button>
+              ))}
+            </div>
+          )}
         </>
       )}
       {s.attacksPerAction > 1 && (

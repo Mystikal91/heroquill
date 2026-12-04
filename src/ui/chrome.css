@@ -585,6 +585,11 @@ input:checked + .equip-tag {
 
 /* ---- Ability scores: one card per ability ---- */
 
+/* The reroll button, between the method and the cards. */
+.ability-roll {
+  margin-bottom: 0.75rem;
+}
+
 .ability-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1737,6 +1742,8 @@ button:not(:disabled):not(.roll-toast):active {
   align-items: center;
   gap: 0.4rem;
   margin: 0.35rem 0 0;
+  /* Padding, not a margin: the next action's text has its own margin, and two margins would merge. */
+  padding-bottom: 0.75rem;
 }
 
 .monster-rolls button {
@@ -1807,10 +1814,8 @@ button:not(:disabled):not(.roll-toast):active {
   gap: 0.5rem;
 }
 
-.pb-actions button,
-.pb-actions button.secondary {
+.pb-actions button {
   min-height: 2.5rem;
-  margin: 0;
   padding: 0 1rem;
 }
 
