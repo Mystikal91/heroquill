@@ -2018,7 +2018,7 @@
   "fx.f.replaces": "Sostituisce",
   "fd.requirements": "Requisiti",
   "fx.f.requirements": "Requisiti",
-  "fd.requires": "Requisito",
+  "fd.requires": "Requisito come espressione",
   "fd.schools": "Scuole",
   "fx.f.schools": "Scuole",
   "fd.score": "Punteggio",
@@ -3078,5 +3078,6 @@
   "fd.variantOf": "Versione di",
   "fd.damageVulnerabilities": "Vulnerabilità ai danni",
   "fd.damageResistances": "Resistenze ai danni",
-  "fd.damageImmunities": "Immunità ai danni"
+  "fd.damageImmunities": "Immunità ai danni",
+  "fdhelp.requires": "Scritto come lo scrive Aurora, con gli id delle voci: la virgola per “e”, || per “o”, ! per “non”, [level:4] per un livello e [str:13] per un punteggio. Per un talento o un'opzione, se è compilato prende il posto dei Requisiti della scheda principale."
 }

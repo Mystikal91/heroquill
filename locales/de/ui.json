@@ -2018,7 +2018,7 @@
   "fx.f.replaces": "Ersetzt",
   "fd.requirements": "Voraussetzungen",
   "fx.f.requirements": "Voraussetzungen",
-  "fd.requires": "Voraussetzung",
+  "fd.requires": "Voraussetzung als Ausdruck",
   "fd.schools": "Schulen",
   "fx.f.schools": "Schulen",
   "fd.score": "Wert",
@@ -3078,5 +3078,6 @@
   "fd.variantOf": "Version von",
   "fd.damageVulnerabilities": "Schadensanfälligkeiten",
   "fd.damageResistances": "Schadenswiderstände",
-  "fd.damageImmunities": "Schadensimmunitäten"
+  "fd.damageImmunities": "Schadensimmunitäten",
+  "fdhelp.requires": "So geschrieben wie in Aurora, mit den IDs der Einträge: ein Komma für „und“, || für „oder“, ! für „nicht“, [level:4] für eine Stufe und [str:13] für einen Attributswert. Bei einem Talent oder einer Option ersetzt er, wenn er ausgefüllt ist, die Voraussetzungen des Haupttabs."
 }

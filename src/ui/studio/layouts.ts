@@ -23,6 +23,14 @@ export interface Layout {
   tables?: [string, number][];
 }
 
+/**
+ * Fields of the data that only record where an entry came from, and that nothing in the app reads: what Aurora
+ * wrote as the requirement of a feat, with its own ids (`requirements`; the app checks `requires`), and the
+ * feature a 2024 SRD feat names in its prerequisite (`featureNamed`). The Studio keeps them as they are and does
+ * not offer them: changing one would change nothing.
+ */
+export const RECORD_ONLY: ReadonlySet<string> = new Set(["requirements", "featureNamed"]);
+
 const desc: [string, boolean][] = [["desc", true]];
 
 const none = () => [] as string[];
