@@ -1,6 +1,10 @@
 name = "heroquill-rooms"
 main = "worker.ts"
 compatibility_date = "2024-11-01"
+# deleteAll() also removes the alarm (the default from 2026-02-24). Without it the alarm, kept in the
+# object's storage, had to be deleted on its own, and a room past its expiry was left with a trace of it
+# instead of ceasing to exist.
+compatibility_flags = ["delete_all_deletes_alarm"]
 
 # The published relay, deployed by .github/workflows/deploy.yml with the site. `wrangler dev`
 # ignores the route.

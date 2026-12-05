@@ -86,8 +86,9 @@ export class Room extends DurableObject<Env> {
   private async save(room: RoomState | undefined) {
     this.room = room;
     if (!room) {
+      // With `delete_all_deletes_alarm` (wrangler.toml) this empties the storage alarm included, so the
+      // object ceases to exist. A deleteAlarm() after it would write to the storage again.
       await this.ctx.storage.deleteAll();
-      await this.ctx.storage.deleteAlarm();
       return;
     }
     this.savedActive = room.lastActive;
