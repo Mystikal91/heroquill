@@ -23,6 +23,20 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.45.1",
+    date: "2026-12-05",
+    notes: [
+      {
+        kind: "fix",
+        en: "Fixed a bug where expired online rooms (12 hours without activity) were emptied but stayed listed on the server instead of disappearing.",
+        it: "Risolto un bug per cui le stanze online scadute (12 ore senza attività) venivano svuotate ma restavano elencate sul server invece di sparire.",
+        fr: "Correction d'un bug qui faisait que les salles en ligne expirées (12 heures sans activité) étaient vidées mais restaient listées sur le serveur au lieu de disparaître.",
+        de: "Ein Fehler wurde behoben, durch den abgelaufene Online-Räume (12 Stunden ohne Aktivität) geleert wurden, aber auf dem Server aufgelistet blieben, statt zu verschwinden.",
+        es: "Corregido un error por el que las salas en línea caducadas (12 horas sin actividad) se vaciaban pero seguían listadas en el servidor en lugar de desaparecer.",
+      },
+    ],
+  },
+  {
     version: "1.45.0",
     date: "2026-12-05",
     notes: [
