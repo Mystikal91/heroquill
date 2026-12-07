@@ -21,6 +21,16 @@ export const OVERRIDE = {
 
 export type Overrides = Record<string, number | string | boolean>;
 
+/**
+ * The forced number for a key as the sheet's own numbers read it (ability scores, proficiency bonus, hit points,
+ * speed, initiative, martial save DC): any number, unlike
+ * `numberOverride`, which leaves out one that is not finite.
+ */
+export function forcedNumber(overrides: Overrides, key: string): number | undefined {
+  const value = overrides[key];
+  return typeof value === "number" ? value : undefined;
+}
+
 /** The forced number for a key, or undefined when the value is calculated. */
 export function numberOverride(overrides: Overrides, key: string): number | undefined {
   const value = overrides[key];

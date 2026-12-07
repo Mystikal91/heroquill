@@ -1,6 +1,5 @@
-import { classData, subclassData } from "../data/progression";
+import { classData } from "../data/progression";
 import {
-  ABILITIES,
   type Ability,
   type Effect,
   type Entry,
@@ -9,13 +8,15 @@ import {
   type ProficiencyCategory,
   type Sense,
 } from "../data/schema";
-import { abilityModifier } from "./abilities";
 import { inBeastShape, withBeastChecks } from "./beastForm";
 import type { Character, ExtraDefense } from "./character";
 import { type ChecksResult, deriveChecks, halfBonus } from "./checks";
 import { type PendingChoice, type SourcedEffect, collectEffects } from "./choices";
 import { customResources } from "./custom";
 import { handReductions } from "./damageReduction";
+import { applyScoreImprovements, deriveAbilities, warnFeatPrerequisites } from "./deriveAbilities";
+import { deriveClasses, lookup, reachedFeatures } from "./deriveClasses";
+import { effectResults } from "./deriveEffects";
 import { type EquipmentResult, deriveEquipment, proficiencyKeys } from "./equipment";
 import {
   exhaustedHitPoints,
@@ -28,18 +29,15 @@ import { type FeatureValue, deriveFeatureValues } from "./featureValues";
 import { type HouseRules, NO_HOUSE_RULES, exhaustionRuleset, houseFeatEntry } from "./houseRules";
 import { type AppliedModifier, appliedModifiers, total } from "./modifiers";
 import { type Movement, deriveMovement, deriveSenses } from "./movement";
-import { type CasterInput, casterKind, slotPools, unmetPrerequisites } from "./multiclass";
-import { type OptionNeed, checkNeeds, needsOf } from "./optionNeeds";
+import { markOptionNeeds } from "./optionNeeds";
 import { originLanguagesEntry } from "./originLanguages";
-import { OVERRIDE, numberOverride } from "./overrides";
-import { type ClassFact, type ClassResource, type ExtraDamage, classResources } from "./resources";
-import { inRuleset, ownedBy, subclassOf } from "./rulesets";
+import { OVERRIDE, forcedNumber, numberOverride } from "./overrides";
+import type { ClassFact, ClassResource, ExtraDamage } from "./resources";
+import { inRuleset, ownedBy } from "./rulesets";
 import { type FeatureSource, featureSources } from "./sources";
 import type { SpellBonus, SpellHealing } from "./spellRolls";
-import { type SpellLists, deriveSpellLists } from "./spells";
+import type { SpellLists } from "./spells";
 import { type Spend, deriveSpends } from "./spends";
-import { subclassDataOn } from "./subclass";
-import { withSubclassCasting } from "./subclassCasting";
 import { countedBy, deriveFreeSpells, deriveUses, withFeatureSettings } from "./uses";
 import { type Warning, warn } from "./warnings";
 import { wordEntry } from "./words";
@@ -245,21 +243,26 @@ const MAX_LEVEL = 20;
 
 export const proficiencyBonusForLevel = (level: number) => Math.ceil(Math.max(level, 1) / 4) + 1;
 
-function lookup(index: PackIndex, id: string, warnings: Warning[]): Entry | undefined {
-  const entry = index.get(id);
-  if (!entry) warn(warnings, "unknownEntry", { id });
-  return entry;
-}
-
-/** A feature that offers more picks as the class grows takes the number from the class table. */
-function sizeChoices(feature: Entry, table: Record<string, unknown> | undefined): Entry {
-  if (!feature.effects.some((e) => e.type === "choice" && e.chooseBy)) return feature;
-  const effects = feature.effects.flatMap((e) => {
-    if (e.type !== "choice" || !e.chooseBy) return [e];
-    const size = table?.[e.chooseBy];
-    return typeof size === "number" && size > 0 ? [{ ...e, choose: size }] : [];
-  });
-  return { ...feature, effects };
+/**
+ * Where each bonus comes from, once, for the sheet to show: the features in the armor class, the modifiers given,
+ * then those of the attacks.
+ */
+function shownBonuses(equipment: EquipmentResult, modifiers: AppliedModifier[]): AppliedModifier[] {
+  const bonuses: AppliedModifier[] = [];
+  const seen = new Set<string>();
+  const note = (m: AppliedModifier) => {
+    const key = `${m.target}|${m.source}|${m.value}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    bonuses.push(m);
+  };
+  for (const part of equipment.armorClass.parts)
+    if (part.source === "feature" && part.feature)
+      note({ target: "ac", value: part.value, source: part.feature });
+  for (const m of modifiers) note(m);
+  for (const attack of [...equipment.attacks, ...(equipment.unarmed ? [equipment.unarmed] : [])])
+    for (const m of attack.modifiers ?? []) note(m);
+  return bonuses;
 }
 
 function defensesOf(effects: Effect[], byHand?: ExtraDefense[]): DerivedSheet["defenses"] {
@@ -288,11 +291,6 @@ function hasFeats(index: PackIndex, ruleset: string): boolean {
     known.set(ruleset, found);
   }
   return found;
-}
-
-function overrideNumber(character: Character, key: string): number | undefined {
-  const value = character.overrides[key];
-  return typeof value === "number" ? value : undefined;
 }
 
 /**
@@ -329,25 +327,8 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     entry: lookup(index, cl.classId, warnings),
   }));
   const [starting, ...others] = classEntries;
-
-  // The features a class has reached, and its subclass's, add their effects and offer their
-  // choices (a fighting style) like species and background do. A choice whose size grows with
-  // the class (invocations, metamagic) takes its size from the class table.
-  const reached: Entry[] = [];
-  for (const { cl, entry } of classEntries) {
-    if (!entry) continue;
-    const ids: string[] = [];
-    for (const l of classData(entry).levels) if (l.level <= cl.level) ids.push(...l.features);
-    const sub = cl.subclassId ? index.get(cl.subclassId) : undefined;
-    if (sub && subclassOf(sub, cl.classId))
-      for (const l of subclassDataOn(sub, cl.classId).levels)
-        if (l.level <= cl.level) ids.push(...l.features);
-    const row = classData(entry).levels.find((l) => l.level === cl.level);
-    for (const id of ids) {
-      const feature = index.get(id);
-      if (feature) reached.push(sizeChoices(feature, row?.classSpecific));
-    }
-  }
+  const reached = reachedFeatures(index, classEntries);
+  const forced = (key: string) => forcedNumber(character.overrides, key);
   /**
    * The level that counts for what an entry gives: its class's, or the whole character's. A feature of the 2024 SRD
    * names only its subclass: the class is the subclass's (Land's Aid grows with the Druid level, not the total).
@@ -461,89 +442,12 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
   // Levels
   const level = character.classes.reduce((sum, cl) => sum + cl.level, 0);
   if (level > MAX_LEVEL) warn(warnings, "levelTooHigh", { level, max: MAX_LEVEL });
-  const proficiencyBonus =
-    overrideNumber(character, "proficiencyBonus") ?? proficiencyBonusForLevel(level);
+  const proficiencyBonus = forced("proficiencyBonus") ?? proficiencyBonusForLevel(level);
 
-  // Ability Score Improvements: +2 to one ability or +1 to two different ones, per slot.
-  const asiAvailable = classEntries.reduce((sum, { cl, entry }) => {
-    const row = entry && classData(entry).levels.find((l) => l.level === cl.level);
-    return sum + (row?.abilityScoreImprovements ?? 0);
-  }, 0);
-  // Feats take their improvements first; the rest of the slots are ability increases.
-  if (character.asi.length + featIds.length > asiAvailable)
-    warn(warnings, "asiTooMany", { available: asiAvailable });
-  let asiUsed = Math.min(featIds.length, asiAvailable);
-  character.asi.slice(0, Math.max(0, asiAvailable - featIds.length)).forEach((slot, i) => {
-    if (new Set(slot).size !== slot.length) {
-      warn(warnings, "asiInvalid", { slot: i + 1 });
-      return;
-    }
-    asiUsed += 1;
-    for (const ability of slot) {
-      effects.push({ type: "abilityBonus", ability, value: slot.length === 1 ? 2 : 1 });
-    }
-  });
-
-  // Abilities
-  const abilities = {} as Record<Ability, AbilityResult>;
-  /** The highest an ability may go: 20, or what a feature raises it to (a barbarian's 24). */
-  const limits = {} as Record<Ability, number>;
-  for (const ability of ABILITIES) {
-    const base = character.abilityBase[ability];
-    const bonuses = effects.flatMap((e) =>
-      e.type === "abilityBonus" && e.ability === ability ? [e] : [],
-    );
-    // A bonus without a maximum (an ability score increase) adds in full: a score above 20 is warned about.
-    // A bonus with one ("to a maximum of 20", a barbarian's 24) does not take the score past it, nor
-    // lowers a score already higher. The higher maximums come first: a barbarian's Con 16 is 20 with
-    // Primal Champion, and a belt's "+2, to a maximum of 20" adds nothing to that.
-    const uncapped = bonuses.reduce((sum, e) => (e.max === undefined ? sum + e.value : sum), base);
-    let raised = uncapped;
-    for (const e of bonuses
-      .filter((b) => b.max !== undefined)
-      .sort((a, b) => (b.max ?? 0) - (a.max ?? 0)))
-      raised = Math.max(raised, Math.min(raised + e.value, e.max ?? 20));
-    const bonus = raised - base;
-    const override = overrideNumber(character, `ability.${ability}`);
-    const overridden = override !== undefined;
-    const floor = effects.reduce(
-      (most, e) =>
-        e.type === "abilityFloor" && e.ability === ability ? Math.max(most, e.value) : most,
-      0,
-    );
-    const score = override ?? Math.max(raised, floor);
-    // A score an item sets (a belt of giant strength's 29) is allowed, like a raised maximum.
-    limits[ability] = bonuses.reduce((most, e) => Math.max(most, e.max ?? 20), Math.max(20, floor));
-    // Too high also when the increases alone pass 20 before a raised maximum hides it.
-    if (!overridden && (score > limits[ability] || uncapped > Math.max(20, floor)))
-      warn(warnings, "abilityTooHigh", { ability, score });
-    abilities[ability] = {
-      base,
-      bonus: overridden ? bonus : score - base,
-      score,
-      modifier: abilityModifier(score),
-      overridden,
-    };
-  }
-
-  // A feat may ask for minimum ability scores. Its other prerequisites (a level, a feature: the 2024 Grappler asks
-  // for the 4th level) are written in the same list and are the picker's to check (`needsOf`), not warned about here.
-  for (const entry of chosen) {
-    if (entry.kind !== "feat") continue;
-    const listed = entry.data.prerequisites;
-    const needs = (Array.isArray(listed) ? listed : []).filter(
-      (n): n is { ability: Ability; minimum: number } =>
-        typeof n?.minimum === "number" && ABILITIES.includes(n?.ability),
-    );
-    for (const need of needs) {
-      if (abilities[need.ability].score < need.minimum)
-        warn(warnings, "featPrerequisite", {
-          feat: entry.id,
-          ability: need.ability,
-          minimum: need.minimum,
-        });
-    }
-  }
+  // Abilities: the improvements of the class levels (feats take theirs first), then the scores.
+  const asi = applyScoreImprovements(character, classEntries, featIds, effects, warnings);
+  const abilities = deriveAbilities(character, effects, warnings);
+  warnFeatPrerequisites(chosen, abilities, warnings);
 
   // A character can attune to three items at once, more with some features.
   const attunementMax = Math.max(
@@ -559,136 +463,26 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
   if (attuned > attunementMax)
     warn(warnings, "attunementTooMany", { count: attuned, max: attunementMax });
 
-  // Hit points, features, spellcasting
-  const conMod = abilities.con.modifier;
-  let hp = 0;
-  const hitDice: Record<string, number> = {};
-  const features: string[] = [];
-  const casters: SpellcastingResult[] = [];
-  const casterInputs: CasterInput[] = [];
-  const resources: ClassResource[] = customResources(character.custom ?? []);
-  const facts: ClassFact[] = [];
-  const extraDamage: ExtraDamage[] = [];
-  classEntries.forEach(({ cl, entry }, position) => {
-    if (!entry) return;
-    const data = classData(entry);
-    hitDice[`d${data.hitDie}`] = (hitDice[`d${data.hitDie}`] ?? 0) + cl.level;
-    for (let lvl = 1; lvl <= cl.level; lvl++) {
-      const first = position === 0 && lvl === 1;
-      // The house rule gives the highest of the die at every level, as the 1st level does.
-      const roll =
-        first || rules.maxHitPoints
-          ? data.hitDie
-          : (cl.hpRolls?.[lvl - 1] ?? Math.floor(data.hitDie / 2) + 1);
-      hp += Math.max(1, roll + conMod);
-    }
-
-    for (const l of data.levels) if (l.level <= cl.level) features.push(...l.features);
-    const classBits = classResources({
-      classId: cl.classId,
-      level: cl.level,
-      data,
-      modifier: (a) => abilities[a].modifier,
-      proficiencyBonus,
-      ruleset: character.ruleset,
-    });
-    resources.push(...classBits.resources);
-    facts.push(...classBits.facts);
-    extraDamage.push(...classBits.extras);
-
-    let subEntry: Entry | undefined;
-    if (cl.subclassId) {
-      const sub = lookup(index, cl.subclassId, warnings);
-      subEntry = sub;
-      if (sub) {
-        if (!subclassOf(sub, cl.classId))
-          warn(warnings, "subclassMismatch", { subclass: cl.subclassId, class: cl.classId });
-        for (const l of subclassDataOn(sub, cl.classId).levels)
-          if (l.level <= cl.level) features.push(...l.features);
-      }
-    }
-
-    // A class without spellcasting may get it from its subclass (Eldritch Knight).
-    const subCasting = subEntry ? subclassData(subEntry).spellcasting : undefined;
-    const cast = (subEntry && withSubclassCasting(data, subclassData(subEntry))) || data;
-    const castRow = cast.levels.find((l) => l.level === cl.level);
-    const slotless = cast.spellcasting?.slots === "none";
-    if (
-      cast.spellcasting &&
-      cl.level >= cast.spellcasting.startsAtLevel &&
-      (castRow?.spellSlots || slotless)
-    ) {
-      const kind = subCasting && cast !== data ? subCasting.kind : casterKind(cl.classId, data);
-      // A class with no slots has nothing to add to the slots that classes share.
-      if (kind && !slotless && castRow?.spellSlots)
-        casterInputs.push({ kind, level: cl.level, ownSlots: castRow.spellSlots });
-      const limitKey = cast.spellcasting.limit;
-      const limit = limitKey ? castRow?.classSpecific?.[limitKey] : undefined;
-      const ability = cast.spellcasting.ability;
-      const modifier = abilities[ability].modifier;
-      casters.push({
-        classId: cl.classId,
-        pact: kind === "pact",
-        ability,
-        saveDc:
-          numberOverride(character.overrides, OVERRIDE.spellSaveDc) ??
-          8 + proficiencyBonus + modifier,
-        attackBonus:
-          numberOverride(character.overrides, OVERRIDE.spellAttack) ?? proficiencyBonus + modifier,
-        ...(castRow?.cantripsKnown !== undefined && { cantripsKnown: castRow.cantripsKnown }),
-        ...(castRow?.spellsKnown !== undefined && { spellsKnown: castRow.spellsKnown }),
-        spellSlots: castRow?.spellSlots ?? [0, 0, 0, 0, 0, 0, 0, 0, 0],
-        ...(slotless && cast.spellcasting.reserve && { reserve: cast.spellcasting.reserve }),
-        ...(slotless && typeof limit === "number" && { spellLimit: limit }),
-        lists: deriveSpellLists({
-          classId: subCasting && cast !== data ? subCasting.list : cl.classId,
-          ownerId: cl.classId,
-          ruleset: character.ruleset,
-          data: cast,
-          level: cl.level,
-          abilityModifier: modifier,
-          picks: character.spells[cl.classId],
-          index,
-          subclass: subEntry,
-          added: sourced.flatMap(({ effect }) =>
-            effect.type === "spellList" &&
-            (!effect.classes || effect.classes.some((c) => ownedBy(c, cl.classId)))
-              ? [{ spells: effect.spells, fromClasses: effect.fromClasses ?? [] }]
-              : [],
-          ),
-          ...(subCasting && cast !== data && subCasting.schools && { schools: subCasting.schools }),
-          bookSchools: sourced.flatMap(({ effect }) =>
-            effect.type === "spellbookSchool" && (effect.level ?? 1) <= cl.level
-              ? [{ school: effect.school, count: effect.count }]
-              : [],
-          ),
-          warnings,
-        }),
-      });
-    }
+  // Hit points, features, spellcasting: what the classes give level by level.
+  const classes = deriveClasses({
+    character,
+    index,
+    classEntries,
+    abilities,
+    proficiencyBonus,
+    sourced,
+    rules,
+    warnings,
   });
-  const hpOverride = overrideNumber(character, "hp.max");
-  // Several casting classes share their slots; each class keeps its own spell lists.
-  const pools = slotPools(casterInputs);
-  // The slots a sorcerer made from sorcery points count with the others until a long rest.
-  const created = character.play.createdSlots;
-  const slots = created ? pools.slots.map((n, i) => n + (created[i] ?? 0)) : pools.slots;
-  for (const caster of casters) if (caster.reserve === undefined) caster.spellSlots = slots;
+  const { hitDice, features, casters, facts, slots } = classes;
+  const resources: ClassResource[] = [
+    ...customResources(character.custom ?? []),
+    ...classes.resources,
+  ];
+  const hpOverride = forced("hp.max");
   const spellcasting = casters[0];
   const alwaysPrepared = casters.flatMap((c) => c.lists.alwaysPrepared);
-
-  // Multiclassing asks for a minimum in the key abilities of every class involved.
-  if (classEntries.length > 1 && !rules.freeMulticlass) {
-    for (const { cl, entry } of classEntries) {
-      if (!entry) continue;
-      for (const need of unmetPrerequisites(classData(entry), (a) => abilities[a].score))
-        warn(warnings, "multiclassPrerequisite", {
-          class: cl.classId,
-          ability: need.ability,
-          minimum: need.minimum,
-        });
-    }
-  }
+  const martialArts = classes.extraDamage.find((e) => e.kind === "martialArts")?.dice;
 
   // Proficiencies and traits
   const proficiencies = Object.fromEntries(
@@ -707,6 +501,10 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
       } else if (!traits.includes(effect.id)) traits.push(effect.id);
     }
   }
+  /** The feats picked and those given, once each. */
+  const featsTaken = [
+    ...new Set([...chosen.filter((e) => e.kind === "feat").map((e) => e.id), ...givenFeats]),
+  ];
 
   const held = proficiencyKeys(proficiencies);
   // The size: the one picked where the species lets you pick, else the species' own.
@@ -727,10 +525,8 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     warnings,
     alwaysPrepared,
     spellAbilities: casters.map((c) => c.ability),
-    martialArts: extraDamage.find((e) => e.kind === "martialArts")?.dice,
-    featIds: [
-      ...new Set([...chosen.filter((e) => e.kind === "feat").map((e) => e.id), ...givenFeats]),
-    ],
+    martialArts,
+    featIds: featsTaken,
   });
 
   // Expertise doubles the proficiency bonus of skills the character is proficient in.
@@ -750,8 +546,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
       : [],
   );
 
-  // What an option asks of the character (an invocation: a level, a pact, a cantrip): each option
-  // of a choice says whether it is met, and one that is picked without it is warned about.
+  // What the character holds, for what an option asks (an invocation: a level, a pact, a cantrip).
   const heldNow = new Set<string>([
     ...heldIds,
     ...reached.map((e) => e.id),
@@ -763,39 +558,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     ...sourced.flatMap(({ effect }) => (effect.type === "grantSpell" ? [effect.spell] : [])),
   ]);
   const scores = Object.fromEntries(Object.entries(abilities).map(([id, a]) => [id, a.score]));
-  for (const choice of choices) {
-    if (choice.grants !== "trait" && choice.grants !== "feat") continue;
-    // A feat is asked for the level of the character, a feature of a class for the level in it.
-    const state = {
-      level: choice.grants === "feat" ? level : levelOf(choice.source),
-      held: heldNow,
-      scores,
-    };
-    const needs: Record<string, OptionNeed> = {};
-    for (const option of choice.options) {
-      const expression = needsOf(index.get(option));
-      if (expression)
-        needs[option] = { expression, met: checkNeeds(expression, state, (w) => index.has(w)).met };
-    }
-    if (Object.keys(needs).length > 0) choice.needs = needs;
-    for (const id of choice.selected) {
-      const need = needs[id];
-      if (!need || need.met) continue;
-      for (const word of checkNeeds(need.expression, state, (w) => index.has(w)).missing) {
-        if ("level" in word) {
-          warn(warnings, "optionLevel", { option: id, level: word.level });
-        } else if ("ability" in word) {
-          // A score a feat asks for is warned about as `featPrerequisite`.
-        } else {
-          const isSpell = index.get(word.id)?.kind === "spell";
-          warn(warnings, isSpell ? "optionSpell" : "optionFeature", {
-            option: id,
-            ...(isSpell ? { spell: word.id } : { feature: word.id }),
-          });
-        }
-      }
-    }
-  }
+  markOptionNeeds(choices, index, { level, held: heldNow, scores }, levelOf, warnings);
   // What a bonus to saving throws can read: the modifiers and the proficiency bonus (an aura adds Charisma).
   const saveState = {
     armor: equipment.armor,
@@ -848,7 +611,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     ...sourced.flatMap(({ effect }) => (effect.type === "speedMultiplier" ? [effect.value] : [])),
   );
   const plainSpeed =
-    overrideNumber(character, "speed") ??
+    forced("speed") ??
     (typeof baseSpeed === "number" ? (baseSpeed + total(speedMods)) * speedFactor : undefined);
   // The 2014 exhaustion halves the speed and then takes it away; the 2024 one is a modifier that cannot go under 0.
   const speed =
@@ -865,19 +628,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     return sum + m.value * levels;
   }, 0);
 
-  // Where each bonus comes from, once, for the sheet to show.
-  const bonuses: AppliedModifier[] = [];
-  const seen = new Set<string>();
-  const note = (m: AppliedModifier) => {
-    const key = `${m.target}|${m.source}|${m.value}`;
-    if (seen.has(key)) return;
-    seen.add(key);
-    bonuses.push(m);
-  };
-  for (const part of equipment.armorClass.parts)
-    if (part.source === "feature" && part.feature)
-      note({ target: "ac", value: part.value, source: part.feature });
-  for (const m of [
+  const bonuses = shownBonuses(equipment, [
     ...speedMods,
     ...initiativeMods,
     ...hpMods,
@@ -886,10 +637,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     ...spellDcMods,
     ...skillMods,
     ...saveMods,
-  ])
-    note(m);
-  for (const attack of [...equipment.attacks, ...(equipment.unarmed ? [equipment.unarmed] : [])])
-    for (const m of attack.modifiers ?? []) note(m);
+  ]);
 
   const valueState = {
     levelOf,
@@ -923,14 +671,24 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     ...deriveFreeSpells(sourced, levelOf),
   );
 
+  const { featureDamage, ...fromEffects } = effectResults({
+    effects,
+    sourced,
+    levelOf,
+    abilities,
+    martialArts,
+    ruleset: character.ruleset,
+  });
+
   return {
     ...equipment,
     ...checks,
+    ...fromEffects,
     martialSaveDc:
-      overrideNumber(character, OVERRIDE.martialSaveDc) ??
+      forced(OVERRIDE.martialSaveDc) ??
       8 + proficiencyBonus + Math.max(abilities.str.modifier, abilities.dex.modifier),
     initiative:
-      overrideNumber(character, "initiative") ??
+      forced("initiative") ??
       abilities.dex.modifier + halfBonus(halves, "dex", proficiencyBonus) + total(initiativeMods),
     bonuses,
     ...(speed !== undefined && { speed }),
@@ -941,7 +699,8 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     proficiencyBonus,
     abilities,
     hitPoints: {
-      max: hpOverride ?? exhaustedHitPoints(tiredBy, exhaustion, hp + hpBonus + total(hpFlat)),
+      max:
+        hpOverride ?? exhaustedHitPoints(tiredBy, exhaustion, classes.hp + hpBonus + total(hpFlat)),
       overridden: hpOverride !== undefined,
       hitDice,
     },
@@ -951,61 +710,6 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     damageReductions: [...equipment.damageReductions, ...handReductions(character.extraDefenses)],
     features: [...new Set(features)],
     featureSources: featureSources(index, character, sourced),
-    conditionImmunities: [
-      ...new Set(
-        effects.flatMap((e) =>
-          e.type === "conditionImmunity" ? [`${character.ruleset}:condition/${e.condition}`] : [],
-        ),
-      ),
-    ],
-    critRange: Math.min(20, ...effects.flatMap((e) => (e.type === "critRange" ? [e.min] : []))),
-    attacksPerAction: Math.max(
-      1,
-      ...sourced.flatMap(({ effect, source }) =>
-        effect.type === "extraAttack" &&
-        (effect.minLevel === undefined || levelOf(source) >= effect.minLevel)
-          ? [effect.attacks]
-          : [],
-      ),
-    ),
-    rollDice: sourced.flatMap(({ effect, source }) =>
-      effect.type === "rollDie"
-        ? [{ die: effect.die, on: effect.on, source, ...(effect.once && { once: true }) }]
-        : [],
-    ),
-    checkBoosts: sourced.flatMap(({ effect, source }) =>
-      effect.type === "checkBoost"
-        ? [{ feature: source, dice: effect.dice, spends: effect.spends }]
-        : [],
-    ),
-    selfHeals: Object.fromEntries(
-      sourced.flatMap(({ effect, source }) =>
-        effect.type === "selfHeal"
-          ? [
-              [
-                source,
-                {
-                  ...((effect.martialArts
-                    ? extraDamage.find((e) => e.kind === "martialArts")?.dice
-                    : effect.dice) && {
-                    dice: effect.martialArts
-                      ? extraDamage.find((e) => e.kind === "martialArts")?.dice
-                      : effect.dice,
-                  }),
-                  bonus:
-                    (effect.perLevel ?? 0) * levelOf(source) +
-                    (effect.plus ? abilities[effect.plus].modifier : 0),
-                  ...(effect.minimum !== undefined && { minimum: effect.minimum }),
-                },
-              ],
-            ]
-          : [],
-      ),
-    ),
-    proficientSkillFloor: Math.max(
-      0,
-      ...effects.flatMap((e) => (e.type === "d20Floor" ? [e.value] : [])),
-    ),
     featureValues: deriveFeatureValues(sourced, valueState),
     attunement: { used: attuned, max: attunementMax },
     spends: deriveSpends(sourced, resources, (entry) => {
@@ -1018,90 +722,17 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     hiddenFeatures: [],
     superseded: {},
     facts,
-    extraDamage: [
-      ...extraDamage,
-      ...sourced.flatMap(({ effect, source }) => {
-        if (effect.type !== "extraDamage") return [];
-        const step = effect.steps
-          .filter((x) => levelOf(source) >= x.minLevel)
-          .sort((a, b) => b.minLevel - a.minLevel)[0];
-        return step
-          ? [
-              {
-                kind: "feature" as const,
-                entry: source,
-                dice: step.dice,
-                damageType: effect.damageType,
-                note: effect.note,
-              },
-            ]
-          : [];
-      }),
-    ],
+    extraDamage: [...classes.extraDamage, ...featureDamage],
     spellSlots: slots,
-    ...(pools.pact && { pactSlots: pools.pact }),
+    ...(classes.pact && { pactSlots: classes.pact }),
     choices,
-    grantedSpells: [
-      ...new Set(
-        sourced.flatMap(({ effect, source }) =>
-          effect.type === "grantSpell" &&
-          (effect.minLevel === undefined || levelOf(source) >= effect.minLevel)
-            ? [effect.spell]
-            : [],
-        ),
-      ),
-    ],
     grantedCasting: grantedCastingOf(sourced, levelOf, abilities, proficiencyBonus, {
       attack: total(spellAttackMods),
       dc: total(spellDcMods),
     }),
     held: [...heldNow],
-    weaponMasteries: [
-      ...new Set(
-        sourced.flatMap(({ effect }) => (effect.type === "weaponMastery" ? [effect.item] : [])),
-      ),
-    ],
-    atWillSpells: [
-      ...new Set(
-        sourced.flatMap(({ effect, source }) =>
-          effect.type === "grantSpell" &&
-          effect.atWill &&
-          (effect.minLevel === undefined || levelOf(source) >= effect.minLevel)
-            ? [effect.spell]
-            : [],
-        ),
-      ),
-    ],
-    spellHealing: sourced.reduce<SpellHealing>(
-      (sum, { effect }) =>
-        effect.type === "spellHealing"
-          ? {
-              plusSlotLevel: sum.plusSlotLevel + (effect.plusSlotLevel ?? 0),
-              maxDice: sum.maxDice || effect.maxDice === true,
-              selfPlusSlotLevel: sum.selfPlusSlotLevel + (effect.selfPlusSlotLevel ?? 0),
-            }
-          : sum,
-      { plusSlotLevel: 0, maxDice: false, selfPlusSlotLevel: 0 },
-    ),
-    spellDamage: sourced.flatMap(({ effect }) =>
-      effect.type === "spellDamage"
-        ? [
-            {
-              value: abilities[effect.plus].modifier,
-              once: effect.once === true,
-              ...(effect.spell && { spell: effect.spell }),
-              ...(effect.school && { school: effect.school }),
-              ...(effect.damageType && { damageType: effect.damageType }),
-            },
-          ]
-        : [],
-    ),
-    feats: withoutOpenedFeats(
-      [...new Set([...chosen.filter((e) => e.kind === "feat").map((e) => e.id), ...givenFeats])],
-      index,
-      sourced,
-    ),
-    asi: { available: asiAvailable, used: asiUsed },
+    feats: withoutOpenedFeats(featsTaken, index, sourced),
+    asi,
     warnings,
   };
 }

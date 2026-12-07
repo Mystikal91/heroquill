@@ -1,5 +1,7 @@
 import type { Entry } from "../data/schema";
+import type { PendingChoice } from "./choices";
 import { evaluateRequirements, wantedWords } from "./requirements";
+import { type Warning, warn } from "./warnings";
 
 /** `[level:9]`: the word that asks for a level of the class (of the character, for a feat). */
 const LEVEL_WORD = /^\[level:(\d+)\]$/;
@@ -109,4 +111,50 @@ export function checkNeeds(
     return !state.held.has(w.id);
   });
   return { met: missing.length === 0, missing };
+}
+
+/**
+ * What an option asks of the character (an invocation: a level, a pact, a cantrip): each option of a choice of
+ * features or feats says whether it is met (`choice.needs`), and one picked without it is warned about. A feat is
+ * asked for the level of the character, a feature of a class for the level in it.
+ */
+export function markOptionNeeds(
+  choices: PendingChoice[],
+  index: ReadonlyMap<string, Entry>,
+  state: { level: number; held: ReadonlySet<string>; scores: Record<string, number> },
+  levelOf: (source: string) => number,
+  warnings: Warning[],
+): void {
+  for (const choice of choices) {
+    if (choice.grants !== "trait" && choice.grants !== "feat") continue;
+    const at = {
+      level: choice.grants === "feat" ? state.level : levelOf(choice.source),
+      held: state.held,
+      scores: state.scores,
+    };
+    const needs: Record<string, OptionNeed> = {};
+    for (const option of choice.options) {
+      const expression = needsOf(index.get(option));
+      if (expression)
+        needs[option] = { expression, met: checkNeeds(expression, at, (w) => index.has(w)).met };
+    }
+    if (Object.keys(needs).length > 0) choice.needs = needs;
+    for (const id of choice.selected) {
+      const need = needs[id];
+      if (!need || need.met) continue;
+      for (const word of checkNeeds(need.expression, at, (w) => index.has(w)).missing) {
+        if ("level" in word) {
+          warn(warnings, "optionLevel", { option: id, level: word.level });
+        } else if ("ability" in word) {
+          // A score a feat asks for is warned about as `featPrerequisite`.
+        } else {
+          const isSpell = index.get(word.id)?.kind === "spell";
+          warn(warnings, isSpell ? "optionSpell" : "optionFeature", {
+            option: id,
+            ...(isSpell ? { spell: word.id } : { feature: word.id }),
+          });
+        }
+      }
+    }
+  }
 }
