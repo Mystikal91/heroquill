@@ -37,6 +37,7 @@ import {
   importAuroraAddresses,
   keepEditions,
   packFromAddress,
+  replaceUserPack,
   userPacks,
 } from "./userPacks";
 
@@ -162,7 +163,7 @@ export async function applyTransfer(
         continue;
       }
       const here = userPacks.value.find((p) => p.id === record.id);
-      await addUserPack({ ...record, addedAt: here?.addedAt ?? record.addedAt });
+      await replaceUserPack({ ...record, addedAt: here?.addedAt ?? record.addedAt });
       done += 1;
     }
     report.packs = done;

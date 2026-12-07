@@ -11,10 +11,11 @@ import {
   startHistory,
   undo,
 } from "../homebrew/history";
+import { deleteDraft, loadDraft, saveDraft, withAdditions } from "../storage/packDrafts";
 import { PackParseError, type UserPackRecord } from "../storage/packs";
 import { noteChange } from "./backup";
 import { editingPackId } from "./homebrew";
-import { addUserPack, userPacks } from "./userPacks";
+import { addUserPack, replacedPack, userPacks } from "./userPacks";
 
 /**
  * The homebrew studio: the pack that is open is held here while it is worked on, so that every
@@ -81,20 +82,38 @@ function firstInvalid(record: UserPackRecord): string | undefined {
 export const workingPack = (): UserPackRecord | undefined => history.value?.present;
 
 const SAVE_MS = 700;
+/** The open pack as the device has it. */
+let known: UserPackRecord | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-async function write() {
+/** One write at a time: two that overlap could leave the draft of the later one deleted by the earlier. */
+let writing: Promise<void> = Promise.resolve();
+/** What is being written, to tell our own change of the stored packs from one made elsewhere. */
+let ours: UserPackRecord | undefined;
+
+function write(): Promise<void> {
+  writing = writing.then(writeNow, writeNow);
+  return writing;
+}
+
+async function writeNow() {
   clearTimeout(timer);
   timer = undefined;
   const record = workingPack();
   if (!record) return;
   saveState.value = "saving";
+  ours = record;
   try {
     await addUserPack(record);
+    await deleteDraft(record.id);
   } catch (error) {
     // Half an effect (a trait not chosen yet) is not a pack the device can hold: the editing goes on, and the
     // next change tries again. The state says so instead of saving forever.
+    // The work itself goes into a draft, so that leaving or closing does not lose it.
+    const stored = userPacks.value.find((p) => p.id === record.id);
     if (!(error instanceof PackParseError)) console.error("Saving the pack failed", error);
+    else if (stored)
+      await saveDraft(record, stored).catch((e) => console.error("Saving the draft failed", e));
     unsavedEntry.value = firstInvalid(record);
     saveState.value = timer ? "pending" : "invalid";
     return;
@@ -107,6 +126,15 @@ async function write() {
 /** Writes at once what waits, for before leaving the pack or handing it to another editor. */
 export async function flushStudio(): Promise<void> {
   if (saveState.value === "pending") await write();
+  else await writing;
+}
+
+// Closing the app or the tab must not lose the words still waiting to be written.
+if (typeof document !== "undefined") {
+  addEventListener("pagehide", () => void flushStudio());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") void flushStudio();
+  });
 }
 
 function schedule() {
@@ -146,11 +174,14 @@ export async function openStudioPack(id: string | undefined): Promise<void> {
   const record = id
     ? userPacks.value.find((p) => p.id === id && p.origin === "homebrew")
     : undefined;
+  const draft = record && (await loadDraft(record).catch(() => undefined));
+  const present = draft ?? record;
   editingPackId.value = record?.id;
-  history.value = record ? startHistory(record) : undefined;
+  known = record;
+  history.value = present ? startHistory(present) : undefined;
   selectedEntry.value = undefined;
-  saveState.value = "saved";
-  unsavedEntry.value = undefined;
+  saveState.value = draft ? "invalid" : "saved";
+  unsavedEntry.value = draft ? firstInvalid(draft) : undefined;
 }
 
 /**
@@ -168,7 +199,23 @@ effect(() => {
     selectedEntry.value = undefined;
     return;
   }
-  if (here !== h.present && saveState.peek() === "saved") history.value = replacePresent(h, here);
+  const before = known;
+  known = here;
+  if (replacedPack.peek() === here.id) {
+    // The pack was put back from a file or a copy: that is the work now.
+    replacedPack.value = undefined;
+    history.value = replacePresent(h, here);
+    saveState.value = "saved";
+    unsavedEntry.value = undefined;
+    return;
+  }
+  if (here === h.present) return;
+  if (saveState.peek() === "saved") history.value = replacePresent(h, here);
+  // Work that is not written yet stays, and takes in what was added to the pack from elsewhere.
+  else if (here !== ours && before?.id === here.id && before !== here) {
+    const ids = before.pack.entries.map((e) => e.id);
+    history.value = replacePresent(h, withAdditions(h.present, here, ids));
+  }
 });
 
 /** The entry open in the editor, if it is still there. */

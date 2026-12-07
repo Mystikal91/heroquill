@@ -3,6 +3,7 @@ import { loadContent } from "../content/browser";
 import { AURORA_IMPORT_VERSION, AuroraParseError, parseAurora } from "../import/aurora";
 import { migrationMap } from "../import/aurora/migrate";
 import { gatherAurora, inReadingOrder, isLegacyIndex, rawAddress } from "../import/aurora/remote";
+import { deleteDraft } from "../storage/packDrafts";
 import {
   PackParseError,
   type UserPackRecord,
@@ -52,6 +53,17 @@ export async function addUserPack(record: UserPackRecord): Promise<void> {
   userPacks.value = [...userPacks.value.filter((p) => p.id !== record.id), record];
 }
 
+/** The pack just put back whole from outside, for the Studio to take as it is. */
+export const replacedPack = signal<string | undefined>(undefined);
+
+/** Adds a pack that takes the place of what is here, unfinished work in the Studio included. */
+export async function replaceUserPack(record: UserPackRecord): Promise<void> {
+  await deleteDraft(record.id);
+  replacedPack.value = record.id;
+  await addUserPack(record);
+  replacedPack.value = undefined;
+}
+
 export async function removeUserPack(id: string): Promise<void> {
   await deleteUserPack(id);
   userPacks.value = userPacks.value.filter((p) => p.id !== id);
@@ -66,7 +78,7 @@ export async function importPackFile(file: File): Promise<void> {
       packError.value = "exists";
       return;
     }
-    await addUserPack(record);
+    await replaceUserPack(record);
   } catch (error) {
     if (!(error instanceof PackParseError)) console.error("Adding a pack failed", error);
     packError.value = "invalid";

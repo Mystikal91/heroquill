@@ -13,6 +13,7 @@ import {
 import { dropEntries, ownedEntries } from "../homebrew/entries";
 import { newHomebrewPack } from "../homebrew/pack";
 import { ui } from "../i18n/ui";
+import { loadDraft } from "../storage/packDrafts";
 import type { UserPackRecord } from "../storage/packs";
 import { askConfirm } from "./confirm";
 import { editingPackId, openHomebrewPack } from "./homebrew";
@@ -23,8 +24,10 @@ import {
   applyChange,
   flushStudio,
   openStudioPack,
+  saveState,
   selectedEntry,
   undoChange,
+  unsavedEntry,
   workingPack,
 } from "./studio";
 import { offerUndo } from "./undo";
@@ -106,8 +109,19 @@ async function withDependencies(source: UserPackRecord, ids: string[]): Promise<
   return bring ? [...ids, ...needed] : ids;
 }
 
-async function sourceAndIds(ids: string[]) {
+/**
+ * Writes what waits, and says whether the pack of the device is now the one in the editor. When it
+ * cannot be written, arranging it would work on an older version: the entry to finish is opened.
+ */
+async function ready(): Promise<boolean> {
   await flushStudio();
+  if (saveState.value !== "invalid") return true;
+  if (unsavedEntry.value) selectedEntry.value = unsavedEntry.value;
+  return false;
+}
+
+async function sourceAndIds(ids: string[]) {
+  if (!(await ready())) return undefined;
   const open = workingPack();
   const source = open && find(open.id);
   if (!source || ids.length === 0) return undefined;
@@ -116,7 +130,7 @@ async function sourceAndIds(ids: string[]) {
 
 /** Makes a copy of the entries inside their own pack. */
 export async function duplicateEntries(ids: string[] = targets()) {
-  await flushStudio();
+  if (!(await ready())) return;
   const source = workingPack() && find(workingPack()?.id ?? "");
   if (!source || ids.length === 0) return;
   const done = copyEntries(source, source, ids, { rename: (name) => ui("hb.copyName", { name }) });
@@ -153,7 +167,9 @@ export async function pasteHere() {
   const target = workingPack() && find(workingPack()?.id ?? "");
   const source = held && find(held.packId);
   if (!held || !source || !target) return;
-  await flushStudio();
+  if (!(await ready())) return;
+  // Taken from a pack with unfinished work, the entries would be old ones: open it to finish them.
+  if (await loadDraft(source)) return reopen(source.id);
   const ids = await withDependencies(source, held.ids);
   if (held.mode === "copy" || source.id === target.id) {
     const done = copyEntries(
@@ -202,6 +218,8 @@ export function deleteEntries(ids: string[] = targets()) {
  */
 export async function nameTheId(id: string) {
   await flushStudio();
+  // Not while the pack cannot be written: the id waits, and the person stays where they are.
+  if (saveState.value === "invalid") return;
   const record = workingPack();
   const name = record?.strings[`${id}.name`];
   if (!record || !name) return;
