@@ -1,12 +1,12 @@
 import type { Entry } from "../data/schema";
 import type { Character } from "./character";
+import { isSrdId as isSrd } from "./rulesets";
 
 /** An id without the number that makes it unique: `pack:background/entertainer`. */
 const stemOf = (id: string) => id.replace(/-\d+$/, "");
 
 const ENTRY_ID = /\b([a-z][a-z0-9]*):([a-z]+\/[a-z0-9-]+)/g;
 
-const isSrd = (id: string) => /^srd\d+:/.test(id);
 const suffixOf = (id: string) => id.slice(id.indexOf(":") + 1);
 
 /**

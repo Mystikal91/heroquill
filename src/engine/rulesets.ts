@@ -1,22 +1,43 @@
 /**
- * Which rules an entry belongs to. The SRD packs carry their edition in the id prefix (`srd51:`,
- * `srd52:`); a pack the person added (Aurora, homebrew) has any other prefix and belongs to every
- * edition. A character sees its own edition's SRD plus those packs, never the other SRD.
+ * The edition of an entry is decided in two ways, by the helpers below (an id compared with one SRD's prefix, such
+ * as `srd52:`, is a check of one known entry, not of an edition):
+ * - an entry of an SRD pack carries it in the id prefix (`srd51:`, `srd52:`), and no SRD entry sets `data.ruleset`;
+ * - an entry of a pack the person added (Aurora, homebrew) belongs to both editions, unless a book of the other
+ *   edition writes it again under the same name (Aurora's Sage of 2014 and of 2024): then `data.ruleset` names it.
  */
-export const inRuleset = (entryId: string, ruleset: string): boolean =>
-  entryId.startsWith(`${ruleset}:`) || !/^srd\d+:/.test(entryId);
+type EntryLike = { id: string; data: Record<string, unknown> };
+
+/** The SRD edition of an id (`srd51`, `srd52`), or undefined for an entry of any other pack. */
+export const srdEditionOf = (id: string): string | undefined => /^(srd\d+):/.exec(id)?.[1];
+
+/** Whether an id is an entry of an SRD pack. */
+export const isSrdId = (id: string): boolean => srdEditionOf(id) !== undefined;
 
 /**
- * Whether an entry is offered to a character of an edition. An entry of a pack that a book of the other edition
- * writes again under the same name (Aurora's Sage of 2014 and of 2024) carries its edition in `data.ruleset` and
- * is offered only there; every other entry goes by `inRuleset`.
+ * The edition an entry is written for (see above): the SRD prefix, else the string `data.ruleset` holds, else undefined
+ * when it serves both. A `data.ruleset` that names no edition is returned as it is and matches no character.
  */
-export const offeredIn = (
-  entry: { id: string; data: Record<string, unknown> },
-  ruleset: string,
-): boolean =>
-  inRuleset(entry.id, ruleset) &&
-  (typeof entry.data.ruleset !== "string" || entry.data.ruleset === ruleset);
+export const editionOf = (entry: EntryLike): string | undefined =>
+  srdEditionOf(entry.id) ??
+  (typeof entry.data.ruleset === "string" ? entry.data.ruleset : undefined);
+
+/**
+ * Whether a book wrote an entry for the other edition (`data.ruleset`). Unlike `offeredIn`, a 2014 SRD entry is not
+ * "of the other edition" for a 2024 character here: a list that names it (a subclass's spells) gives its 2024 twin.
+ */
+export const writtenForOther = (entry: EntryLike | undefined, ruleset: string): boolean =>
+  typeof entry?.data.ruleset === "string" && entry.data.ruleset !== ruleset;
+
+/**
+ * Which rules an entry belongs to, by its id alone. A character sees its own edition's SRD plus the packs
+ * the person added, never the other SRD.
+ */
+export const inRuleset = (entryId: string, ruleset: string): boolean =>
+  (srdEditionOf(entryId) ?? ruleset) === ruleset;
+
+/** Whether an entry is offered to a character of an edition: the entries written for it and those that serve both. */
+export const offeredIn = (entry: EntryLike, ruleset: string): boolean =>
+  (editionOf(entry) ?? ruleset) === ruleset;
 
 /** The flag that the backgrounds of the 2024 books set: they give the ability increases, so the species gives none. */
 const BACKGROUND_ASI_FLAG = "ID_INTERNAL_GRANTS_BACKGROUND_ASI";
@@ -72,7 +93,7 @@ export function subclassOf(
   classId: string,
 ): boolean {
   if (sub.parent === classId) return true;
-  return !/^srd\d+:/.test(sub.id) && ownedBy(sub.parent, classId);
+  return !isSrdId(sub.id) && ownedBy(sub.parent, classId);
 }
 
 /**

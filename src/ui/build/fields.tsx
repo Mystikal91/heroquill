@@ -1,7 +1,15 @@
 import { character, content } from "../../app/store";
 import { currentEntry } from "../../app/studio";
 import { userPacks } from "../../app/userPacks";
-import { inRuleset, isBackgroundOf2024, offeredIn, subclassOf } from "../../engine/rulesets";
+import {
+  editionOf,
+  inRuleset,
+  isBackgroundOf2024,
+  isSrdId,
+  offeredIn,
+  srdEditionOf,
+  subclassOf,
+} from "../../engine/rulesets";
 import { ui } from "../../i18n/ui";
 
 /** Whether the character already has an entry as its species, subspecies, background, class, subclass or deity. */
@@ -76,7 +84,7 @@ export function entriesOfKind(kind: string, parent?: string) {
  * `srd52:subclass/evoker`) on the SRD class it is offered to.
  */
 function srdTwinOf(id: string, classId: string): string {
-  const ruleset = /^(srd\d+):/.exec(classId)?.[1] ?? "";
+  const ruleset = srdEditionOf(classId) ?? "";
   const slug = (id.split("/")[1] ?? "").replace(/-\d+$/, "");
   return `${ruleset}:subclass/${slug}`;
 }
@@ -89,14 +97,14 @@ function fromBookOf2024(id: string): boolean {
 
 /** The book an imported entry comes from, or the pack that holds it ("SRD" for the app's own rules). */
 function bookOf(id: string): string {
-  if (/^srd\d+:/.test(id)) return "SRD";
+  if (isSrdId(id)) return "SRD";
   const record = userPacks.value.find((p) => p.id === id.split(":")[0]);
   return record?.books?.[id] ?? record?.name ?? id.split(":")[0] ?? id;
 }
 
-/** The edition an entry is written for, when it says: "2014" or "2024". */
-function editionOf(e: { id: string; data: Record<string, unknown> }): string | undefined {
-  const ruleset = /^(srd\d+):/.exec(e.id)?.[1] ?? e.data.ruleset;
+/** The year of the edition an entry is written for, when it says: "2014" or "2024". */
+function yearOf(e: { id: string; data: Record<string, unknown> }): string | undefined {
+  const ruleset = editionOf(e);
   return ruleset === "srd51" ? "2014" : ruleset === "srd52" ? "2024" : undefined;
 }
 
@@ -139,7 +147,7 @@ export function uniqueIds<T extends { id: string }>(list: T[]): T[] {
 /** Where an entry is from, in a few words: its edition and its book ("2024 · SRD"). */
 export function sourceOf(id: string): string {
   const entry = content.value?.index.get(id);
-  const edition = entry ? editionOf(entry) : undefined;
+  const edition = entry ? yearOf(entry) : undefined;
   return edition ? `${edition} · ${bookOf(id)}` : bookOf(id);
 }
 

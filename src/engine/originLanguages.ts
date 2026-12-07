@@ -1,5 +1,5 @@
 import type { Effect, Entry } from "../data/schema";
-import { offeredIn } from "./rulesets";
+import { editionOf } from "./rulesets";
 
 /**
  * The languages of a 2024 character (Player's Handbook 2024, step 2, and SRD 5.2.1): every character knows Common
@@ -34,12 +34,7 @@ export function originLanguagesEntry(
   // Loxodon): those come with a species or are given by the DM. A pack entry written for 2024 counts.
   const standard = new Set<string>();
   for (const e of index.values())
-    if (
-      e.kind === "language" &&
-      e.data.type === "standard" &&
-      offeredIn(e, ruleset) &&
-      (e.id.startsWith(`${ruleset}:`) || e.data.ruleset === ruleset)
-    )
+    if (e.kind === "language" && e.data.type === "standard" && editionOf(e) === ruleset)
       standard.add((e.id.split("/")[1] ?? e.id).replace(/-\d+$/, ""));
   standard.delete("common");
   return {

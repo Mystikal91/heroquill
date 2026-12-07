@@ -2,7 +2,7 @@ import type { Ability, CreatureSize, Effect, Entry, ProficiencyCategory } from "
 import type { PackIndex } from "./derive";
 import type { OptionNeed } from "./optionNeeds";
 import { evaluateRequirements } from "./requirements";
-import { localizeSpells, offeredIn } from "./rulesets";
+import { localizeSpells, offeredIn, writtenForOther } from "./rulesets";
 import { type Warning, warn } from "./warnings";
 
 type ChoiceEffect = Extract<Effect, { type: "choice" }>;
@@ -92,10 +92,7 @@ function optionsOf(
   // out (the spells of a class that a 2024 feat of Aurora offers) loses only the other edition's version: its
   // 2014 SRD spells are there for a 2024 character too, who gets their 2024 twins.
   const otherEdition = (e: Entry | undefined) =>
-    ruleset !== undefined &&
-    typeof e?.data.ruleset === "string" &&
-    e.data.ruleset !== ruleset &&
-    !picks.includes(e.id);
+    ruleset !== undefined && writtenForOther(e, ruleset) && !picks.includes(e?.id ?? "");
   const offered = (e: Entry) => !ruleset || offeredIn(e, ruleset) || picks.includes(e.id);
   if (choice.from.length > 0) {
     const listed = choice.from.filter((id) => !otherEdition(index.get(id)));

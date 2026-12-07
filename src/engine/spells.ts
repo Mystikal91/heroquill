@@ -2,7 +2,7 @@ import { type ClassData, subclassData } from "../data/progression";
 import type { Entry } from "../data/schema";
 import type { ClassSpells } from "./character";
 import type { PackIndex } from "./derive";
-import { spellFor2024 } from "./rulesets";
+import { spellFor2024, srdEditionOf, writtenForOther } from "./rulesets";
 import { subclassDataOn, subclassReached } from "./subclass";
 import { type Warning, warn } from "./warnings";
 
@@ -79,7 +79,7 @@ function classSpellPool(
   classId: string,
   min: number,
   max: number,
-  edition = /^(srd\d+):/.exec(classId)?.[1],
+  edition = srdEditionOf(classId),
   picked: ReadonlySet<string> = new Set(),
 ): string[] {
   const found: Entry[] = [];
@@ -87,8 +87,7 @@ function classSpellPool(
     if (entry.kind !== "spell") continue;
     if (!(entry.data.classes as string[]).includes(classId)) continue;
     // A spell picked before stays, so a re-imported pack does not take a character's spells away.
-    const other = typeof entry.data.ruleset === "string" && entry.data.ruleset !== edition;
-    if (edition && other && !picked.has(entry.id)) continue;
+    if (edition && writtenForOther(entry, edition) && !picked.has(entry.id)) continue;
     if (spellLevel(entry) >= min && spellLevel(entry) <= max) found.push(entry);
   }
   return found
@@ -189,7 +188,7 @@ export function deriveSpellLists(input: Input): SpellLists {
   const casting = data.spellcasting;
   if (!casting) throw new Error(`${classId} is not a spellcasting class`);
   // The spells the subclass of a book names are those of the 2014 SRD: a 2024 class takes the 2024 spells.
-  const twin = (input.ownerId ?? classId).startsWith("srd52:");
+  const twin = srdEditionOf(input.ownerId ?? classId) === "srd52";
   const held = new Set([
     ...(picks?.cantrips ?? []),
     ...(picks?.known ?? []),
