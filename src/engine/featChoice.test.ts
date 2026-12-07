@@ -43,14 +43,58 @@ function make(species: string) {
 }
 
 describe("prerequisites of a feat taken at an ability score improvement", () => {
-  it("derives the sheet of a 2024 character whose feat asks for a level, not a score", () => {
+  const grappler = (str: number, dex: number) => {
     const c = createCharacter("srd52");
     c.choices.species = "srd52:species/human";
     c.classes = [{ classId: "srd52:class/fighter", level: 4 }];
+    c.abilityBase = { str, dex, con: 10, int: 10, wis: 10, cha: 10 };
     c.feats = ["srd52:feat/grappler"];
-    const sheet = deriveSheet(c, bothIndex);
+    return deriveSheet(c, bothIndex);
+  };
+  const scoreWarnings = (sheet: ReturnType<typeof deriveSheet>) =>
+    sheet.warnings.filter((w) => w.code.startsWith("featPrerequisite"));
+
+  it("derives the sheet of a 2024 character whose feat asks for a level as well as a score", () => {
+    const sheet = grappler(13, 8);
     expect(sheet.feats).toContain("srd52:feat/grappler");
-    expect(sheet.warnings.some((w) => w.code === "featPrerequisite")).toBe(false);
+    expect(scoreWarnings(sheet)).toEqual([]);
+  });
+
+  it("takes the 2024 Grappler's Strength or Dexterity 13 as an or", () => {
+    expect(scoreWarnings(grappler(8, 13))).toEqual([]);
+    expect(scoreWarnings(grappler(8, 8))).toEqual([
+      {
+        code: "featPrerequisiteEither",
+        params: {
+          feat: "srd52:feat/grappler",
+          ability: "str",
+          minimum: 13,
+          otherAbility: "dex",
+          otherMinimum: 13,
+        },
+      },
+    ]);
+  });
+
+  it("reads a book's requirement over its list of scores, which cannot say or", () => {
+    // As the Aurora importer writes Ritual Caster: the list has both scores, the requirement says either.
+    const ritual: Entry = {
+      ...feat("ritual-caster"),
+      data: {
+        prerequisites: [
+          { ability: "int", minimum: 13 },
+          { ability: "wis", minimum: 13 },
+        ],
+        requires: "[int:13]||[wis:13]",
+      },
+    };
+    const index = new Map([...srd51Index, [ritual.id, ritual]]);
+    const c = createCharacter("srd51");
+    c.choices.species = "srd51:species/human";
+    c.classes = [{ classId: "srd51:class/fighter", level: 4 }];
+    c.abilityBase = { str: 10, dex: 10, con: 10, int: 8, wis: 14, cha: 10 };
+    c.feats = [ritual.id];
+    expect(scoreWarnings(deriveSheet(c, index))).toEqual([]);
   });
 });
 

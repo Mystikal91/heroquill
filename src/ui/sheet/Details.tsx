@@ -148,7 +148,7 @@ export function Notes() {
   const format = (w: Warning) => {
     const params = Object.fromEntries(
       Object.entries(w.params).map(([key, value]) => {
-        if (key === "ability")
+        if (key === "ability" || key === "otherAbility")
           return [key, c.text(`${ch.ruleset}:ability/${value}`, "abbreviation") ?? value];
         const isId = typeof value === "string" && /^[a-z0-9]+:[a-z]+\//.test(value);
         return [key, isId ? c.name(value) : value];

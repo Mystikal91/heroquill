@@ -447,7 +447,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
   // Abilities: the improvements of the class levels (feats take theirs first), then the scores.
   const asi = applyScoreImprovements(character, classEntries, featIds, effects, warnings);
   const abilities = deriveAbilities(character, effects, warnings);
-  warnFeatPrerequisites(chosen, abilities, warnings);
+  warnFeatPrerequisites(chosen, abilities, heldIds, warnings);
 
   // A character can attune to three items at once, more with some features.
   const attunementMax = Math.max(

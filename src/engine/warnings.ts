@@ -9,6 +9,8 @@ export type WarningCode =
   | "subclassMismatch"
   | "multiclassPrerequisite"
   | "featPrerequisite"
+  /** A feat asks for one score or another (Strength or Dexterity 13) and the character has neither. */
+  | "featPrerequisiteEither"
   | "optionLevel"
   | "optionFeature"
   | "optionSpell"

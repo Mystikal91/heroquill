@@ -113,6 +113,47 @@ export function checkNeeds(
   return { met: missing.length === 0, missing };
 }
 
+/** A minimum score an expression asks for and the character does not have. */
+export interface ScoreNeed {
+  ability: string;
+  minimum: number;
+}
+
+/**
+ * What an expression asks of the ability scores, when they fall short. `either` when any one of the scores in `needs`
+ * would do (Grappler 2024: Strength or Dexterity 13); otherwise every score in `needs` is wanted. Undefined when the
+ * scores are enough. The other words in brackets (a level) are taken as they should be: they are checked elsewhere.
+ * An entry or a flag counts as `held` says, so that what can stand in for the scores (Aurora's
+ * `||ID_WOTC_PHB_GRANTS_FEAT_UNLOCKER`) counts only when the character has it; without `held` it counts as met.
+ */
+export function unmetScores(
+  expression: string,
+  scores: Readonly<Record<string, number>>,
+  held?: (word: string) => boolean,
+): { either: boolean; needs: ScoreNeed[] } | undefined {
+  const holds = (granted?: string) =>
+    evaluateRequirements(expression, (word, negated) => {
+      const score = SCORE_WORD.exec(word);
+      if (score) return word === granted || (scores[score[1] ?? ""] ?? 0) >= Number(score[2]);
+      // Taken as it should be: held, or not held where the expression asks for it not to be. A word under `!` is an
+      // exclusion (not the other edition's twin of the feat), never something that stands in for the scores.
+      if (word.startsWith("[") || !held || negated) return !negated;
+      return held(word);
+    });
+  if (holds()) return undefined;
+  const missing = [...new Set(wantedWords(expression))].flatMap((word) => {
+    const score = SCORE_WORD.exec(word);
+    if (!score || (scores[score[1] ?? ""] ?? 0) >= Number(score[2])) return [];
+    return [{ word, ability: score[1] ?? "", minimum: Number(score[2]) }];
+  });
+  const plain = (list: typeof missing) =>
+    list.map(({ ability, minimum }) => ({ ability, minimum }));
+  // The scores each of which, reached alone, would be enough.
+  const alone = missing.filter((m) => holds(m.word));
+  if (alone.length > 1) return { either: true, needs: plain(alone) };
+  return { either: false, needs: plain(alone.length === 1 ? alone : missing) };
+}
+
 /**
  * What an option asks of the character (an invocation: a level, a pact, a cantrip): each option of a choice of
  * features or feats says whether it is met (`choice.needs`), and one picked without it is warned about. A feat is

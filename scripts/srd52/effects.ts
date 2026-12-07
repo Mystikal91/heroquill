@@ -309,6 +309,18 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
 };
 
 /**
+ * What a 2024 feat asks for when the source leaves part of it out (it gives Grappler only its level), by feat slug: the
+ * expression the picker and the sheet read (`data.requires`, in place of the list) and the book's words for it.
+ * Commas mean "and" and bind tighter than `||`, so an "or" goes in brackets.
+ */
+export const FEAT_REQUIRES: Record<string, { requires: string; prerequisite: string }> = {
+  grappler: {
+    requires: "[level:4],([str:13]||[dex:13])",
+    prerequisite: "Level 4+, Strength or Dexterity 13+",
+  },
+};
+
+/**
  * Effects of the 2024 feats, by feat slug. The Fighting Style feats are the 2014 styles, now feats
  * a class feature lets the person pick. A feat that is not here is text only (Savage Attacker, the
  * Epic Boons). Magic Initiate and Skilled get their choices in `convertFeats`.

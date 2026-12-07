@@ -14,6 +14,7 @@ import {
   FEATURE_EFFECTS,
   FEAT_EFFECTS,
   FEAT_PICKS,
+  FEAT_REQUIRES,
   INVOCATION_EFFECTS,
   REPLACES,
   SUBSPECIES_ACTIVATION,
@@ -311,10 +312,13 @@ function convertFeats(raw: RawSource, table: Map<string, string>): Converted {
         ...(f.index === "ability-score-improvement" && { builtIn: true }),
         ...(f.prerequisites?.feature_named && { featureNamed: f.prerequisites.feature_named }),
         ...(asks.length ? { prerequisites: asks } : {}),
+        ...(FEAT_REQUIRES[f.index] && { requires: FEAT_REQUIRES[f.index]?.requires }),
       },
     });
     strings[`${f.index}.name`] = f.name;
     strings[`${f.index}.desc`] = text(f.description);
+    const written = FEAT_REQUIRES[f.index]?.prerequisite;
+    if (written) strings[`${f.index}.prerequisite`] = written;
     if (f.index === "magic-initiate") {
       const variants = magicInitiateVariants(text(f.description));
       entries.push(...variants.entries);

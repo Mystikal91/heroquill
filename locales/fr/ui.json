@@ -3093,5 +3093,6 @@
   "class.hpTotal": "De cette classe",
   "inv.perBundle": "les {count}",
   "choice.expertiseFirst": "Choisissez d'abord vos maîtrises de compétences : l'expertise ne s'applique qu'à une compétence que vous maîtrisez.",
-  "choice.masteryFirst": "Choisissez d'abord vos maîtrises d'armes : une maîtrise d'arme ne s'applique qu'à une arme que vous maîtrisez."
+  "choice.masteryFirst": "Choisissez d'abord vos maîtrises d'armes : une maîtrise d'arme ne s'applique qu'à une arme que vous maîtrisez.",
+  "warning.featPrerequisiteEither": "{feat} demande {ability} {minimum} ou {otherAbility} {otherMinimum}."
 }

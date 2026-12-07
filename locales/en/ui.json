@@ -3093,5 +3093,6 @@
   "class.hpTotal": "From this class",
   "inv.perBundle": "per {count}",
   "choice.expertiseFirst": "Choose your skill proficiencies first: expertise can only go to a skill you are proficient in.",
-  "choice.masteryFirst": "Choose your weapon proficiencies first: a mastery can only go to a weapon you are proficient with."
+  "choice.masteryFirst": "Choose your weapon proficiencies first: a mastery can only go to a weapon you are proficient with.",
+  "warning.featPrerequisiteEither": "{feat} asks for {ability} {minimum} or {otherAbility} {otherMinimum}."
 }

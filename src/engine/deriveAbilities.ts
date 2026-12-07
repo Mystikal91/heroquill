@@ -4,6 +4,7 @@ import { abilityModifier } from "./abilities";
 import type { Character } from "./character";
 import type { AbilityResult } from "./derive";
 import type { ClassEntry } from "./deriveClasses";
+import { needsOf, unmetScores } from "./optionNeeds";
 import { forcedNumber } from "./overrides";
 import { type Warning, warn } from "./warnings";
 
@@ -88,28 +89,37 @@ export function deriveAbilities(
 }
 
 /**
- * A feat may ask for minimum ability scores. Its other prerequisites (a level, a feature: the 2024 Grappler asks for
- * the 4th level) are written in the same list and are the picker's to check (`needsOf`), not warned about here.
+ * A feat may ask for minimum ability scores, read from all it asks for (`needsOf`: Aurora's requirement, or the list of
+ * the SRD and of homebrew), so that "Strength or Dexterity 13" stays an "or". Its other prerequisites (a level, a
+ * feature) are the picker's to check, not warned about here; what can stand in for the scores (a flag of Aurora) is
+ * looked up in what the character holds.
  */
 export function warnFeatPrerequisites(
   chosen: readonly Entry[],
   abilities: Record<Ability, AbilityResult>,
+  held: ReadonlySet<string>,
   warnings: Warning[],
 ): void {
+  const scores = Object.fromEntries(ABILITIES.map((a) => [a, abilities[a].score]));
   for (const entry of chosen) {
     if (entry.kind !== "feat") continue;
-    const listed = entry.data.prerequisites;
-    const needs = (Array.isArray(listed) ? listed : []).filter(
-      (n): n is { ability: Ability; minimum: number } =>
-        typeof n?.minimum === "number" && ABILITIES.includes(n?.ability),
-    );
-    for (const need of needs) {
-      if (abilities[need.ability].score < need.minimum)
+    const unmet = unmetScores(needsOf(entry), scores, (word) => held.has(word));
+    if (!unmet) continue;
+    const [first, second] = unmet.needs;
+    if (unmet.either && first && second)
+      warn(warnings, "featPrerequisiteEither", {
+        feat: entry.id,
+        ability: first.ability,
+        minimum: first.minimum,
+        otherAbility: second.ability,
+        otherMinimum: second.minimum,
+      });
+    else
+      for (const need of unmet.needs)
         warn(warnings, "featPrerequisite", {
           feat: entry.id,
           ability: need.ability,
           minimum: need.minimum,
         });
-    }
   }
 }

@@ -268,7 +268,8 @@
             "type": "level",
             "level": 4
           }
-        ]
+        ],
+        "requires": "[level:4],([str:13]||[dex:13])"
       }
     },
     {

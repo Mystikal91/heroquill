@@ -23,6 +23,7 @@
   "defense.desc": "Mientras lleves puesta una armadura ligera, media o pesada, recibes un bonificador de +1 a la clase de armadura.",
   "grappler.name": "Apresador",
   "grappler.desc": "Obtienes los siguientes beneficios:\n**Mejora de característica.** Aumenta tu puntuación de Fuerza o Destreza en 1, hasta un máximo de 20.\n**Golpear y agarrar.** Cuando aciertes a una criatura con un ataque sin armas como parte de la acción de atacar en tu turno, puedes utilizar las opciones de daño y agarre. Solo puedes usar este beneficio una vez por turno.\n**Ventaja al atacar.** Tienes ventaja en las tiradas de ataque contra una criatura a la que estés agarrando.\n**Luchador rápido.** No tienes que invertir movimiento adicional para mover a una criatura a la que estés agarrando si la criatura es de tu tamaño o más pequeña.",
+  "grappler.prerequisite": "Nivel 4+, Fuerza o Destreza 13+",
   "great-weapon-fighting.name": "Combate con armas a dos manos",
   "great-weapon-fighting.desc": "Cuando tires el daño para un ataque hecho con un arma cuerpo a cuerpo que empuñas con ambas manos, puedes tratar cualquier 1 o 2 en los dados de daño como un 3. Para obtener este beneficio, el arma debe poseer la propiedad “a dos manos” o “versátil”.",
   "magic-initiate.name": "Iniciado en la magia",

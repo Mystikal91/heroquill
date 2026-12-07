@@ -3093,5 +3093,6 @@
   "class.hpTotal": "Aus dieser Klasse",
   "inv.perBundle": "je {count} Stück",
   "choice.expertiseFirst": "Wähle zuerst deine Fertigkeitsübungen: Expertise gibt es nur für eine Fertigkeit, in der du geübt bist.",
-  "choice.masteryFirst": "Wähle zuerst deine Waffenübungen: Eine Waffenmeisterschaft gibt es nur für eine Waffe, mit der du geübt bist."
+  "choice.masteryFirst": "Wähle zuerst deine Waffenübungen: Eine Waffenmeisterschaft gibt es nur für eine Waffe, mit der du geübt bist.",
+  "warning.featPrerequisiteEither": "{feat} verlangt {ability} {minimum} oder {otherAbility} {otherMinimum}."
 }
