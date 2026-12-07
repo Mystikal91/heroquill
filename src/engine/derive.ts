@@ -526,11 +526,15 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     };
   }
 
-  // A feat may ask for minimum ability scores.
+  // A feat may ask for minimum ability scores. Its other prerequisites (a level, a feature: the 2024 Grappler asks
+  // for the 4th level) are written in the same list and are the picker's to check (`needsOf`), not warned about here.
   for (const entry of chosen) {
     if (entry.kind !== "feat") continue;
-    const needs =
-      (entry.data.prerequisites as { ability: Ability; minimum: number }[] | undefined) ?? [];
+    const listed = entry.data.prerequisites;
+    const needs = (Array.isArray(listed) ? listed : []).filter(
+      (n): n is { ability: Ability; minimum: number } =>
+        typeof n?.minimum === "number" && ABILITIES.includes(n?.ability),
+    );
     for (const need of needs) {
       if (abilities[need.ability].score < need.minimum)
         warn(warnings, "featPrerequisite", {
