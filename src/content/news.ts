@@ -23,6 +23,36 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.45.2",
+    date: "2026-12-07",
+    notes: [
+      {
+        kind: "fix",
+        en: "When a 2024 character takes the Grappler feat at an Ability Score Improvement, the sheet now opens as usual: before, it stopped working the moment the feat was added.",
+        it: "Se un personaggio 2024 sceglie il talento Lottatore a un Aumento dei punteggi di caratteristica, ora la scheda si apre normalmente: prima smetteva di funzionare proprio nel momento in cui il talento veniva aggiunto.",
+        fr: "Quand un personnage 2024 prend le don Empoigneur lors d'une Augmentation de caractéristique, la fiche s'ouvre désormais normalement : avant, elle cessait de fonctionner au moment même où le don était ajouté.",
+        de: "Wenn ein Charakter nach den Regeln 2024 bei einer Attributserhöhung das Talent Ringer wählt, öffnet sich der Bogen jetzt ganz normal: Vorher funktionierte er genau in dem Moment nicht mehr, in dem das Talent hinzukam.",
+        es: "Cuando un personaje de 2024 elige la dote Apresador en una Mejora de característica, la hoja ahora se abre con normalidad: antes dejaba de funcionar justo en el momento en que se añadía la dote.",
+      },
+      {
+        kind: "fix",
+        en: "Feats imported from Aurora that ask for one score or another, like Ritual Caster with Intelligence or Wisdom 13 or the 2024 Athlete with Strength or Dexterity 13, are now happy with either, as the book says: no more wrong warnings when one is enough. If you have neither, a single warning names the scores it asks for.",
+        it: "I talenti importati da Aurora che chiedono un punteggio oppure un altro, come Ritual Caster con Intelligenza o Saggezza 13 o l'Athlete del 2024 con Forza o Destrezza 13, ora si accontentano di uno dei due, come dice il manuale: niente più avvisi sbagliati quando uno basta. Se non li hai, un solo avviso ti indica i punteggi che chiede.",
+        fr: "Les dons importés d'Aurora qui demandent une valeur ou une autre, comme Ritual Caster avec Intelligence ou Sagesse 13 ou l'Athlete de 2024 avec Force ou Dextérité 13, se contentent désormais de l'une des deux, comme le dit le livre : plus d'avertissements erronés quand une seule suffit. Si tu ne les as pas, un seul avertissement t'indique les valeurs demandées.",
+        de: "Aus Aurora importierte Talente, die den einen oder den anderen Wert verlangen, etwa Ritual Caster mit Intelligenz oder Weisheit 13 oder Athlete von 2024 mit Stärke oder Geschicklichkeit 13, geben sich jetzt mit einem der beiden zufrieden, wie im Buch: keine falschen Warnungen mehr, wenn einer reicht. Hast du sie nicht, nennt eine einzige Warnung die verlangten Werte.",
+        es: "Las dotes importadas de Aurora que piden una puntuación u otra, como Ritual Caster con Inteligencia o Sabiduría 13 o el Athlete de 2024 con Fuerza o Destreza 13, ahora se conforman con una de las dos, como dice el manual: se acabaron los avisos erróneos cuando basta con una. Si no las tienes, un solo aviso te indica las puntuaciones que pide.",
+      },
+      {
+        kind: "fix",
+        en: "The 2024 Grappler now asks, besides the 4th level, for Strength or Dexterity 13 as in the book, and when you do not meet it the feat picker tells you in the book's words, in all five languages.",
+        it: "Il Lottatore del 2024 ora chiede, oltre al 4° livello, Forza o Destrezza 13 come nel manuale, e se non li hai la scelta del talento te lo dice con le parole del libro, in tutte e cinque le lingue.",
+        fr: "L'Empoigneur de 2024 demande désormais, en plus du niveau 4, Force ou Dextérité 13 comme dans le livre, et si tu ne les as pas, le choix du don te le dit avec les mots du livre, dans les cinq langues.",
+        de: "Der Ringer von 2024 verlangt jetzt neben der 4. Stufe auch Stärke oder Geschicklichkeit 13 wie im Buch, und wenn du das nicht erfüllst, sagt es dir die Talentauswahl mit den Worten des Buchs, in allen fünf Sprachen.",
+        es: "El Apresador de 2024 ahora pide, además del nivel 4, Fuerza o Destreza 13 como en el manual, y si no los tienes, la elección de la dote te lo dice con las palabras del libro, en los cinco idiomas.",
+      },
+    ],
+  },
+  {
     version: "1.45.1",
     date: "2026-12-05",
     notes: [

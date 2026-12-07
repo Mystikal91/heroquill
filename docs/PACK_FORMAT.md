@@ -641,7 +641,11 @@ A `feat` is a text with effects. `data.category` (a free word such as `general`)
 `data.prerequisites` is a list of requirements: `{ "type": "level", "level": 4 }`,
 `{ "type": "feature", "feature": "..." }`, `{ "type": "spell", "spell": "..." }` or
 `{ "ability": "str", "minimum": 13 }`. The picker shows the prerequisites and does not let a
-player take a feat whose requirement is not met.
+player take a feat whose requirement is not met. The list asks for all of its items; a feat that
+asks for one score or another writes `data.requires` instead, a requirement (see Requirements)
+read in place of the list: `[level:4],([str:13]||[dex:13])` (`,` binds before `||`, so the *or*
+goes in brackets). A `prerequisite` text in the pack's language files, if there is one, is what the
+picker shows. The sheet warns about a feat taken without the scores it asks for.
 
 ### Spells
 
