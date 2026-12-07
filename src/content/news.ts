@@ -50,6 +50,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         de: "Der Ringer von 2024 verlangt jetzt neben der 4. Stufe auch Stärke oder Geschicklichkeit 13 wie im Buch, und wenn du das nicht erfüllst, sagt es dir die Talentauswahl mit den Worten des Buchs, in allen fünf Sprachen.",
         es: "El Apresador de 2024 ahora pide, además del nivel 4, Fuerza o Destreza 13 como en el manual, y si no los tienes, la elección de la dote te lo dice con las palabras del libro, en los cinco idiomas.",
       },
+      {
+        kind: "fix",
+        en: "In the homebrew Studio, with an entry left half done, later changes are no longer lost when you switch pack or close the app.",
+        it: "Nello Studio homebrew, con una voce lasciata a metà, le modifiche successive non vanno più perse cambiando pacchetto o chiudendo l'app.",
+        fr: "Dans le Studio homebrew, avec une entrée laissée à moitié, les modifications suivantes ne sont plus perdues quand tu changes de paquet ou fermes l'application.",
+        de: "Im Homebrew-Studio gehen bei einem halb fertigen Eintrag die späteren Änderungen nicht mehr verloren, wenn du das Paket wechselst oder die App schließt.",
+        es: "En el Studio homebrew, con una entrada a medias, los cambios posteriores ya no se pierden al cambiar de paquete o cerrar la aplicación.",
+      },
     ],
   },
   {
