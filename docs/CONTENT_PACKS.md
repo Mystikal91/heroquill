@@ -57,7 +57,9 @@ An option can also carry `data.replaces` (ids of entries it takes the place of: 
 sheet unless the person shows them again) and `data.backgroundFeature: true` (a text-only option that stands in
 for the feature of the background; one at a time). Tasha's optional class features are made this way.
 An option with `data.backgroundVariant` (the id of a background) is a variant of it: it is offered only to a
-character with that background, so put its effects behind a `when` that asks for the background.
+character with that background, so put its effects behind a `when` that asks for the background. A variant that
+brings a feature of its own in place of the background's has the texts `featureName` and `featureDesc`.
+`data.background` (an id) limits a `backgroundFeature` option to one background.
 - Item data can hold `rarity` (a magic item), `enhancement` (+1 to +3 to attack and damage, also on
   a weapon that is carried: a homebrew +1 sword), `magical` (a weapon that counts as magic without
   a rarity), `copyOf` (the id of the item a person's copy was made from: a customized club still

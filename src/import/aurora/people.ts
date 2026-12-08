@@ -7,6 +7,7 @@ import {
   FEATURE_TYPES,
   type Source,
   elementTags,
+  isOptionalBackgroundFeature,
   ofType,
   sharesTag,
 } from "./registry";
@@ -30,6 +31,8 @@ function baseEffects(ctx: Context, source: Source, prefix: string, holds?: Reado
   const gate = (requires: string | undefined, effect: Effect): Effect =>
     requires ? { type: "when", requires, effects: [effect] } : effect;
   for (const grant of mapped.grants) {
+    // A background feature that is granted is the words of its background or variant, not a trait besides them.
+    if (grant.source.type === "Background Feature") continue;
     // A trait that a species gives at a level (the aasimar's revelation at the 3rd) comes with it.
     if (grant.source.id)
       effects.push(
@@ -79,6 +82,49 @@ const LIST_FIELDS: Record<string, string> = {
   bond: "bonds",
   flaw: "flaws",
 };
+
+/** Whether the background's own feature is written to give way to this element ("unless Retainers"). */
+const givesWayTo = (background: Source, aid: string): boolean =>
+  readRules(background.el).some(
+    (r) =>
+      r.tag === "grant" &&
+      r.type === "Background Feature" &&
+      r.requirements.split(/[^A-Za-z0-9_!]+/).includes(`!${aid}`),
+  );
+
+/**
+ * A background feature is usually only the words of the background that grants it. Two kinds are picked, and become
+ * entries: the ones a background offers in place of its own with an optional select, and gives way to (the Noble's
+ * Retainers, the Sailor's Bad Reputation), as options of that background, and the ones a select asks to pick (the
+ * Guild Merchant's navigator's tools or language), as traits. Decided from the files alone, before ids are planned.
+ */
+export function castBackgroundFeatures(ctx: Context): void {
+  const backgrounds = ofType(ctx, "Background");
+  const granted = new Set(
+    backgrounds.flatMap((b) =>
+      readRules(b.el)
+        .filter((r) => r.tag === "grant" && r.type === "Background Feature")
+        .map((r) => r.id),
+    ),
+  );
+  const offeredBy = new Map<Source, Set<Source>>();
+  for (const owner of [...backgrounds, ...ofType(ctx, "Background Variant")])
+    for (const rule of readRules(owner.el)) {
+      if (rule.tag !== "select" || rule.type !== "Background Feature") continue;
+      for (const feature of ofType(ctx, rule.type)) {
+        if (isOptionalBackgroundFeature(feature) || granted.has(feature.aid)) continue;
+        if (!selectMatches(rule.supports, feature)) continue;
+        if (!rule.optional) feature.pickedAs = "trait";
+        else if (givesWayTo(owner, feature.aid))
+          offeredBy.set(feature, (offeredBy.get(feature) ?? new Set()).add(owner));
+      }
+    }
+  for (const [feature, owners] of offeredBy) {
+    feature.pickedAs = "option";
+    // Offered by more than one (the same background in two books), it is offered to all characters.
+    if (owners.size === 1) feature.background = [...owners][0];
+  }
+}
 
 export function importBackground(ctx: Context, source: Source): void {
   const { effects } = baseEffects(ctx, source, "background");
@@ -224,6 +270,7 @@ export function importOptionalFeature(ctx: Context, source: Source): void {
     {
       optionalFeature: true,
       ...(source.type === "Background Feature" && { backgroundFeature: true }),
+      ...(source.background?.id && { background: source.background.id }),
       ...(have.length > 0 && { replaces: have }),
     },
     { desc: description(feature?.el ?? source.el) },
@@ -231,7 +278,8 @@ export function importOptionalFeature(ctx: Context, source: Source): void {
   );
   if (source.id && named) ctx.result.strings[`${source.id}.name`] = `${named[3]} (${named[1]})`;
   const plain =
-    source.type === "Background Feature" && source.name.replace(/^optional feature:\s*/i, "");
+    source.type === "Background Feature" &&
+    source.name.replace(/^(?:optional |variant )?feature:\s*/i, "");
   if (source.id && plain) ctx.result.strings[`${source.id}.name`] = plain;
 }
 
@@ -248,15 +296,26 @@ export function importBackgroundVariant(ctx: Context, source: Source): void {
     return;
   }
   const { effects } = baseEffects(ctx, source, "option");
-  const granted = readRules(source.el)
+  const features = readRules(source.el)
     .filter((r) => r.tag === "grant" && r.type === "Background Feature")
-    .map((r) => ctx.byAid.get(r.id))
-    .flatMap((f) => (f ? [f.name, description(f.el)] : []));
+    .flatMap((r) => ctx.byAid.get(r.id) ?? []);
+  const granted = features.flatMap((f) => [f.name, description(f.el)]);
+  // The feature that takes the place of the background's: the one its own grant is written to give way to
+  // (the Noble's, "unless Retainers"), or to give way to the variant itself.
+  const own = ofType(ctx, "Background").find((b) => b.id === background);
+  const replacing =
+    own && features.find((f) => givesWayTo(own, f.aid) || givesWayTo(own, source.aid));
   emit(
     ctx,
     source,
     { backgroundVariant: background },
-    { desc: [description(source.el), ...granted].filter(Boolean).join("\n\n") },
+    {
+      desc: [description(source.el), ...granted].filter(Boolean).join("\n\n"),
+      ...(replacing && {
+        featureName: replacing.name.replace(/^(?:variant )?feature:\s*/i, ""),
+        featureDesc: description(replacing.el),
+      }),
+    },
     {
       effects: [
         {

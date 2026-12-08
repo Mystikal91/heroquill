@@ -12,6 +12,7 @@ import {
 } from "./items";
 import { collectOverlays } from "./overlays";
 import {
+  castBackgroundFeatures,
   importBackground,
   importBackgroundVariant,
   importDeity,
@@ -219,6 +220,8 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
   if (!ofType(ctx, "Ability Score Improvement").some(isAsiOption))
     register(readSources(new DOMParser().parseFromString(ASI_OPTIONS_XML, "application/xml")));
 
+  castBackgroundFeatures(ctx);
+
   // What the app already has stays as it is; other roots are what the files are about.
   for (const source of ctx.all) {
     const kind = kindOf(source);
@@ -306,7 +309,8 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
         else importGear(ctx, source);
         break;
       case "Background Feature":
-        importOptionalFeature(ctx, source);
+        if (source.kind === "option") importOptionalFeature(ctx, source);
+        else importTrait(ctx, source);
         break;
       case "Background Variant":
         importBackgroundVariant(ctx, source);

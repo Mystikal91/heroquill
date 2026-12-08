@@ -178,7 +178,10 @@ export function mapSelect(
     rule.type === "Archetype" ||
     rule.type === "Sub Race"
   ) {
-    const list = ofType(ctx, rule.type).filter((s) => selectMatches(rule.supports, s));
+    // A feature that stands in for one background's own is an option of it, not something to pick here.
+    const list = ofType(ctx, rule.type).filter(
+      (s) => s.pickedAs !== "option" && selectMatches(rule.supports, s),
+    );
     mapped.offers.push({ rule, options: list });
   } else if (rule.type === "List") {
     // Personality tables of a background: read by the background importer.

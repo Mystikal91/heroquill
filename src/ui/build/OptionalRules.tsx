@@ -12,10 +12,13 @@ type Group = "rules" | "classFeatures" | "backgroundFeatures" | "variants";
  */
 export function OptionalRules() {
   const c = content.value;
-  // A variant is shown with its own background only.
+  // A variant, or a feature that stands in for one background's own, is shown with that background only,
+  // or while it is still switched on, so it can be switched off.
   const all = entriesOfKind("option").filter((o) => {
-    const of = c?.index.get(o.id)?.data.backgroundVariant;
-    return of === undefined || of === character.value.choices.background;
+    const data = c?.index.get(o.id)?.data;
+    const of = data?.backgroundVariant ?? data?.background;
+    const kept = character.value.options?.includes(o.id);
+    return of === undefined || of === character.value.choices.background || kept;
   });
   if (all.length === 0) return null;
   const on = character.value.options ?? [];

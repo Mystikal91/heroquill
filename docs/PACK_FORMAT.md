@@ -705,7 +705,9 @@ See [Monsters](#monsters-1) below.
   condition lasts, a colour name (`red`, `green`...) or `#rrggbb`.
 - An `option` is a rule a player can switch on. Its effects apply while it is on. `data.replaces`
   lists the entries it takes the place of (they are hidden from the sheet), and
-  `data.backgroundFeature: true` makes it stand in for the feature of the background.
+  `data.backgroundFeature: true` makes it stand in for the feature of the background
+  (`data.background`, an id, limits it to one). `data.backgroundVariant` (an id) makes it a variant
+  of that background; its texts `featureName` and `featureDesc` replace the background's feature.
 
 ## Class tables and spellcasting
 

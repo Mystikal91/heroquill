@@ -89,6 +89,10 @@ export interface Source {
   id?: string;
   /** True when the app already has it, so nothing new is created. */
   existing?: boolean;
+  /** What a background feature that is picked becomes (see `castBackgroundFeatures`). */
+  pickedAs?: "option" | "trait";
+  /** The only background a feature that stands in for its own belongs to. */
+  background?: Source;
 }
 
 export interface Context {
@@ -193,7 +197,7 @@ export const isOptionalFeatureItem = (source: Source): boolean =>
 export const kindOf = (source: Source): string | undefined =>
   isOptionalFeatureItem(source)
     ? "option"
-    : (KIND_OF[source.type] ?? (isAsiOffer(source) ? "trait" : undefined));
+    : (KIND_OF[source.type] ?? source.pickedAs ?? (isAsiOffer(source) ? "trait" : undefined));
 
 /** Types that are granted or offered by other elements. */
 export const FEATURE_TYPES = new Set([

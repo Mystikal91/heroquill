@@ -72,7 +72,8 @@ function Facts({ rows }: { rows: [string, string | undefined][] }) {
   return (
     <dl class="pairs">
       {shown.map(([term, value]) => (
-        <Fragment key={term}>
+        // Several rows can share a term (one for each choice).
+        <Fragment key={`${term}: ${value}`}>
           <dt>{term}</dt>
           <dd>{value}</dd>
         </Fragment>

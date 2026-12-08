@@ -3,17 +3,27 @@ import type { Character } from "../engine/character";
 
 /**
  * The feature a background gives: its own, or the optional one the character took in its place
- * (an option whose data says `backgroundFeature`, switched on in the optional rules).
+ * (an option whose data says `backgroundFeature`, switched on in the optional rules), or the one of the
+ * variant of the background that is switched on (a `featureName` of that option). An option that names a
+ * background (`data.background`, `data.backgroundVariant`) counts only with it.
  */
 export function backgroundFeature(
   ch: Pick<Character, "options" | "choices">,
   c: Content,
 ): { name: string | undefined; text: string | undefined } {
   const background = ch.choices.background;
-  const chosen = (ch.options ?? []).find(
-    (id) => c.index.get(id)?.data.backgroundFeature === true && c.text(id, "desc"),
-  );
+  const options = ch.options ?? [];
+  const chosen = options.find((id) => {
+    const data = c.index.get(id)?.data;
+    if (data?.backgroundFeature !== true || !c.text(id, "desc")) return false;
+    return data.background === undefined || data.background === background;
+  });
   if (chosen) return { name: c.name(chosen), text: c.text(chosen, "desc") };
+  const variant = options.find(
+    (id) => c.index.get(id)?.data.backgroundVariant === background && c.text(id, "featureName"),
+  );
+  if (background && variant)
+    return { name: c.text(variant, "featureName"), text: c.text(variant, "featureDesc") };
   return {
     name: background ? c.text(background, "featureName") : undefined,
     text: background ? c.text(background, "featureDesc") : undefined,
