@@ -23,6 +23,36 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.46.0",
+    date: "2026-12-08",
+    notes: [
+      {
+        kind: "feature",
+        en: "The background variants of your Aurora content arrive in Heroquill: become a Spy, a Gladiator, a Knight, a Pirate or a Guild Merchant by ticking the variant among the optional rules, with its choices. The features that take the place of the usual one are there too: Retainers comes by itself with the Knight, Bad Reputation is ticked on its own.",
+        it: "Le varianti di background dei tuoi contenuti Aurora arrivano in Heroquill: diventa Spia, Gladiatore, Cavaliere, Pirata o Mercante di gilda spuntando la variante tra le regole opzionali, con le sue scelte. Ci sono anche i privilegi che prendono il posto di quello normale: Retainers arriva da solo con il Cavaliere, Bad Reputation si spunta a parte.",
+        fr: "Les variantes d'historique de vos contenus Aurora arrivent dans Heroquill : devenez Espion, Gladiateur, Chevalier, Pirate ou Marchand de guilde en cochant la variante parmi les règles optionnelles, avec ses choix. Les aptitudes qui remplacent l'habituelle sont là aussi : Retainers arrive tout seul avec le Chevalier, Bad Reputation se coche à part.",
+        de: "Die Hintergrundvarianten deiner Aurora-Inhalte kommen in Heroquill an: Werde Spion, Gladiator, Ritter, Pirat oder Gildenhändler, indem du die Variante bei den optionalen Regeln ankreuzt, mit ihren Wahlmöglichkeiten. Auch die Merkmale, die das übliche ersetzen, sind dabei: Retainers kommt mit dem Ritter von selbst, Bad Reputation wird extra angekreuzt.",
+        es: "Las variantes de trasfondo de tu contenido de Aurora llegan a Heroquill: hazte Espía, Gladiador, Caballero, Pirata o Mercader de gremio marcando la variante entre las reglas opcionales, con sus elecciones. También están los rasgos que sustituyen al habitual: Retainers llega solo con el Caballero, Bad Reputation se marca aparte.",
+      },
+      {
+        kind: "improvement",
+        en: "Imported species that fly only without medium or heavy armor now know it by themselves: put the armor on and the flight leaves the sheet, take it off and you are in the air again.",
+        it: "Le specie importate che volano solo senza armature medie o pesanti ora lo sanno da sole: indossa la corazza e il volo sparisce dalla scheda, toglila e torni in aria.",
+        fr: "Les espèces importées qui ne volent que sans armure intermédiaire ni lourde le savent désormais toutes seules : enfilez l'armure et le vol disparaît de la fiche, retirez-la et vous revoilà dans les airs.",
+        de: "Importierte Spezies, die nur ohne mittelschwere oder schwere Rüstung fliegen, wissen das jetzt von selbst: Leg die Rüstung an und die Flugbewegung verschwindet vom Bogen, leg sie ab und du bist wieder in der Luft.",
+        es: "Las especies importadas que solo vuelan sin armadura intermedia ni pesada ahora lo saben solas: ponte la armadura y el vuelo desaparece de la hoja, quítatela y vuelves a estar en el aire.",
+      },
+      {
+        kind: "fix",
+        en: "Battle Master maneuvers, totem spirits, Artificer infusions, arcane shots, runes and the other lists inside Aurora's features can now be chosen at last, each at the right level. Import your Aurora packs again to get everything new in this version.",
+        it: "Manovre del Maestro di battaglia, spiriti totemici, infusioni dell'Artefice, colpi arcani, rune e le altre liste dentro i privilegi di Aurora ora si possono finalmente scegliere, ciascuna al livello giusto. Reimporta i tuoi pacchetti Aurora per avere tutte le novità di questa versione.",
+        fr: "Les manœuvres du Maître de guerre, les esprits totems, les infusions de l'Artificier, les tirs arcaniques, les runes et les autres listes à l'intérieur des aptitudes d'Aurora peuvent enfin être choisis, chacun au bon niveau. Réimportez vos paquets Aurora pour profiter de toutes les nouveautés de cette version.",
+        de: "Manöver des Kampfmeisters, Totemgeister, Infusionen des Artificers, arkane Schüsse, Runen und die anderen Listen in den Merkmalen von Aurora lassen sich jetzt endlich wählen, jede auf der richtigen Stufe. Importiere deine Aurora-Pakete neu, um alle Neuerungen dieser Version zu bekommen.",
+        es: "Las maniobras del Maestro de batalla, los espíritus totémicos, las infusiones del Artificiero, los disparos arcanos, las runas y las demás listas dentro de los rasgos de Aurora por fin se pueden elegir, cada una en el nivel correcto. Vuelve a importar tus paquetes de Aurora para tener todas las novedades de esta versión.",
+      },
+    ],
+  },
+  {
     version: "1.45.2",
     date: "2026-12-07",
     notes: [
@@ -2684,11 +2714,11 @@ export const ROADMAP: RoadmapItem[] = [
   {
     id: "aurora",
     text: {
-      en: "More of Aurora: background variants, the choice of a companion or of a spell inside a feature, speed and flight stats and the Artificer’s infusions are not read yet, and rules that need custom logic keep only their text.",
-      it: "Più Aurora: le varianti di background, la scelta di un compagno o di un incantesimo dentro un privilegio, le statistiche di velocità e volo e le infusioni dell’Artefice non vengono ancora lette, e le regole che richiedono logica propria restano solo testo.",
-      fr: "Plus d’Aurora : les variantes d’historiques, le choix d’un compagnon ou d’un sort dans une aptitude, les statistiques de vitesse et de vol et les infusions de l’Artificier ne sont pas encore lues, et les règles qui demandent une logique propre restent du texte.",
-      de: "Mehr Aurora: Varianten von Hintergründen, die Wahl eines Gefährten oder eines Zaubers innerhalb eines Merkmals, Werte für Geschwindigkeit und Flug und die Infusionen des Artificers werden noch nicht gelesen, und Regeln mit eigener Logik bleiben nur Text.",
-      es: "Más Aurora: las variantes de trasfondos, la elección de un compañero o de un conjuro dentro de un rasgo, las estadísticas de velocidad y vuelo y las infusiones del Artificiero aún no se leen, y las reglas que necesitan lógica propia solo conservan su texto.",
+      en: "More of Aurora: the choice of a companion and of some spells inside a feature is not read yet, and the Artificer’s infusions do not change items by themselves.",
+      it: "Più Aurora: la scelta di un compagno e di alcuni incantesimi dentro un privilegio non viene ancora letta, e le infusioni dell’Artefice non cambiano da sole gli oggetti.",
+      fr: "Plus d’Aurora : le choix d’un compagnon et de certains sorts dans une aptitude n’est pas encore lu, et les infusions de l’Artificier ne modifient pas les objets toutes seules.",
+      de: "Mehr Aurora: Die Wahl eines Gefährten und mancher Zauber innerhalb eines Merkmals wird noch nicht gelesen, und die Infusionen des Artificers verändern Gegenstände nicht von selbst.",
+      es: "Más Aurora: la elección de un compañero y de algunos conjuros dentro de un rasgo aún no se lee, y las infusiones del Artificiero no cambian los objetos por sí solas.",
     },
   },
   {

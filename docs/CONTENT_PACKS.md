@@ -233,7 +233,7 @@ read where they are plain (`13 (natural armor)`, `40 ft., fly 60 ft.`), and what
 level or the proficiency bonus (`14 + PB`) is kept as it was written. They are in the
 *Monster* list of the rules page. Definitions the reader uses by itself (sources,
 proficiencies, visions, flags) are not reported. Race variants and dragonmarks become sub-species
-of their race. Background variants and statblocks are reported as not supported yet. Rules the
+of their race. Background variants become options of their background. Statblocks are reported as not supported yet. Rules the
 app cannot apply automatically keep their text, and the report counts them.
 
 The same thing often comes from several books. Entries with one name that say exactly the same
