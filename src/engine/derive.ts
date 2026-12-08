@@ -418,6 +418,16 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
           (_, n) => `[level:${cl.classId.split("/")[1] ?? ""}:${n + 1}]`,
         ),
       ),
+      // `[level:5]`: the level of the character (what a species offers at the 5th).
+      ...Array.from(
+        {
+          length: Math.min(
+            character.classes.reduce((sum, cl) => sum + cl.level, 0),
+            MAX_LEVEL,
+          ),
+        },
+        (_, n) => `[level:${n + 1}]`,
+      ),
     ].filter((id): id is string => Boolean(id)),
   );
   // The levels of exhaustion lower the numbers like any modifier, from the condition (so the sheet says where they come from).

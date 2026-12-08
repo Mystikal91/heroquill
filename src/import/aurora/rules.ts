@@ -111,7 +111,9 @@ export function selectMatches(expression: string, option: Source): boolean {
   return parts.every((part) => {
     // `!TCOE Base` asks for options that do not carry the tag.
     if (part.startsWith("!")) return !has(part.slice(1).trim().toLowerCase());
+    // `(Battle Master||PHB24 Battle Master)`: the parentheses only group the alternatives.
     return part
+      .replace(/^\((.*)\)$/, "$1")
       .split(/\|\|?/)
       .map((alt) => alt.trim().toLowerCase())
       .some(has);
@@ -1296,8 +1298,16 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
       !levelledSpell &&
       !bookSchoolOf(rule) &&
       featureValueOf(rule) === undefined
-    )
+    ) {
+      // A list of features to pick from at a level (the maneuvers of the 7th): offered all the same, behind its level.
+      // It takes no choice id, so the ids of the other choices stay as they were.
+      if (rule.tag === "select" && FEATURE_TYPES.has(rule.type))
+        mapped.offers.push({
+          rule,
+          options: ofType(ctx, rule.type).filter((s) => selectMatches(rule.supports, s)),
+        });
       continue;
+    }
     const gated = options.live && rule.requirements.trim() !== "";
     const effectsFrom = mapped.effects.length;
     const grantsFrom = mapped.grants.length;

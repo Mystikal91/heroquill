@@ -121,6 +121,49 @@ export function claimFeatures(ctx: Context, owners: Map<Source, Owner>): void {
   }
 }
 
+/**
+ * The lists of features a feature asks to pick from (maneuvers, totem spirits, infusions). A list of one with that one
+ * as its default is not a choice: it is given. The "Improvement Option" lists are the app's own ability score
+ * increases. One that comes at a level of the class waits for it (Aurora's `[level:fighter:7]` word).
+ */
+function featureOffers(
+  ctx: Context,
+  offers: ReturnType<typeof mapRules>["offers"],
+  owner: Owner | undefined,
+  source: Source,
+): Effect[] {
+  const classSlug = owner?.classId.split("/")[1];
+  return offers.flatMap(({ rule, options: listed, castWith }, i): Effect[] => {
+    if (castWith || !FEATURE_TYPES.has(rule.type) || /Improvement Option/i.test(rule.supports))
+      return [];
+    // A 2024 list that names the 2014 books too (the maneuvers) offers the 2024 version of what both print.
+    const newer = new Set(is2024(source) ? listed.filter(is2024).map((o) => o.name) : []);
+    const options = listed.filter((o) => is2024(o) || !newer.has(o.name));
+    const from = options.map((o) => o.id).filter((id): id is string => Boolean(id));
+    if (from.length === 0) return [];
+    const given =
+      from.length === 1 && options[0]?.aid === rule.attrs.getAttribute("default")
+        ? (from[0] as `${string}:${string}/${string}`)
+        : undefined;
+    const effect: Effect = given
+      ? { type: "trait", id: given }
+      : {
+          type: "choice",
+          id: `feature-offer-${i + 1}`,
+          choose: rule.number,
+          grants: "trait",
+          from,
+        };
+    const level =
+      classSlug && rule.level !== undefined && rule.level > (owner?.level ?? 1)
+        ? `[level:${classSlug}:${rule.level}]`
+        : "";
+    const asked = rule.requirements.trim() ? translateRequirement(ctx, rule.requirements) : "";
+    const requires = level && asked ? `${level},(${asked})` : level || asked;
+    return [requires ? { type: "when", requires, effects: [effect] } : effect];
+  });
+}
+
 /** A class feature or archetype feature. */
 export function importFeature(ctx: Context, source: Source, owners: Map<Source, Owner>): void {
   const owner = owners.get(source);
@@ -147,6 +190,7 @@ export function importFeature(ctx: Context, source: Source, owners: Map<Source, 
     {
       effects: [
         ...(mapped.effects as Effect[]),
+        ...featureOffers(ctx, mapped.offers, owner, source),
         // A feature no class lists (one an optional feature of Tasha's grants) brings the features
         // it is made of, each when its level is reached.
         ...(owner

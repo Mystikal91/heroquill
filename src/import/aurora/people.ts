@@ -55,20 +55,19 @@ function baseEffects(ctx: Context, source: Source, prefix: string, holds?: Reado
       return;
     }
     const from = options.map((o) => o.id).filter((id): id is string => Boolean(id));
+    // A pick that comes later (the Simic Hybrid's second enhancement at the 5th) waits for the character's level.
+    const level = rule.level !== undefined && rule.level > 1 ? `[level:${rule.level}]` : "";
+    const asked =
+      live && rule.requirements.trim() ? translateRequirement(ctx, rule.requirements) : "";
     if (from.length > 0)
       effects.push(
-        gate(
-          live && rule.requirements.trim()
-            ? translateRequirement(ctx, rule.requirements)
-            : undefined,
-          {
-            type: "choice",
-            id: `${prefix}-offer-${i + 1}`,
-            choose: rule.number,
-            grants: "trait",
-            from,
-          },
-        ),
+        gate(level && asked ? `${level},(${asked})` : level || asked || undefined, {
+          type: "choice",
+          id: `${prefix}-offer-${i + 1}`,
+          choose: rule.number,
+          grants: "trait",
+          from,
+        }),
       );
   });
   return { mapped, effects };

@@ -151,6 +151,8 @@ export function Choices({ only }: { only?: ChoiceOrigin }) {
   // picked again for nothing; they stay visible but disabled.
   const alreadyHeld = (choice: PendingChoice, option: string) => {
     if (choice.selected.includes(option)) return false;
+    // A feature picked in another choice (the maneuvers of an earlier level) would give nothing twice.
+    if (choice.grants === "trait") return s.choices.some((o) => o.selected.includes(option));
     if (choice.grants === "language") return s.proficiencies.language.includes(option);
     if (choice.grants === "proficiency") {
       const [category, target = ""] = option.split(":");
