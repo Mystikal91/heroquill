@@ -1,0 +1,96 @@
+import { type Context, FEATURE_TYPES, type Source, isAsiOffer } from "./registry";
+import { type MappedRules, type Rule, heldName, readRules, tail } from "./ruleParsing";
+import { EXPERTISE_ID, proficiencyOf } from "./ruleProficiencies";
+import { freeCast, spellIdOf, spellLevelOf, spellListEffects } from "./ruleSpells";
+import { slugify } from "./xml";
+
+/** A `<grant>`: what it gives goes into `mapped`. */
+export function mapGrant(
+  ctx: Context,
+  source: Source,
+  rule: Rule,
+  mapped: MappedRules,
+  live: boolean | undefined,
+): void {
+  if (rule.type === "Proficiency") {
+    const p = proficiencyOf(ctx, rule.id);
+    const expertise = rule.id.match(EXPERTISE_ID);
+    if (p) mapped.effects.push({ type: "proficiency", ...p });
+    else if (expertise?.[1])
+      mapped.effects.push({
+        type: "expertise",
+        skill: slugify(expertise[1].replace(/_/g, " ")),
+      });
+    else mapped.unsupported += 1;
+  } else if (rule.type === "Language") {
+    // By the language's name, as the choices list it: not every id starts with ID_LANGUAGE_
+    // (ID_WOTC_PHB_LANGUAGE_THIEVES_CANT, ID_MM_LANGUAGE_AQUAN).
+    const language = ctx.byAid.get(rule.id);
+    const slug = language ? slugify(language.name) : tail(rule.id, "ID_LANGUAGE_");
+    if (slug) mapped.effects.push({ type: "proficiency", category: "language", target: slug });
+  } else if (rule.type === "Size") {
+    mapped.size = tail(rule.id, "ID_SIZE_");
+  } else if (rule.type === "Vision") {
+    const trait = `srd51:trait/${tail(rule.id, "ID_VISION_")}`;
+    // A vision the rules of the app do not have (lesser darkvision, blindsight) is a sense
+    // with a range, which the `...:range` stat of the same element gives.
+    const sense = tail(rule.id, "ID_VISION_")?.replace(/^(?:lesser|superior)-?/, "");
+    const ranged = readRules(source.el).some(
+      (r) => r.tag === "stat" && r.name.toLowerCase() === `${sense}:range`,
+    );
+    if (ctx.options.index.has(trait)) mapped.effects.push({ type: "trait", id: trait });
+    else if (!ranged) mapped.unsupported += 1;
+  } else if (rule.type === "Spell") {
+    const spell = spellIdOf(ctx, rule.id);
+    // A spell that comes at a level (the legacy of a tiefling) counts from that level.
+    if (spell)
+      mapped.effects.push({
+        type: "grantSpell",
+        spell,
+        ...(rule.level !== undefined && { minLevel: rule.level }),
+        ...(freeCast(source, rule, spellLevelOf(ctx, rule.id, spell)) && { free: true }),
+      });
+    else mapped.unsupported += 1;
+  } else if (rule.type === "Dragonmark") {
+    // A mark sets the flags that its own rules name, which the race tests for.
+    const mark = ctx.byAid.get(rule.id);
+    if (mark && live)
+      for (const flag of readRules(mark.el))
+        if (flag.tag === "grant" && flag.type === "Grants")
+          mapped.effects.push({ type: "flag", id: heldName(ctx, flag.id) });
+  } else if (rule.type === "Condition") {
+    const m = rule.id.match(
+      /^ID_INTERNAL_CONDITION_DAMAGE_(RESISTANCE|IMMUNITY|VULNERABILITY|VULNERAILITY)_([A-Z_]+)$/,
+    );
+    if (m?.[1] && m[2])
+      mapped.effects.push({
+        type: "defense",
+        kind:
+          m[1] === "RESISTANCE" ? "resistance" : m[1] === "IMMUNITY" ? "immunity" : "vulnerability",
+        damage: slugify(m[2].replace(/_/g, " ")),
+      });
+    else mapped.unsupported += 1;
+  } else if (rule.type === "Feat") {
+    // A feat that comes with the race, background or class.
+    const feat = ctx.byAid.get(rule.id)?.id;
+    if (feat) mapped.effects.push({ type: "trait", id: feat });
+    else mapped.unsupported += 1;
+  } else if (FEATURE_TYPES.has(rule.type)) {
+    const target = ctx.byAid.get(rule.id);
+    if (target) mapped.grants.push({ source: target, level: rule.level });
+  } else if (rule.type === "Ability Score Improvement") {
+    // The increases of a 2024 background: a trait that offers the ways of taking them.
+    const target = ctx.byAid.get(rule.id);
+    if (target && isAsiOffer(target)) mapped.grants.push({ source: target, level: rule.level });
+    else mapped.unsupported += 1;
+  } else if (rule.type === "Grants") {
+    if (live) {
+      mapped.effects.push({ type: "flag", id: heldName(ctx, rule.id) });
+      // The spells a Grants element adds to a list (the Genie's kind) come with it.
+      const target = ctx.byAid.get(rule.id);
+      if (target) mapped.effects.push(...spellListEffects(ctx, target));
+    }
+  } else {
+    mapped.unsupported += 1;
+  }
+}
