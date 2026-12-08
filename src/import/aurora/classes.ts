@@ -122,6 +122,15 @@ export function claimFeatures(ctx: Context, owners: Map<Source, Owner>): void {
 }
 
 /**
+ * TEMPORARY: Aurora Legacy offers the Artificer's last two infusions at the 16th level, while its own class table and
+ * the book give them at the 18th. A pull request is open there: remove this once it is merged.
+ */
+const INFUSIONS_AT_18 = new Set([
+  "ID_WOTC_ERLW_CLASS_FEATURE_ARTIFICER_INFUSE_ITEM",
+  "ID_WOTC_TCOE_CLASS_FEATURE_ARTIFICER_INFUSE_ITEM",
+]);
+
+/**
  * The lists of features a feature asks to pick from (maneuvers, totem spirits, infusions). A list of one with that one
  * as its default is not a choice: it is given. The "Improvement Option" lists are the app's own ability score
  * increases. One that comes at a level of the class waits for it (Aurora's `[level:fighter:7]` word).
@@ -154,10 +163,9 @@ function featureOffers(
           grants: "trait",
           from,
         };
+    const at = rule.level === 16 && INFUSIONS_AT_18.has(source.aid) ? 18 : rule.level;
     const level =
-      classSlug && rule.level !== undefined && rule.level > (owner?.level ?? 1)
-        ? `[level:${classSlug}:${rule.level}]`
-        : "";
+      classSlug && at !== undefined && at > (owner?.level ?? 1) ? `[level:${classSlug}:${at}]` : "";
     const asked = rule.requirements.trim() ? translateRequirement(ctx, rule.requirements) : "";
     const requires = level && asked ? `${level},(${asked})` : level || asked;
     return [requires ? { type: "when", requires, effects: [effect] } : effect];

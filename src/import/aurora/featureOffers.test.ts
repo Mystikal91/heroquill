@@ -93,6 +93,18 @@ describe("the lists of features a class feature asks to pick from", () => {
     expect(asked(5)).toEqual([2]);
   });
 
+  // TEMPORARY, with INFUSIONS_AT_18 in classes.ts.
+  it("moves the Artificer's 16th level infusions to the 18th", () => {
+    const aid = "ID_WOTC_TCOE_CLASS_FEATURE_ARTIFICER_INFUSE_ITEM";
+    const infusions = parseAurora(
+      [FILE.replaceAll("ID_T_TACTICS", aid).replace('level="7"', 'level="16"')],
+      { packId: "imp1", index: srd51Index, nameOf: nameOf() },
+    );
+    const written = JSON.stringify(infusions.entries);
+    expect(written).toContain("[level:fighter:18]");
+    expect(written).not.toContain("[level:fighter:16]");
+  });
+
   it("gives the default of a list of one, at its level", () => {
     expect(at(9).traits).not.toContain("great-leap");
     expect(at(10).traits).toContain("great-leap");
