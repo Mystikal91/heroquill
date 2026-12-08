@@ -127,6 +127,7 @@ export function statReader(source: Source, mapped: MappedRules, item: boolean | 
     if (equipped === "") return {};
     const when: Record<string, ModifierCondition> = {
       "![armor:heavy]": "noHeavyArmor",
+      "![armor:medium],![armor:heavy]": "lightOrNoArmor",
       "[armor:none]": "unarmored",
       "[armor:none],[shield:none]": "unarmoredNoShield",
     };

@@ -156,6 +156,7 @@ function armorStateOf(ctx: Context): ArmorState {
   return {
     wearing: body !== undefined,
     heavy: body?.category === "heavy",
+    medium: body?.category === "medium",
     shield: items.some((a) => a.category === "shield"),
   };
 }

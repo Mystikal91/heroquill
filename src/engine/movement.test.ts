@@ -74,6 +74,25 @@ describe("speeds other than walking", () => {
     ];
     expect(deriveSheet(c, index).movement.fly).toBeUndefined();
   });
+
+  it("takes a speed that needs light or no armor away in medium armor too", () => {
+    const flier = item("fairy-wings", [
+      { type: "movement", mode: "fly", feet: 30, when: "lightOrNoArmor" },
+    ]);
+    const with_ = (armor: string) => {
+      const c = createCharacter("srd51");
+      c.choices.species = "srd51:species/human";
+      c.classes = [{ classId: "srd51:class/fighter", level: 1 }];
+      c.inventory = [flier.id, `srd51:item/${armor}`].map((itemId) => ({
+        itemId,
+        quantity: 1,
+        equipped: true,
+      }));
+      return deriveSheet(c, new Map([...index, [flier.id, flier]])).movement.fly;
+    };
+    expect(with_("leather-armor")).toEqual({ feet: 30 });
+    expect(with_("breastplate")).toBeUndefined();
+  });
 });
 
 describe("senses", () => {

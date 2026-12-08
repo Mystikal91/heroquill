@@ -3094,5 +3094,7 @@
   "inv.perBundle": "ogni {count}",
   "choice.expertiseFirst": "Scegli prima le competenze nelle abilità: la maestria si può dare solo a un'abilità in cui sei competente.",
   "choice.masteryFirst": "Scegli prima le competenze nelle armi: la maestria si può dare solo a un'arma in cui sei competente.",
-  "warning.featPrerequisiteEither": "{feat} richiede {ability} {minimum} o {otherAbility} {otherMinimum}."
+  "warning.featPrerequisiteEither": "{feat} richiede {ability} {minimum} o {otherAbility} {otherMinimum}.",
+  "hb.o.lightOrNoArmor": "Senza armatura media o pesante",
+  "build.options.variants": "Varianti del background"
 }

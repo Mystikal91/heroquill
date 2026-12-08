@@ -6,6 +6,7 @@ export interface ArmorState {
   /** Body armor is worn (a shield alone does not count). */
   wearing: boolean;
   heavy: boolean;
+  medium?: boolean;
   shield: boolean;
 }
 
@@ -52,6 +53,8 @@ export function holds(
       return !armor.wearing;
     case "noHeavyArmor":
       return !armor.heavy;
+    case "lightOrNoArmor":
+      return !armor.heavy && !armor.medium;
     case "unarmoredNoShield":
       return !armor.wearing && !armor.shield;
     case "wearingShield":

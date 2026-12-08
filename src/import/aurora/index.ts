@@ -13,6 +13,7 @@ import {
 import { collectOverlays } from "./overlays";
 import {
   importBackground,
+  importBackgroundVariant,
   importDeity,
   importFeat,
   importOption,
@@ -306,6 +307,9 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
         break;
       case "Background Feature":
         importOptionalFeature(ctx, source);
+        break;
+      case "Background Variant":
+        importBackgroundVariant(ctx, source);
         break;
       case "Magic Item":
         importMagicItem(ctx, source);

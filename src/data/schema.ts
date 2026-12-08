@@ -51,6 +51,7 @@ export type ModifierTarget = (typeof MODIFIER_TARGETS)[number];
 /**
  * When a `modifier` applies, for what the character wears or wields:
  * `wearingArmor` (body armor, not a shield), `heavyArmor`, `unarmored` (no body armor), `noHeavyArmor`,
+ * `lightOrNoArmor` (no medium or heavy armor),
  * `unarmoredNoShield` (neither armor nor a shield),
  * `wearingShield`, `ranged` and `melee` (the weapon of an attack), and `dueling` (a melee weapon that is not
  * two-handed, with no other weapon).
@@ -60,6 +61,7 @@ export const MODIFIER_CONDITIONS = [
   "heavyArmor",
   "unarmored",
   "noHeavyArmor",
+  "lightOrNoArmor",
   "unarmoredNoShield",
   "wearingShield",
   "ranged",

@@ -186,7 +186,8 @@ export const isOptionalBackgroundFeature = (source: Source): boolean =>
 export const isOptionalFeatureItem = (source: Source): boolean =>
   (source.type === "Item" &&
     slugify(setters(source.el).get("category")?.text ?? "") === "optional-class-features") ||
-  isOptionalBackgroundFeature(source);
+  isOptionalBackgroundFeature(source) ||
+  source.type === "Background Variant";
 
 /** The kind of entry an element becomes, if it becomes one. */
 export const kindOf = (source: Source): string | undefined =>

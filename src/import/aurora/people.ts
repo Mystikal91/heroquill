@@ -235,6 +235,42 @@ export function importOptionalFeature(ctx: Context, source: Source): void {
   if (source.id && plain) ctx.result.strings[`${source.id}.name`] = plain;
 }
 
+/**
+ * A variant of a background (the Spy, the Knight): an option of the background that offers it. What it changes works
+ * only while the character has that background; a feature it grants is read with its words.
+ */
+export function importBackgroundVariant(ctx: Context, source: Source): void {
+  const background = ofType(ctx, "Background").find(
+    (b) => b.id && offers(ctx, b, source, "Background Variant"),
+  )?.id;
+  if (!background) {
+    ctx.result.skipped["Background Variant"] = (ctx.result.skipped["Background Variant"] ?? 0) + 1;
+    return;
+  }
+  const { effects } = baseEffects(ctx, source, "option");
+  const granted = readRules(source.el)
+    .filter((r) => r.tag === "grant" && r.type === "Background Feature")
+    .map((r) => ctx.byAid.get(r.id))
+    .flatMap((f) => (f ? [f.name, description(f.el)] : []));
+  emit(
+    ctx,
+    source,
+    { backgroundVariant: background },
+    { desc: [description(source.el), ...granted].filter(Boolean).join("\n\n") },
+    {
+      effects: [
+        {
+          type: "when",
+          requires: background,
+          effects: [{ type: "flag", id: source.aid }, ...effects],
+        },
+      ],
+    },
+  );
+  if (source.id)
+    ctx.result.strings[`${source.id}.name`] = source.name.replace(/^variant[^:]*:\s*/i, "");
+}
+
 /** A racial trait, a feat feature or any other named option that has effects of its own. */
 export function importTrait(ctx: Context, source: Source): void {
   const { mapped, effects } = baseEffects(ctx, source, "trait");

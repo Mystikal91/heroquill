@@ -27,7 +27,7 @@ number comes from. The kinds are `abilityBonus`, `proficiency`, `trait`, `choice
 
 - `{ "type": "modifier", "target": "ac", "value": 1, "when": "wearingArmor" }` adds a flat bonus.
   Targets: `ac`, `speed`, `initiative`, `attack`, `damage`, `hpPerLevel`, `save` (every saving
-  throw). Conditions: `wearingArmor`, `wearingShield`, `unarmored`, `noHeavyArmor`, `ranged`, `melee`, `dueling` (a one-handed melee weapon with no other
+  throw). Conditions: `wearingArmor`, `wearingShield`, `unarmored`, `noHeavyArmor`, `lightOrNoArmor`, `ranged`, `melee`, `dueling` (a one-handed melee weapon with no other
   weapon).
 - `{ "type": "abilityFloor", "ability": "str", "value": 19 }` raises an ability score to at
   least that value (Gauntlets of Ogre Power) and never lowers it.
@@ -56,6 +56,8 @@ name it by that id, see it too.
 An option can also carry `data.replaces` (ids of entries it takes the place of: they are hidden from the
 sheet unless the person shows them again) and `data.backgroundFeature: true` (a text-only option that stands in
 for the feature of the background; one at a time). Tasha's optional class features are made this way.
+An option with `data.backgroundVariant` (the id of a background) is a variant of it: it is offered only to a
+character with that background, so put its effects behind a `when` that asks for the background.
 - Item data can hold `rarity` (a magic item), `enhancement` (+1 to +3 to attack and damage, also on
   a weapon that is carried: a homebrew +1 sword), `magical` (a weapon that counts as magic without
   a rarity), `copyOf` (the id of the item a person's copy was made from: a customized club still

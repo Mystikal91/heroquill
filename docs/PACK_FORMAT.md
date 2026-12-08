@@ -1648,7 +1648,7 @@ A flat bonus to a number of the sheet. `target` is `ac`, `speed`, `initiative`, 
 | `value` | number | **yes** |  |
 | `plus` | `str` or `dex` or `con` or `int` or `wis` or `cha` or `"proficiency"` | no |  |
 | `skill` | slug of a skill | no |  |
-| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 | `minLevel` | number | no |  |
 | `min` | number | no |  |
 
@@ -1660,7 +1660,7 @@ A climbing, swimming, flying or burrowing speed in feet, or `"walk"` for one equ
 | --- | --- | --- | --- |
 | `mode` | `climb` or `swim` or `fly` or `burrow` | **yes** |  |
 | `feet` | number (min 0) or `"walk"` | **yes** |  |
-| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 
 #### `sense`
 
@@ -1670,7 +1670,7 @@ A sense with a range in feet. The longest one counts.
 | --- | --- | --- | --- |
 | `sense` | `darkvision` or `blindsight` or `tremorsense` or `truesight` | **yes** |  |
 | `range` | number (min 0, feet) | **yes** |  |
-| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 
 #### `attunementMax`
 
@@ -1759,7 +1759,7 @@ A flat amount taken off a hit (Heavy Armor Master: 3, or the proficiency bonus).
 | `value` | number (integer, min 0) | **yes** |  |
 | `plus` | `proficiency` | no |  |
 | `damage` | list of text (picked: damage) | no |  |
-| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 | `note` | text | no |  |
 
 #### `halfProficiency`
