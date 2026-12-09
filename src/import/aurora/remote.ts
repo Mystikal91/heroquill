@@ -10,6 +10,8 @@ export interface Gathered {
   texts: string[];
   /** Addresses that could not be fetched or were not Aurora files. */
   failed: string[];
+  /** The ones among them that may be there another time (no connection, a busy site): not those the site says are gone. */
+  missing: string[];
   /** The name the first index file gives its content, when it has one. */
   title?: string;
   /** True when the limits stopped the search before every listed file was visited. */
@@ -65,10 +67,26 @@ export function rawAddress(input: string): string {
   return m ? `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}` : url;
 }
 
+/** The site answered that there is no such file: asking again would not help. */
+class GoneError extends Error {}
+
+/** How long to wait before asking again for a file that did not arrive. */
+const RETRY_MS = [400, 1200];
+
 async function download(url: string): Promise<string> {
-  const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.text();
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
+      if (response.status === 404 || response.status === 410)
+        throw new GoneError(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.text();
+    } catch (error) {
+      const wait = RETRY_MS[attempt];
+      if (error instanceof GoneError || wait === undefined) throw error;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
 }
 
 /** The root element of an XML text and, for an index, the files it lists (obsolete ones left out). */
@@ -105,6 +123,7 @@ export async function gatherAurora(
   const seen = new Set<string>();
   const texts: string[] = [];
   const failed: string[] = [];
+  const missing: string[] = [];
   let truncated = false;
   let title: string | undefined;
   let done = 0;
@@ -143,8 +162,9 @@ export async function gatherAurora(
           let failedFetch = false;
           try {
             text ??= await fetcher(item.url ?? "");
-          } catch {
+          } catch (error) {
             failedFetch = true;
+            if (!(error instanceof GoneError)) missing.push(item.url ?? "");
           }
           done++;
           options.onProgress?.(done, total);
@@ -167,5 +187,5 @@ export async function gatherAurora(
   }
   if (texts.length === 0 && failed.length === 0)
     throw new AuroraParseError("Nothing to import: no Aurora files found");
-  return { texts, failed, truncated, ...(title && { title }) };
+  return { texts, failed, missing, truncated, ...(title && { title }) };
 }

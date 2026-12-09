@@ -26,7 +26,9 @@ export const userPacks = signal<UserPackRecord[]>([]);
 export const userPacksReady = signal(false);
 
 /** What went wrong with the last file the user tried to add, if anything. */
-export const packError = signal<"invalid" | "exists" | "sameAddress" | undefined>(undefined);
+export const packError = signal<"invalid" | "exists" | "sameAddress" | "incomplete" | undefined>(
+  undefined,
+);
 
 /** The pack that already came from the address the user typed, when that is the problem. */
 export const sameAddressPack = signal<string | undefined>(undefined);
@@ -223,10 +225,30 @@ export async function reimportPack(record: UserPackRecord): Promise<void> {
 
 /** Makes again every outdated pack that remembers its address, one after the other. */
 export async function reimportStalePacks(): Promise<void> {
+  let incomplete = false;
   for (const record of userPacks.value.filter((r) => isStale(r) && r.source?.url)) {
     // One that was folded into another by an earlier turn of this loop is gone.
     if (userPacks.value.some((p) => p.id === record.id)) await reimportPack(record);
+    if (packError.value === "incomplete") incomplete = true;
   }
+  // The next pack of the loop clears what the one before said.
+  if (incomplete) packError.value ??= "incomplete";
+}
+
+/**
+ * Whether making a pack again now would take entries away from it only because some files did not arrive. What an
+ * entry is called depends on what else is read, so characters would follow the wrong ones, and not come back.
+ */
+function wouldLose(
+  before: UserPackRecord[],
+  after: Pick<ReturnType<typeof parseAurora>, "aids" | "existing">,
+): boolean {
+  return before.some((record) =>
+    record.aids
+      ? Object.keys(record.aids).some((aid) => !after.aids[aid] && !after.existing[aid])
+      : // A pack made before the ids were kept cannot tell.
+        record.pack.entries.length > 0,
+  );
 }
 
 /**
@@ -275,6 +297,11 @@ async function importAuroraSources(
       index,
       nameOf: (entryId) => english.name(entryId),
     });
+    const before = [...(old ? [old] : []), ...absorbed];
+    if ((gathered.missing.length > 0 || gathered.truncated) && wouldLose(before, result)) {
+      packError.value = "incomplete";
+      return;
+    }
     const name =
       source?.urls && source.urls.length > 1
         ? "Aurora Legacy"

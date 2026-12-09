@@ -3097,5 +3097,6 @@
   "warning.featPrerequisiteEither": "{feat} demande {ability} {minimum} ou {otherAbility} {otherMinimum}.",
   "hb.o.lightOrNoArmor": "Sans armure intermédiaire ni lourde",
   "build.options.variants": "Variantes d'historique",
-  "bar.unreadable": "Impossible d'ouvrir {name} : il a été enregistré par une version plus récente de l'application ou ses données sont endommagées. Rien n'a été supprimé : il est toujours enregistré sur cet appareil."
+  "bar.unreadable": "Impossible d'ouvrir {name} : il a été enregistré par une version plus récente de l'application ou ses données sont endommagées. Rien n'a été supprimé : il est toujours enregistré sur cet appareil.",
+  "packs.incomplete": "Certains fichiers n'ont pas pu être téléchargés, le pack est donc resté tel quel : le mettre à jour sans eux aurait fait perdre du contenu que vos personnages utilisent peut-être. Réessayez dans quelques minutes."
 }

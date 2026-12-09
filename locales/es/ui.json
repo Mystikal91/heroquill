@@ -3097,5 +3097,6 @@
   "warning.featPrerequisiteEither": "{feat} pide {ability} {minimum} o {otherAbility} {otherMinimum}.",
   "hb.o.lightOrNoArmor": "Sin armadura media ni pesada",
   "build.options.variants": "Variantes de trasfondo",
-  "bar.unreadable": "No se pudo abrir {name}: se guardó con una versión más reciente de la aplicación o sus datos están dañados. No se ha borrado nada: sigue guardado en este dispositivo."
+  "bar.unreadable": "No se pudo abrir {name}: se guardó con una versión más reciente de la aplicación o sus datos están dañados. No se ha borrado nada: sigue guardado en este dispositivo.",
+  "packs.incomplete": "Algunos archivos no se descargaron, así que el paquete se dejó como estaba: actualizarlo sin ellos habría hecho perder contenido que tus personajes quizá usan. Inténtalo de nuevo dentro de unos minutos."
 }

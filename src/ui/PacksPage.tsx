@@ -317,7 +317,13 @@ export function PacksPage() {
         <p class="note" role="alert">
           {error === "sameAddress"
             ? ui("packs.sameAddress", { name: sameAddressPack.value ?? "" })
-            : ui(error === "exists" ? "packs.exists" : "packs.invalid")}
+            : ui(
+                error === "exists"
+                  ? "packs.exists"
+                  : error === "incomplete"
+                    ? "packs.incomplete"
+                    : "packs.invalid",
+              )}
         </p>
       )}
     </article>
