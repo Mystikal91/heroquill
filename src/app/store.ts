@@ -26,6 +26,7 @@ import {
   saveCharacter,
   setCurrentId,
 } from "../storage/characters";
+import { sameContent } from "../storage/sameContent";
 import { decodeShare, isShareHash } from "../storage/share";
 import { parseBackup, parseImportFile } from "../storage/transfer";
 import { editionsIn } from "./edition";
@@ -382,8 +383,7 @@ export type ConflictPolicy = "newest" | "keep" | "copy";
 /** The flag of the rules is written when a character is opened: one without it can be the same. */
 const sameCharacter = (a: Character, b: Character) =>
   rulesToChoose(a) === rulesToChoose(b) &&
-  JSON.stringify({ ...a, rulesPending: undefined }) ===
-    JSON.stringify({ ...b, rulesPending: undefined });
+  sameContent({ ...a, rulesPending: undefined }, { ...b, rulesPending: undefined });
 
 /** How many of these characters are already here with other content (the same id, not the same text). */
 export async function countConflicts(incomingList: Character[]): Promise<number> {

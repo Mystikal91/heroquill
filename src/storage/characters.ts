@@ -1,6 +1,7 @@
 import type { Character } from "../engine/character";
 import { CharacterParseError, readCharacter } from "../engine/characterSchema";
 import { dbDelete, dbGet, dbGetAll, dbPut } from "./db";
+import { sameContent } from "./sameContent";
 
 /** What is stored per character: the document plus when it last changed. */
 interface CharacterRecord {
@@ -19,14 +20,29 @@ export interface CharacterSummary {
 
 const CURRENT_KEY = "currentCharacterId";
 
+/** Whether the app itself made the difference, reading what an older version saved: nobody edited it. */
+function onlyUpgraded(before: unknown, after: Character): boolean {
+  try {
+    const { rulesPending: _was, ...read } = readCharacter(before);
+    const { rulesPending: _is, ...now } = after;
+    return sameContent(read, now);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Stores a character. Saving one that has not changed (opening it saves it too) leaves its date as
  * it was, so the date tells when it was last edited, not when it was last looked at.
  */
 export async function saveCharacter(character: Character, now = Date.now()): Promise<void> {
   const before = await dbGet<CharacterRecord>("characters", character.id);
-  if (before && JSON.stringify(before.character) === JSON.stringify(character)) return;
-  const record: CharacterRecord = { id: character.id, updatedAt: now, character };
+  if (before && sameContent(before.character, character)) return;
+  const record: CharacterRecord = {
+    id: character.id,
+    updatedAt: before && onlyUpgraded(before.character, character) ? before.updatedAt : now,
+    character,
+  };
   await dbPut("characters", record);
 }
 

@@ -36,6 +36,32 @@ describe("character storage", () => {
     expect(await date()).toBe(7000);
   });
 
+  it("keeps the date of a character that was only opened and saved again", async () => {
+    const date = async (id: string) => (await listCharacters()).find((s) => s.id === id)?.updatedAt;
+    // The way the app builds it: what is added in a session comes last, reading puts it in order.
+    const c = named("Opened");
+    const { hp: _none, ...rest } = c.play;
+    c.play = { ...rest, hp: 7 };
+    c.coins = { pp: 0, gp: 5, ep: 0, sp: 0, cp: 0 };
+    await saveCharacter(c, 1000);
+    const opened = await loadCharacter(c.id);
+    if (!opened) throw new Error("not saved");
+    await saveCharacter(opened, 5000);
+    expect(await date(c.id)).toBe(1000);
+
+    // One of an older version is brought up to date when it is opened: that is no edit either.
+    const { feats: _feats, ...v5 } = { ...named("Older"), schemaVersion: 5 };
+    await dbPut("characters", { id: v5.id, updatedAt: 1000, character: v5 });
+    const upgraded = await loadCharacter(v5.id);
+    if (!upgraded) throw new Error("not read");
+    await saveCharacter({ ...upgraded, rulesPending: true }, 5000);
+    expect(await date(v5.id)).toBe(1000);
+    await saveCharacter({ ...upgraded, name: "Edited" }, 7000);
+    expect(await date(v5.id)).toBe(7000);
+    await deleteCharacter(c.id);
+    await deleteCharacter(v5.id);
+  });
+
   it("saves and loads a character", async () => {
     const c = named("Aria");
     c.classes = [{ classId: "srd51:class/rogue", level: 2 }];
