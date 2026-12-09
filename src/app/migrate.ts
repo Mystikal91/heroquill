@@ -1,6 +1,6 @@
 import { migrateCharacter } from "../import/aurora/migrate";
 import { loadCharacter, saveCharacter } from "../storage/characters";
-import { character, characters, refreshList } from "./store";
+import { character, characters, refreshList, saveNow } from "./store";
 
 /**
  * Puts the ids of a pack that was imported again into the characters that use it: the ones saved
@@ -19,7 +19,10 @@ export async function migrateSavedCharacters(map: ReadonlyMap<string, string>): 
   }
   // The open one may have edits that are not saved yet: it is migrated as it is.
   const open = migrateCharacter(character.peek(), map);
-  if (open) character.value = open;
+  if (open) {
+    character.value = open;
+    await saveNow();
+  }
   if (changed > 0) await refreshList();
   return changed;
 }

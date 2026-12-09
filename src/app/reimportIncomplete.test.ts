@@ -3,6 +3,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { loadContent } from "../content/browser";
 import { createCharacter } from "../engine/character";
+import { confirmRequest } from "./confirm";
 import { character, content } from "./store";
 import { importAuroraUrl, packError, reimportPack, userPacks } from "./userPacks";
 
@@ -58,7 +59,9 @@ describe("making a pack again when some files do not arrive", () => {
     character.value = c;
 
     serve({ "old.xml": 503 });
+    const stop = confirmRequest.subscribe((r) => r && queueMicrotask(() => r.answer(false)));
     await reimportPack(before);
+    stop();
     expect(packError.value).toBe("incomplete");
     expect(pack()).toBe(before);
     expect(character.value.feats).toEqual([used]);
@@ -67,6 +70,18 @@ describe("making a pack again when some files do not arrive", () => {
     await reimportPack(pack());
     expect(packError.value).toBeUndefined();
     expect(character.value.feats).toEqual([used]);
+  });
+
+  it("goes on when the person says so", async () => {
+    serve({ "old.xml": 503 });
+    const stop = confirmRequest.subscribe((r) => r && queueMicrotask(() => r.answer(true)));
+    await reimportPack(pack());
+    stop();
+    expect(packError.value).toBeUndefined();
+    expect(pack().aids?.ID_TEST_OLD_FEAT_MOONLIT_STEP).toBeUndefined();
+    serve();
+    await reimportPack(pack());
+    expect(pack().aids?.ID_TEST_OLD_FEAT_MOONLIT_STEP).toBeDefined();
   });
 
   it("asks again for a file that did not arrive the first time", async () => {

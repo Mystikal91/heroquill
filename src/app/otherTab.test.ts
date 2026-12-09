@@ -4,15 +4,18 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { type Character, createCharacter } from "../engine/character";
 import { loadCharacter, saveCharacter } from "../storage/characters";
 import { dbClear, dbPut } from "../storage/db";
+import { migrateSavedCharacters } from "./migrate";
 import {
   allCharacters,
   character,
   characters,
+  deleteCurrentCharacter,
   openCharacter,
   refreshList,
   saveNow,
   tabCopy,
   takeFromOtherTab,
+  undoDelete,
   updateCharacter,
 } from "./store";
 
@@ -110,6 +113,65 @@ describe("the same character open in two tabs", () => {
     await saving;
     expect(await stored(id)).toBe("Edited");
     expect(character.value.id).toBe(other.id);
+  });
+
+  it("does not lose what the other tab wrote to an edit made while it is being read", async () => {
+    await otherTabWrites((c) => {
+      c.name = "Newer";
+    });
+    const taking = takeFromOtherTab();
+    rename("Mine");
+    await taking;
+    await saveNow();
+    expect(await stored(id)).toBe("Newer");
+    expect(character.value.name).toContain("Mine");
+  });
+
+  it("makes one copy only when two saves run together", async () => {
+    await otherTabWrites((c) => {
+      c.name = "Newer";
+    });
+    rename("Mine");
+    await Promise.all([saveNow(), saveNow()]);
+    expect(characters.value).toHaveLength(2);
+  });
+
+  it("still tells of the copy when another character is opened at once", async () => {
+    const other = createCharacter("srd51");
+    await saveCharacter(other);
+    await otherTabWrites((c) => {
+      c.name = "Newer";
+    });
+    rename("Mine");
+    await openCharacter(other.id);
+    expect(tabCopy.value).toContain("Mine");
+  });
+
+  it("makes no copy after a pack moved the ids of the open character", async () => {
+    updateCharacter((d) => {
+      d.feats = ["impa:feat/old"];
+    });
+    await saveNow();
+    await migrateSavedCharacters(new Map([["impa:feat/old", "impa:feat/new"]]));
+    expect(character.value.feats).toEqual(["impa:feat/new"]);
+    await otherTabWrites((c) => {
+      c.name = "Newer";
+    });
+    await saveNow();
+    expect(characters.value).toHaveLength(1);
+    expect(character.value.name).toBe("Newer");
+  });
+
+  it("does not bring back a deleted character with a save that was running", async () => {
+    rename("Mine");
+    const saving = saveNow();
+    await deleteCurrentCharacter();
+    await saving;
+    expect(await stored(id)).toBeUndefined();
+    await undoDelete();
+    await saveNow();
+    expect(await stored(id)).toBe("Mine");
+    expect(character.value.id).toBe(id);
   });
 
   it("is one character when both wrote the same", async () => {

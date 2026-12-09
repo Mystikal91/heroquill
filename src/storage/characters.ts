@@ -9,7 +9,7 @@ interface CharacterRecord {
   id: string;
   updatedAt: number;
   character: Character;
-  /** Which writing this is: another tab tells by it that the character changed. Absent before 1.47. */
+  /** Which writing this is: another tab tells by it that the character changed. Absent in what older versions wrote. */
   rev?: string;
 }
 
@@ -79,16 +79,28 @@ export async function saveCharacter(character: Character, now = Date.now()): Pro
   channel?.postMessage(character.id);
 }
 
-/**
- * Loads and validates one character; returns undefined if it is missing or unreadable. `toEdit` is for the one
- * that is opened: what this tab writes over it afterwards is a change of what was read.
- */
-export async function loadCharacter(id: string, toEdit = false): Promise<Character | undefined> {
+/** A character read to be edited, with the writing it was read from. */
+export interface LoadedCharacter {
+  character: Character;
+  rev?: string | undefined;
+}
+
+/** What this tab writes from now on is a change of this writing. To call when the character is really on screen. */
+export function tookWriting(rev: string | undefined) {
+  if (rev) seen.add(rev);
+}
+
+/** Loads and validates one character; returns undefined if it is missing or unreadable. */
+export async function loadCharacter(id: string): Promise<Character | undefined> {
+  return (await loadToEdit(id))?.character;
+}
+
+/** Like `loadCharacter`, for the one that is opened. */
+export async function loadToEdit(id: string): Promise<LoadedCharacter | undefined> {
   const record = await dbGet<CharacterRecord>("characters", id);
   if (!record) return undefined;
-  if (toEdit && record.rev) seen.add(record.rev);
   try {
-    return readCharacter(record.character);
+    return { character: readCharacter(record.character), rev: record.rev };
   } catch (error) {
     if (error instanceof CharacterParseError) return undefined;
     throw error;

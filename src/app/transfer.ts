@@ -13,9 +13,10 @@ import {
   transferFileName,
 } from "../storage/bundle";
 import { listCampaigns } from "../storage/campaigns";
-import { dbEntries, dbPut } from "../storage/db";
+import { dbEntries, dbGet, dbPut } from "../storage/db";
 import { loadSavedEffects } from "../storage/dmEffects";
 import { listEncounters } from "../storage/encounters";
+import { loadDraft } from "../storage/packDrafts";
 import { loadPackTimes } from "../storage/packTimes";
 import { type UserPackRecord, parseUserPack } from "../storage/packs";
 import { sameContent } from "../storage/sameContent";
@@ -171,7 +172,8 @@ async function addPackCopy(record: UserPackRecord): Promise<boolean> {
 
 /**
  * Puts a homebrew pack of a file in the app. One that is here with other content is, as chosen, left as it is,
- * replaced by the newer one, or kept beside the one that comes in; with no dates to tell them apart, both are kept.
+ * replaced by the newer one, or kept beside the one that comes in. Where nothing tells which is newer both are kept:
+ * a date is missing (a pack last changed before the app kept them), or there is work in the Studio not yet written.
  */
 async function restorePack(
   record: UserPackRecord,
@@ -181,12 +183,15 @@ async function restorePack(
 ): Promise<boolean> {
   const here = packHere(record.id);
   if (!here) {
+    // One that this version of the app cannot read: it is not to be lost.
+    if (await dbGet("packs", record.id)) return addPackCopy(record);
     await replaceUserPack(record, { at: theirs });
     return true;
   }
   if (samePack(here, record) || policy === "keep") return false;
-  if (policy === "copy" || (theirs === undefined && mine === undefined)) return addPackCopy(record);
-  if ((theirs ?? 0) <= (mine ?? 0)) return false;
+  if (policy === "copy" || theirs === undefined || mine === undefined) return addPackCopy(record);
+  if (theirs <= mine) return false;
+  if (await loadDraft(here)) return addPackCopy(record);
   await replaceUserPack({ ...record, addedAt: here.addedAt }, { at: theirs });
   return true;
 }

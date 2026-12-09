@@ -12,6 +12,7 @@ import {
 } from "../engine/encounter";
 import { type Bundle, type Section, TRANSFER_FORMAT } from "../storage/bundle";
 import { deleteEncounter, listEncounters, saveEncounter } from "../storage/encounters";
+import { deleteDraft, loadDraft, saveDraft } from "../storage/packDrafts";
 import { loadPackTimes, notePackTime } from "../storage/packTimes";
 import type { UserPackRecord } from "../storage/packs";
 import { autoSettings, saveAutoSettings } from "../translate/auto";
@@ -102,9 +103,6 @@ describe("moving data between devices", () => {
     it("is replaced only by a newer one when the newest is wanted", async () => {
       await applyTransfer(file({ [ID]: 500 }), only, "newest");
       expect(textHere()).toBe("mine");
-      // A file of before the dates: the one here was changed since.
-      await applyTransfer(file(), only, "newest");
-      expect(textHere()).toBe("mine");
       await applyTransfer(file({ [ID]: 9000 }), only, "newest");
       expect(textHere()).toBe("theirs");
       expect(userPacks.value).toHaveLength(1);
@@ -122,11 +120,29 @@ describe("moving data between devices", () => {
       expect(copy?.pack.entries[1]?.parent).toBe(`${copy?.id}:feat/one`);
     });
 
-    it("is kept with the other when nothing tells which is newer", async () => {
-      await notePackTime(ID, undefined);
-      await applyTransfer(file(), only, "newest");
+    it.each([
+      [undefined, undefined],
+      [undefined, 9000],
+      [1000, undefined],
+    ])("is kept with the other when nothing tells which is newer", async (mine, theirs) => {
+      await notePackTime(ID, mine);
+      await applyTransfer(
+        file(theirs === undefined ? undefined : { [ID]: theirs }),
+        only,
+        "newest",
+      );
       expect(textHere()).toBe("mine");
       expect(userPacks.value).toHaveLength(2);
+    });
+
+    it("is kept with the other when there is unfinished work here", async () => {
+      const here = userPacks.value[0] as UserPackRecord;
+      await saveDraft(version("half done"), here);
+      await applyTransfer(file({ [ID]: 9000 }), only, "newest");
+      expect(textHere()).toBe("mine");
+      expect(userPacks.value).toHaveLength(2);
+      expect(await loadDraft(here)).toBeDefined();
+      await deleteDraft(ID);
     });
 
     it("is nothing to ask about when it is the same", async () => {

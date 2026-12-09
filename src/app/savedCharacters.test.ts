@@ -32,6 +32,14 @@ function damaged(edit: (c: Character) => void): Character {
 
 const CASES: [string, (c: Character) => void, (c: Character) => void][] = [
   [
+    "a list where an object should be",
+    (c) => {
+      (c.inventory as unknown[])[1] = [];
+      (c.spells as unknown as Record<string, unknown>)["srd51:class/wizard"] = [];
+    },
+    (c) => expect(c.inventory).toHaveLength(1),
+  ],
+  [
     "an ability score improvement left empty before another",
     (c) => {
       c.asi[1] = ["str"];

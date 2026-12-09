@@ -388,7 +388,9 @@ function mend(doc: Record<string, unknown>, issue: Issue, blank: Character): boo
     const parent = at(doc, keys.slice(0, depth - 1));
     const name = keys[depth - 1] as string | number;
     if (Array.isArray(parent)) {
-      parent.splice(Number(name), 1);
+      // A list where an object should be has no such item: it goes itself.
+      if (typeof name !== "number" || name >= parent.length) continue;
+      parent.splice(name, 1);
       return true;
     }
     if (isObject(parent) && name in parent) {

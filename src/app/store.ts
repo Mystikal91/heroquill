@@ -17,15 +17,18 @@ import { ui } from "../i18n/ui";
 import { openTransfer } from "../storage/bundle";
 import {
   type CharacterSummary,
+  type LoadedCharacter,
   deleteCharacter,
   getCurrentId,
   listCharacters,
   loadCharacter,
+  loadToEdit,
   onCharacterElsewhere,
   rawCharacter,
   requestPersistence,
   saveCharacter,
   setCurrentId,
+  tookWriting,
   writtenElsewhere,
 } from "../storage/characters";
 import { sameContent } from "../storage/sameContent";
@@ -131,18 +134,35 @@ export async function refreshList() {
 let settled: Character | undefined;
 
 /** Makes a character read from storage the open one. */
-function show(loaded: Character) {
-  character.value = withRulesFlag(loaded);
-  settled = character.value;
+function show({ character: loaded, rev }: LoadedCharacter) {
+  tookWriting(rev);
+  gone.delete(loaded.id);
   saveStatus.value = "saved";
+  // Before it is the open one: opening it can relink it at once, and that is to be saved.
+  settled = withRulesFlag(loaded);
+  character.value = settled;
 }
 
 /** Shows the open character as another tab wrote it, unless there are edits here that wait to be saved. */
 export async function takeFromOtherTab(): Promise<void> {
   const current = character.value;
   if (current !== settled || (await writtenElsewhere(current.id)) === undefined) return;
-  const loaded = await loadCharacter(current.id, true);
+  const loaded = await loadToEdit(current.id);
   if (loaded && character.value === current) show(loaded);
+}
+
+/** The last character that became a copy, and the copy: a save of it that was waiting goes to the copy. */
+let copied: { from: string; to: string } | undefined;
+
+/** The characters deleted here: a save of one that was still waiting does not bring it back. */
+const gone = new Set<string>();
+
+/** One write at a time, in the order they were asked for. */
+let writing: Promise<unknown> = Promise.resolve();
+function enqueue<T>(write: () => Promise<T>): Promise<T> {
+  const done = writing.then(write);
+  writing = done.catch(() => undefined);
+  return done;
 }
 
 /** An edited character under a new id and name, so that it does not take the place of what another tab wrote. */
@@ -153,16 +173,25 @@ function besideOtherTab(edited: Character): Character {
   const name = ui("bar.copyName", { name: mine.name || ui("sheet.unnamed") });
   const copy = { ...mine, id: uuid(), name };
   if (open) character.value = copy;
+  copied = { from: edited.id, to: copy.id };
   tabCopy.value = name;
   return copy;
 }
 
 /** Writes the current character now, cancelling any pending delayed save. */
-export async function saveNow(): Promise<void> {
+export function saveNow(): Promise<void> {
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  // Another character can be opened while this one is written: it is this one that is saved.
-  let current = character.value;
+  // Another character can be opened before this one is written: it is this one that is saved.
+  const asked = character.value;
+  return enqueue(() => write(asked));
+}
+
+async function write(asked: Character): Promise<void> {
+  const open = character.value;
+  const isCopy = copied?.from === asked.id && copied.to === open.id;
+  let current = open.id === asked.id || isCopy ? open : asked;
+  if (gone.has(current.id)) return;
   try {
     if (current === settled) await takeFromOtherTab();
     else {
@@ -205,6 +234,7 @@ export function offerCharacterUndo(label: string, undo: () => void) {
 /** Makes `next` the open character, saving the previous one first if it has unsaved edits. */
 async function switchTo(next: Character) {
   if (saveTimer !== undefined) await saveNow();
+  gone.delete(next.id);
   character.value = withRulesFlag(next);
   importFailed.value = false;
   await saveNow();
@@ -234,13 +264,13 @@ export async function initStorage(): Promise<void> {
     await refreshList();
     const currentId = await getCurrentId();
     const wanted = currentId ?? characters.value[0]?.id;
-    let loaded = wanted ? await loadCharacter(wanted, true) : undefined;
+    let loaded = wanted ? await loadToEdit(wanted) : undefined;
     if (!loaded) {
       // It stays in storage as it is, and is told; another of theirs is opened, not a blank one.
       const unread = characters.value.find((c) => c.id === wanted);
       if (unread) unreadableCharacter.value = unread.name || ui("sheet.unnamed");
       for (const other of characters.value) {
-        loaded = await loadCharacter(other.id, true);
+        loaded = await loadToEdit(other.id);
         if (loaded) break;
       }
     }
@@ -348,10 +378,10 @@ export async function openExample(): Promise<void> {
 
 export async function openCharacter(id: string) {
   if (id === character.value.id) return;
-  if (saveTimer !== undefined) await saveNow();
-  const loaded = await loadCharacter(id, true);
-  unreadableCharacter.value = undefined;
   tabCopy.value = undefined;
+  if (saveTimer !== undefined) await saveNow();
+  const loaded = await loadToEdit(id);
+  unreadableCharacter.value = undefined;
   if (!loaded) {
     await refreshList();
     const unread = characters.value.find((c) => c.id === id);
@@ -378,10 +408,12 @@ export async function deleteCurrentCharacter() {
   const removed = snapshot.id;
   clearTimeout(saveTimer);
   saveTimer = undefined;
+  gone.add(removed);
   try {
-    await deleteCharacter(removed);
+    await enqueue(() => deleteCharacter(removed));
     await refreshList();
   } catch (error) {
+    gone.delete(removed);
     console.error("Deleting failed", error);
     saveStatus.value = "failed";
     return;
@@ -392,8 +424,11 @@ export async function deleteCurrentCharacter() {
     deletedCharacter.value = undefined;
   }, UNDO_MS);
   const next = characters.value[0];
-  const loaded = next ? await loadCharacter(next.id, true) : undefined;
-  await switchTo(loaded ?? createNewCharacter());
+  const loaded = next ? await loadToEdit(next.id) : undefined;
+  if (!loaded) return switchTo(createNewCharacter());
+  show(loaded);
+  importFailed.value = false;
+  await setCurrentId(loaded.character.id).catch(() => undefined);
 }
 
 /** Brings back the character that was just deleted. */

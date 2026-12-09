@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals";
 import { loadContent } from "../content/browser";
+import { ui } from "../i18n/ui";
 import { AURORA_IMPORT_VERSION, AuroraParseError, parseAurora } from "../import/aurora";
 import { migrationMap } from "../import/aurora/migrate";
 import { gatherAurora, inReadingOrder, isLegacyIndex, rawAddress } from "../import/aurora/remote";
@@ -17,6 +18,7 @@ import {
   serializePack,
 } from "../storage/packs";
 import { noteExport } from "./backup";
+import { askConfirm } from "./confirm";
 import { migrateSavedCharacters } from "./migrate";
 import { content } from "./store";
 
@@ -308,7 +310,18 @@ async function importAuroraSources(
       nameOf: (entryId) => english.name(entryId),
     });
     const before = [...(old ? [old] : []), ...absorbed];
-    if ((gathered.missing.length > 0 || gathered.truncated) && wouldLose(before, result)) {
+    // The entries of a pack that comes from another device are already in its characters.
+    const awaited = wantedId !== undefined && !taken && gathered.missing.length > 0;
+    if (
+      (awaited ||
+        ((gathered.missing.length > 0 || gathered.truncated) && wouldLose(before, result))) &&
+      // The person can go on: an address may be gone for good.
+      !(await askConfirm({
+        title: ui("packs.incompleteAsk"),
+        confirm: ui("packs.incompleteGo"),
+        cancel: ui("confirm.cancel"),
+      }))
+    ) {
       packError.value = "incomplete";
       return;
     }

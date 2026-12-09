@@ -3098,8 +3098,10 @@
   "hb.o.lightOrNoArmor": "Senza armatura media o pesante",
   "build.options.variants": "Varianti del background",
   "bar.unreadable": "Non è stato possibile aprire {name}: è stato salvato da una versione più recente dell'app o i suoi dati sono danneggiati. Non è stato cancellato nulla: è ancora salvato su questo dispositivo.",
-  "packs.incomplete": "Alcuni file non sono stati scaricati, quindi il pacchetto è rimasto com'era: aggiornarlo senza avrebbe fatto perdere contenuti che i tuoi personaggi potrebbero usare. Riprova tra qualche minuto.",
+  "packs.incomplete": "Il pacchetto è rimasto com'era, perché alcuni dei suoi file non sono stati scaricati. Riprova tra qualche minuto.",
   "transfer.conflict.packs": "{n} pacchetti homebrew del file sono già qui con un contenuto diverso. Cosa farne?",
   "transfer.report.kept": "{n} lasciati com'erano.",
-  "bar.tabCopy": "Questo personaggio è stato modificato anche in un'altra scheda del browser. Per non perdere nulla, le modifiche fatte qui sono in una copia: {name}."
+  "bar.tabCopy": "Questo personaggio è stato modificato anche in un'altra scheda del browser. Per non perdere nulla, le modifiche fatte qui sono in una copia: {name}.",
+  "packs.incompleteAsk": "Alcuni file non sono stati scaricati. Senza di essi al pacchetto mancherebbero dei contenuti, e i tuoi personaggi potrebbero perdere ciò che ne usano. È meglio riprovare più tardi.",
+  "packs.incompleteGo": "Continua comunque"
 }
