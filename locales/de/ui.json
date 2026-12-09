@@ -3098,5 +3098,7 @@
   "hb.o.lightOrNoArmor": "Ohne mittlere oder schwere Rüstung",
   "build.options.variants": "Hintergrundvarianten",
   "bar.unreadable": "{name} konnte nicht geöffnet werden: Der Charakter wurde mit einer neueren Version der App gespeichert oder seine Daten sind beschädigt. Es wurde nichts gelöscht: Er ist weiterhin auf diesem Gerät gespeichert.",
-  "packs.incomplete": "Einige Dateien konnten nicht heruntergeladen werden, daher blieb das Paket unverändert: Ohne sie wären Inhalte verloren gegangen, die deine Charaktere vielleicht verwenden. Versuche es in ein paar Minuten erneut."
+  "packs.incomplete": "Einige Dateien konnten nicht heruntergeladen werden, daher blieb das Paket unverändert: Ohne sie wären Inhalte verloren gegangen, die deine Charaktere vielleicht verwenden. Versuche es in ein paar Minuten erneut.",
+  "transfer.conflict.packs": "{n} Homebrew-Pakete der Datei sind hier bereits mit anderem Inhalt vorhanden. Was soll mit ihnen geschehen?",
+  "transfer.report.kept": "{n} unverändert gelassen."
 }

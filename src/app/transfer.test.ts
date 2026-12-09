@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import "fake-indexeddb/auto";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { loadContent } from "../content/browser";
 import { createCharacter } from "../engine/character";
 import { parseCharacter } from "../engine/characterSchema";
@@ -12,13 +12,14 @@ import {
 } from "../engine/encounter";
 import { type Bundle, type Section, TRANSFER_FORMAT } from "../storage/bundle";
 import { deleteEncounter, listEncounters, saveEncounter } from "../storage/encounters";
+import { loadPackTimes, notePackTime } from "../storage/packTimes";
 import type { UserPackRecord } from "../storage/packs";
 import { autoSettings, saveAutoSettings } from "../translate/auto";
 import { encounterCount, refreshEncounterCount } from "./encounterCount";
 import { language } from "./language";
 import { character, characters, content, countConflicts, restoreCharacters } from "./store";
-import { applyTransfer, currentCounts, exportTransfer } from "./transfer";
-import { userPacks } from "./userPacks";
+import { applyTransfer, countPackConflicts, currentCounts, exportTransfer } from "./transfer";
+import { addUserPack, userPacks } from "./userPacks";
 
 const record = (
   id: string,
@@ -61,6 +62,84 @@ describe("moving data between devices", () => {
       "a:b/d.name": "new",
     });
     expect(userPacks.value.find((p) => p.id === "mybrew")?.origin).toBe("homebrew");
+  });
+
+  describe("a homebrew pack that is here with other content", () => {
+    const ID = "hbtest";
+    const version = (text: string): UserPackRecord => ({
+      ...record(ID, "homebrew", { [`${ID}:feat/one.name`]: text }),
+      pack: {
+        manifest: { id: ID, ruleset: "custom", version: "1", license: "x", attribution: "x" },
+        entries: [
+          { id: `${ID}:feat/one`, kind: "feat", effects: [], data: {} },
+          { id: `${ID}:feat/two`, kind: "feat", parent: `${ID}:feat/one`, effects: [], data: {} },
+        ] as never,
+      },
+    });
+    const file = (times?: Record<string, number>): Bundle => ({
+      format: TRANSFER_FORMAT,
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      homebrew: [version("theirs")],
+      ...(times && { packTimes: times }),
+    });
+    const only = new Set<Section>(["homebrew"]);
+    const textHere = () => userPacks.value.find((p) => p.id === ID)?.strings[`${ID}:feat/one.name`];
+
+    beforeEach(async () => {
+      userPacks.value = [];
+      await addUserPack(version("mine"), 1000);
+    });
+
+    it("stays when that is the choice", async () => {
+      expect(await countPackConflicts(file())).toBe(1);
+      const report = await applyTransfer(file({ [ID]: 9000 }), only, "keep");
+      expect(report).toMatchObject({ packs: 0, packsKept: 1 });
+      expect(textHere()).toBe("mine");
+      expect(userPacks.value).toHaveLength(1);
+    });
+
+    it("is replaced only by a newer one when the newest is wanted", async () => {
+      await applyTransfer(file({ [ID]: 500 }), only, "newest");
+      expect(textHere()).toBe("mine");
+      // A file of before the dates: the one here was changed since.
+      await applyTransfer(file(), only, "newest");
+      expect(textHere()).toBe("mine");
+      await applyTransfer(file({ [ID]: 9000 }), only, "newest");
+      expect(textHere()).toBe("theirs");
+      expect(userPacks.value).toHaveLength(1);
+      expect((await loadPackTimes())[ID]).toBe(9000);
+    });
+
+    it("is kept beside the other as a copy, once", async () => {
+      await applyTransfer(file(), only, "copy");
+      await applyTransfer(file(), only, "copy");
+      expect(textHere()).toBe("mine");
+      expect(userPacks.value).toHaveLength(2);
+      const copy = userPacks.value.find((p) => p.id !== ID);
+      expect(copy?.pack.manifest.id).toBe(copy?.id);
+      expect(copy?.strings).toEqual({ [`${copy?.id}:feat/one.name`]: "theirs" });
+      expect(copy?.pack.entries[1]?.parent).toBe(`${copy?.id}:feat/one`);
+    });
+
+    it("is kept with the other when nothing tells which is newer", async () => {
+      await notePackTime(ID, undefined);
+      await applyTransfer(file(), only, "newest");
+      expect(textHere()).toBe("mine");
+      expect(userPacks.value).toHaveLength(2);
+    });
+
+    it("is nothing to ask about when it is the same", async () => {
+      const same = { ...file(), homebrew: [version("mine")] };
+      expect(await countPackConflicts(same)).toBe(0);
+      expect(await applyTransfer(same, only, "copy")).toMatchObject({ packs: 0, packsKept: 1 });
+      expect(userPacks.value).toHaveLength(1);
+    });
+
+    it("travels with the date of its last change", async () => {
+      const { text } = await exportTransfer(only, "");
+      expect(JSON.parse(text).packTimes).toEqual({ [ID]: 1000 });
+    });
   });
 
   it("applies the settings and the key only when they are chosen", async () => {

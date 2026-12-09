@@ -11,7 +11,7 @@ transfer file). Everything stays on the person's devices; the app uploads nothin
 | `characters` | every saved character, with its play state | on |
 | `encounters` | the fights of the DM mode (creatures, initiative, hit points, conditions and effects, notes), whole, and the campaigns they belong to (name and party) in `campaigns`, and the effects the DM saved to use again in `dmEffects` | on |
 | `homebrew` | the homebrew packs, whole | on |
-| `edits` | the quick edits of each language, whole (merged on import: the file wins per text) | on |
+| `edits` | the quick edits of each language, whole (merged on import: the file wins per text, unless the choice is to keep what is here) | on |
 | `links` | the **addresses** of the packs imported from Aurora | on |
 | `settings` | language, look, units, print options, and whether translation is on with its relay | on |
 | `deeplKey` | the DeepL key | **off** |
@@ -26,13 +26,16 @@ On import the person chooses again which parts to bring in. Characters follow th
 backup: one that is already here and the same is left alone, one with the same id that differs
 becomes a copy. A fight of the DM mode follows the same choice: the same fight is left alone, and one with the
 same id and other content is kept in both versions (the incoming one as a copy), or the newest wins, or the one
-here is kept. A saved effect with the same id, or the same kind and name, takes the newest version, unless the choice is to keep the ones here. A homebrew pack with the same id is replaced.
+here is kept. A saved effect with the same id, or the same kind and name, takes the newest version, unless the choice is to keep the ones here. A homebrew pack
+that is here with the same id and other content follows the choice too: the one here stays, the newest wins, or the
+incoming one is put beside it as a copy. With no date on either (neither was changed since the app keeps the dates) both are kept.
 
 ## The file
 
 ```
 { "format": "dnd-character-maker-transfer", "version": 1, "exportedAt": "...",
-  "characters": [...], "encounters": [...], "campaigns": [...], "dmEffects": [...], "homebrew": [...], "edits": [...],
+  "characters": [...], "encounters": [...], "campaigns": [...], "dmEffects": [...], "homebrew": [...],
+  "packTimes": { "id": 0 }, "edits": [...],
   "links": [{ "id", "name", "url", "keepEditions" }], "files": ["name"],
   "settings": {...}, "deeplKey": "...", "translations": [["key", "text"]] }
 ```

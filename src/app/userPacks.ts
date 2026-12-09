@@ -4,6 +4,7 @@ import { AURORA_IMPORT_VERSION, AuroraParseError, parseAurora } from "../import/
 import { migrationMap } from "../import/aurora/migrate";
 import { gatherAurora, inReadingOrder, isLegacyIndex, rawAddress } from "../import/aurora/remote";
 import { deleteDraft } from "../storage/packDrafts";
+import { notePackTime } from "../storage/packTimes";
 import {
   PackParseError,
   type UserPackRecord,
@@ -49,9 +50,13 @@ export async function loadUserPacks(): Promise<void> {
   }
 }
 
-/** Adds a pack, replacing one with the same id. */
-export async function addUserPack(record: UserPackRecord): Promise<void> {
+/** Adds a pack, replacing one with the same id. `at` is when it last changed: now, unless a file says. */
+export async function addUserPack(
+  record: UserPackRecord,
+  at: number | undefined = Date.now(),
+): Promise<void> {
   await saveUserPack(record);
+  if (record.origin === "homebrew") await notePackTime(record.id, at);
   userPacks.value = [...userPacks.value.filter((p) => p.id !== record.id), record];
 }
 
@@ -59,10 +64,15 @@ export async function addUserPack(record: UserPackRecord): Promise<void> {
 export const replacedPack = signal<string | undefined>(undefined);
 
 /** Adds a pack that takes the place of what is here, unfinished work in the Studio included. */
-export async function replaceUserPack(record: UserPackRecord): Promise<void> {
+export async function replaceUserPack(
+  record: UserPackRecord,
+  when: { at: number | undefined } = { at: Date.now() },
+): Promise<void> {
   await deleteDraft(record.id);
   replacedPack.value = record.id;
-  await addUserPack(record);
+  await addUserPack(record, when.at);
+  // With no date in the file, nobody can tell: it has none here either.
+  if (when.at === undefined) await notePackTime(record.id, undefined);
   replacedPack.value = undefined;
 }
 

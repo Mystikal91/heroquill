@@ -3098,5 +3098,7 @@
   "hb.o.lightOrNoArmor": "No medium or heavy armor",
   "build.options.variants": "Background variants",
   "bar.unreadable": "{name} could not be opened: it was saved by a newer version of the app, or its data is damaged. Nothing was deleted: it is still saved on this device.",
-  "packs.incomplete": "Some files did not download, so the pack was left as it was: updating it without them would have lost content your characters may use. Try again in a few minutes."
+  "packs.incomplete": "Some files did not download, so the pack was left as it was: updating it without them would have lost content your characters may use. Try again in a few minutes.",
+  "transfer.conflict.packs": "{n} homebrew packs in the file are already here with other content. What should happen to them?",
+  "transfer.report.kept": "{n} left as they were."
 }

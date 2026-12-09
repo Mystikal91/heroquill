@@ -12,6 +12,7 @@ import {
   undo,
 } from "../homebrew/history";
 import { deleteDraft, loadDraft, saveDraft, withAdditions } from "../storage/packDrafts";
+import { notePackTime } from "../storage/packTimes";
 import { PackParseError, type UserPackRecord } from "../storage/packs";
 import { noteChange } from "./backup";
 import { editingPackId } from "./homebrew";
@@ -113,7 +114,9 @@ async function writeNow() {
     const stored = userPacks.value.find((p) => p.id === record.id);
     if (!(error instanceof PackParseError)) console.error("Saving the pack failed", error);
     else if (stored)
-      await saveDraft(record, stored).catch((e) => console.error("Saving the draft failed", e));
+      await saveDraft(record, stored)
+        .then(() => notePackTime(record.id, Date.now()))
+        .catch((e) => console.error("Saving the draft failed", e));
     unsavedEntry.value = firstInvalid(record);
     saveState.value = timer ? "pending" : "invalid";
     return;

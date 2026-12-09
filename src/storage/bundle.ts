@@ -65,6 +65,8 @@ export interface Bundle {
   dmEffects?: unknown[];
   /** Homebrew packs, whole. */
   homebrew?: unknown[];
+  /** When each homebrew pack last changed (by id, in milliseconds), when that is known. */
+  packTimes?: Record<string, number>;
   /** The quick edits of each language, whole. */
   edits?: unknown[];
   /** Packs of other tools travel as addresses only: their content is downloaded again. */
@@ -85,6 +87,7 @@ export interface Sources {
   campaigns?: Campaign[];
   dmEffects?: SavedEffect[];
   packs: UserPackRecord[];
+  packTimes?: Record<string, number>;
   settings: TransferSettings;
   deeplKey: string;
   translations: [string, string][];
@@ -126,6 +129,7 @@ export function buildBundle(
     ...(has("encounters") && { campaigns: sources.campaigns ?? [] }),
     ...(has("encounters") && { dmEffects: sources.dmEffects ?? [] }),
     ...(has("homebrew") && { homebrew: sources.packs.filter((p) => p.origin === "homebrew") }),
+    ...(has("homebrew") && sources.packTimes && { packTimes: sources.packTimes }),
     ...(has("edits") && { edits: sources.packs.filter((p) => p.origin === "edits") }),
     ...(has("links") && { links, files }),
     ...(has("settings") && { settings: sources.settings }),
@@ -160,7 +164,10 @@ export function onlySections(bundle: Bundle, include: ReadonlySet<Section>): Bun
     out.campaigns = undefined;
     out.dmEffects = undefined;
   }
-  if (!include.has("homebrew")) out.homebrew = undefined;
+  if (!include.has("homebrew")) {
+    out.homebrew = undefined;
+    out.packTimes = undefined;
+  }
   if (!include.has("edits")) out.edits = undefined;
   if (!include.has("links")) {
     out.links = undefined;

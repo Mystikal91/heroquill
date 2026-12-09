@@ -14,6 +14,7 @@ import { type ConflictPolicy, character, countConflicts, importText } from "../a
 import {
   type TransferReport,
   applyTransfer,
+  countPackConflicts,
   currentCounts,
   downloadLinks,
   exportTransfer,
@@ -495,7 +496,12 @@ function Report({ report }: { report: TransferReport }) {
               ` ${ui("transfer.report.replaced", { n: report.encounters.replaced })}`}
           </li>
         )}
-        {report.packs !== undefined && <li>{ui("transfer.report.packs", { n: report.packs })}</li>}
+        {report.packs !== undefined && (
+          <li>
+            {ui("transfer.report.packs", { n: report.packs })}
+            {report.packsKept ? ` ${ui("transfer.report.kept", { n: report.packsKept })}` : ""}
+          </li>
+        )}
         {report.edits !== undefined && <li>{ui("transfer.report.edits", { n: report.edits })}</li>}
         {report.settings && <li>{ui("transfer.report.settings")}</li>}
         {report.deeplKey && <li>{ui("transfer.report.deeplKey")}</li>}
@@ -545,6 +551,7 @@ function ImportPane() {
   const [report, setReport] = useState<TransferReport | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [conflicts, setConflicts] = useState(0);
+  const [packConflicts, setPackConflicts] = useState(0);
   const [policy, setPolicy] = useState<ConflictPolicy>("newest");
 
   const take = useCallback((found: Bundle) => {
@@ -560,6 +567,7 @@ function ImportPane() {
       }
     });
     void countConflicts(list).then(setConflicts);
+    void countPackConflicts(found).then(setPackConflicts);
   }, []);
 
   useEffect(() => {
@@ -587,6 +595,9 @@ function ImportPane() {
   };
 
   if (report) return <Report report={report} />;
+
+  const askCharacters = conflicts > 0 && chosen.has("characters");
+  const askPacks = packConflicts > 0 && chosen.has("homebrew");
 
   return (
     <>
@@ -620,9 +631,13 @@ function ImportPane() {
             {ui("transfer.madeOn", { date: new Date(bundle.exportedAt).toLocaleDateString() })}
           </p>
           <Rows counts={describeBundle(bundle)} chosen={chosen} onChange={setChosen} only />
-          {conflicts > 0 && chosen.has("characters") && (
+          {(askCharacters || askPacks) && (
             <fieldset class="conflicts">
-              <legend>{ui("transfer.conflict.title", { n: conflicts })}</legend>
+              <legend>
+                {askCharacters && ui("transfer.conflict.title", { n: conflicts })}
+                {askCharacters && askPacks && " "}
+                {askPacks && ui("transfer.conflict.packs", { n: packConflicts })}
+              </legend>
               {(
                 [
                   ["newest", "transfer.conflict.newest"],
@@ -640,7 +655,7 @@ function ImportPane() {
                   <span>{ui(label)}</span>
                 </label>
               ))}
-              {policy === "newest" && !bundle.characterTimes && (
+              {policy === "newest" && askCharacters && !bundle.characterTimes && (
                 <p class="muted">{ui("transfer.conflict.undated")}</p>
               )}
             </fieldset>
