@@ -21,10 +21,12 @@ import {
   getCurrentId,
   listCharacters,
   loadCharacter,
+  onCharacterElsewhere,
   rawCharacter,
   requestPersistence,
   saveCharacter,
   setCurrentId,
+  writtenElsewhere,
 } from "../storage/characters";
 import { sameContent } from "../storage/sameContent";
 import { decodeShare, isShareHash } from "../storage/share";
@@ -60,6 +62,9 @@ export const importNotice = signal<{ added: number; skipped: number; packs?: num
 
 /** The name of a saved character that could not be read (made by a newer version of the app, or damaged). */
 export const unreadableCharacter = signal<string | undefined>(undefined);
+
+/** The name of the copy the edits made here went to, when another tab had changed the same character. */
+export const tabCopy = signal<string | undefined>(undefined);
 
 /** The character just deleted, kept for a few seconds so it can be brought back. */
 export const deletedCharacter = signal<Character | undefined>(undefined);
@@ -122,13 +127,50 @@ export async function refreshList() {
   characters.value = await listCharacters();
 }
 
+/** The open character as it is in storage: while `character` is this one there is nothing to write. */
+let settled: Character | undefined;
+
+/** Makes a character read from storage the open one. */
+function show(loaded: Character) {
+  character.value = withRulesFlag(loaded);
+  settled = character.value;
+  saveStatus.value = "saved";
+}
+
+/** Shows the open character as another tab wrote it, unless there are edits here that wait to be saved. */
+export async function takeFromOtherTab(): Promise<void> {
+  const current = character.value;
+  if (current !== settled || (await writtenElsewhere(current.id)) === undefined) return;
+  const loaded = await loadCharacter(current.id, true);
+  if (loaded && character.value === current) show(loaded);
+}
+
+/** An edited character under a new id and name, so that it does not take the place of what another tab wrote. */
+function besideOtherTab(edited: Character): Character {
+  const open = character.value.id === edited.id;
+  // Edited further meanwhile: what is open now is what there is to keep.
+  const mine = open ? character.value : edited;
+  const name = ui("bar.copyName", { name: mine.name || ui("sheet.unnamed") });
+  const copy = { ...mine, id: uuid(), name };
+  if (open) character.value = copy;
+  tabCopy.value = name;
+  return copy;
+}
+
 /** Writes the current character now, cancelling any pending delayed save. */
 export async function saveNow(): Promise<void> {
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  const current = character.value;
+  // Another character can be opened while this one is written: it is this one that is saved.
+  let current = character.value;
   try {
-    await saveCharacter(current);
+    if (current === settled) await takeFromOtherTab();
+    else {
+      const theirs = await writtenElsewhere(current.id);
+      if (theirs !== undefined && !sameContent(theirs, current)) current = besideOtherTab(current);
+      await saveCharacter(current);
+      if (character.value === current) settled = current;
+    }
     await setCurrentId(current.id);
     await refreshList();
     if (saveTimer === undefined) saveStatus.value = "saved";
@@ -192,25 +234,30 @@ export async function initStorage(): Promise<void> {
     await refreshList();
     const currentId = await getCurrentId();
     const wanted = currentId ?? characters.value[0]?.id;
-    let loaded = wanted ? await loadCharacter(wanted) : undefined;
+    let loaded = wanted ? await loadCharacter(wanted, true) : undefined;
     if (!loaded) {
       // It stays in storage as it is, and is told; another of theirs is opened, not a blank one.
       const unread = characters.value.find((c) => c.id === wanted);
       if (unread) unreadableCharacter.value = unread.name || ui("sheet.unnamed");
       for (const other of characters.value) {
-        loaded = await loadCharacter(other.id);
+        loaded = await loadCharacter(other.id, true);
         if (loaded) break;
       }
     }
     if (loaded) {
-      character.value = withRulesFlag(loaded);
-      saveStatus.value = "saved";
+      show(loaded);
     } else {
       await saveNow();
     }
     // Flush pending edits when the tab is hidden or closed; the delay timer may not fire then.
     addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden" && saveTimer !== undefined) void saveNow();
+      // Back to a tab that slept: another one may have changed the character meanwhile.
+      if (document.visibilityState === "visible") void takeFromOtherTab();
+    });
+    onCharacterElsewhere((id) => {
+      void refreshList();
+      if (id === character.value.id) void takeFromOtherTab();
     });
     addEventListener("pagehide", () => {
       if (saveTimer !== undefined) void saveNow();
@@ -302,15 +349,16 @@ export async function openExample(): Promise<void> {
 export async function openCharacter(id: string) {
   if (id === character.value.id) return;
   if (saveTimer !== undefined) await saveNow();
-  const loaded = await loadCharacter(id);
+  const loaded = await loadCharacter(id, true);
   unreadableCharacter.value = undefined;
+  tabCopy.value = undefined;
   if (!loaded) {
     await refreshList();
     const unread = characters.value.find((c) => c.id === id);
     if (unread) unreadableCharacter.value = unread.name || ui("sheet.unnamed");
     return;
   }
-  character.value = withRulesFlag(loaded);
+  show(loaded);
   importFailed.value = false;
   await setCurrentId(id).catch(() => undefined);
 }
@@ -344,7 +392,7 @@ export async function deleteCurrentCharacter() {
     deletedCharacter.value = undefined;
   }, UNDO_MS);
   const next = characters.value[0];
-  const loaded = next ? await loadCharacter(next.id) : undefined;
+  const loaded = next ? await loadCharacter(next.id, true) : undefined;
   await switchTo(loaded ?? createNewCharacter());
 }
 

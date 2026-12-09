@@ -1,5 +1,6 @@
 import type { Character } from "../engine/character";
 import { CharacterParseError, readCharacter } from "../engine/characterSchema";
+import { uuid } from "../engine/uuid";
 import { dbDelete, dbGet, dbGetAll, dbPut } from "./db";
 import { sameContent } from "./sameContent";
 
@@ -8,6 +9,30 @@ interface CharacterRecord {
   id: string;
   updatedAt: number;
   character: Character;
+  /** Which writing this is: another tab tells by it that the character changed. Absent before 1.47. */
+  rev?: string;
+}
+
+/** The writings this tab made, or took as the start of what it edits: any other is news from another tab. */
+const seen = new Set<string>();
+
+/** Tells the other tabs which character was written or deleted. */
+const channel =
+  typeof window === "undefined" || typeof BroadcastChannel === "undefined"
+    ? undefined
+    : new BroadcastChannel("heroquill-characters");
+
+/** Who hears that another tab wrote or deleted a character. */
+export function onCharacterElsewhere(handler: (id: string) => void) {
+  channel?.addEventListener("message", (event) => {
+    if (typeof event.data === "string") handler(event.data);
+  });
+}
+
+/** The character as another tab wrote it since this one opened or wrote it; undefined when none did. */
+export async function writtenElsewhere(id: string): Promise<unknown> {
+  const record = await dbGet<CharacterRecord>("characters", id);
+  return record?.rev !== undefined && !seen.has(record.rev) ? record.character : undefined;
 }
 
 export interface CharacterSummary {
@@ -37,19 +62,31 @@ function onlyUpgraded(before: unknown, after: Character): boolean {
  */
 export async function saveCharacter(character: Character, now = Date.now()): Promise<void> {
   const before = await dbGet<CharacterRecord>("characters", character.id);
-  if (before && sameContent(before.character, character)) return;
+  if (before && sameContent(before.character, character)) {
+    if (before.rev) seen.add(before.rev);
+    return;
+  }
+  const rev = uuid();
+  // Before it is written: what reads the record meanwhile must know it for our own.
+  seen.add(rev);
   const record: CharacterRecord = {
     id: character.id,
     updatedAt: before && onlyUpgraded(before.character, character) ? before.updatedAt : now,
     character,
+    rev,
   };
   await dbPut("characters", record);
+  channel?.postMessage(character.id);
 }
 
-/** Loads and validates one character; returns undefined if it is missing or unreadable. */
-export async function loadCharacter(id: string): Promise<Character | undefined> {
+/**
+ * Loads and validates one character; returns undefined if it is missing or unreadable. `toEdit` is for the one
+ * that is opened: what this tab writes over it afterwards is a change of what was read.
+ */
+export async function loadCharacter(id: string, toEdit = false): Promise<Character | undefined> {
   const record = await dbGet<CharacterRecord>("characters", id);
   if (!record) return undefined;
+  if (toEdit && record.rev) seen.add(record.rev);
   try {
     return readCharacter(record.character);
   } catch (error) {
@@ -76,7 +113,10 @@ export async function listCharacters(): Promise<CharacterSummary[]> {
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export const deleteCharacter = (id: string) => dbDelete("characters", id);
+export async function deleteCharacter(id: string): Promise<void> {
+  await dbDelete("characters", id);
+  channel?.postMessage(id);
+}
 
 export const getCurrentId = () => dbGet<string>("meta", CURRENT_KEY);
 export const setCurrentId = (id: string) => dbPut("meta", id, CURRENT_KEY);

@@ -13,6 +13,7 @@ import {
   saveStatus,
   shareNotice,
   startNewCharacter,
+  tabCopy,
   undoDelete,
   unreadableCharacter,
 } from "../app/store";
@@ -147,6 +148,11 @@ export function CharacterBar() {
             packs: importNotice.value.packs ?? 0,
           })}
         </output>
+      )}
+      {tabCopy.value && (
+        <p class="note" role="alert">
+          {ui("bar.tabCopy", { name: tabCopy.value })}
+        </p>
       )}
       {unreadableCharacter.value && (
         <p class="note" role="alert">

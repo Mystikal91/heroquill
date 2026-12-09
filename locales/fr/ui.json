@@ -3100,5 +3100,6 @@
   "bar.unreadable": "Impossible d'ouvrir {name} : il a été enregistré par une version plus récente de l'application ou ses données sont endommagées. Rien n'a été supprimé : il est toujours enregistré sur cet appareil.",
   "packs.incomplete": "Certains fichiers n'ont pas pu être téléchargés, le pack est donc resté tel quel : le mettre à jour sans eux aurait fait perdre du contenu que vos personnages utilisent peut-être. Réessayez dans quelques minutes.",
   "transfer.conflict.packs": "{n} packs homebrew du fichier sont déjà ici avec un contenu différent. Que faut-il en faire ?",
-  "transfer.report.kept": "{n} laissés tels quels."
+  "transfer.report.kept": "{n} laissés tels quels.",
+  "bar.tabCopy": "Ce personnage a aussi été modifié dans un autre onglet. Pour ne rien perdre, les modifications faites ici sont dans une copie : {name}."
 }

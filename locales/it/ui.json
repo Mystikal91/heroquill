@@ -3100,5 +3100,6 @@
   "bar.unreadable": "Non è stato possibile aprire {name}: è stato salvato da una versione più recente dell'app o i suoi dati sono danneggiati. Non è stato cancellato nulla: è ancora salvato su questo dispositivo.",
   "packs.incomplete": "Alcuni file non sono stati scaricati, quindi il pacchetto è rimasto com'era: aggiornarlo senza avrebbe fatto perdere contenuti che i tuoi personaggi potrebbero usare. Riprova tra qualche minuto.",
   "transfer.conflict.packs": "{n} pacchetti homebrew del file sono già qui con un contenuto diverso. Cosa farne?",
-  "transfer.report.kept": "{n} lasciati com'erano."
+  "transfer.report.kept": "{n} lasciati com'erano.",
+  "bar.tabCopy": "Questo personaggio è stato modificato anche in un'altra scheda del browser. Per non perdere nulla, le modifiche fatte qui sono in una copia: {name}."
 }
