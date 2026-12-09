@@ -194,6 +194,8 @@ const defaultName = (list: readonly Encounter[]) => ui("dm.encounterName", { n: 
  */
 async function openCampaign(next: Campaign) {
   campaign.value = next;
+  // Before its fight is on screen: the players of the table of before are not to see it.
+  void switchTable(next.id);
   const mine = encounters.value.filter((e) => e.campaignId === next.id);
   const wanted = await getCurrentEncounterId();
   const open = mine.find((e) => e.id === wanted) ?? mine[0];
@@ -206,7 +208,6 @@ async function openCampaign(next: Campaign) {
   const shown = encounter.value;
   if (shown) await setCurrentEncounterId(shown.id);
   await setCurrentCampaignId(next.id);
-  void switchTable(next.id);
 }
 
 /**
@@ -1154,7 +1155,13 @@ export function rollFlowDamage(part: DamagePart, shown: (dice: string) => string
   const rolled = parsed ? rollExpression(parsed) : undefined;
   const total = rolled?.total ?? 0;
   const picks = Object.fromEntries(flow.targets.map((id) => [id, "fail" as const]));
-  const taken = dealDamage(picks, total, part.type, flow.attackerName);
+  const attacker = e.combatants.find((c) => c.id === flow.attackerId);
+  // The players read who hit them: a name that is kept from them in the order is kept from them here too.
+  const from =
+    onlineSettings.value.hideNames && attacker?.kind !== "character" && !attacker?.lair
+      ? ui("table.unknownCreature")
+      : flow.attackerName;
+  const taken = dealDamage(picks, total, part.type, from);
   const names = new Map(e.combatants.map((c) => [c.id, c.name]));
   const faces = rolled
     ? ` [${rolled.rolls.map((g) => g.join(", ")).join(" + ")}]${signedText(rolled.modifier)}`
@@ -1501,7 +1508,8 @@ effect(() => {
   const e = encounter.value;
   const players = tableView.value.players;
   const hide = onlineSettings.value;
-  if (e)
+  // While another campaign opens, the fight of the one before is still here for a moment.
+  if (e && (!e.campaignId || e.campaignId === campaign.value?.id))
     publishTracker(
       trackerViewOf(e, players, {
         order: hide.hideOrder,
