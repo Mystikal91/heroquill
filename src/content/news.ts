@@ -23,6 +23,60 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.46.1",
+    date: "2026-12-09",
+    notes: [
+      {
+        kind: "fix",
+        en: "Fixed a bug where a character with a value out of its limits no longer opened.",
+        it: "Risolto un bug per cui un personaggio con un valore fuori dai limiti non si apriva più.",
+        fr: "Correction d'un bug : un personnage avec une valeur hors limites ne s'ouvrait plus.",
+        de: "Fehler behoben: Ein Charakter mit einem Wert außerhalb der Grenzen ließ sich nicht mehr öffnen.",
+        es: "Corregido un error por el que un personaje con un valor fuera de los límites ya no se abría.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where undoing damage could change another character or erase other changes, such as the slots used.",
+        it: "Risolto un bug per cui annullare un danno poteva modificare un altro personaggio o cancellare altre modifiche, come gli slot usati.",
+        fr: "Correction d'un bug : annuler des dégâts pouvait modifier un autre personnage ou effacer d'autres changements, comme les emplacements utilisés.",
+        de: "Fehler behoben: Schaden rückgängig zu machen konnte einen anderen Charakter verändern oder andere Änderungen löschen, etwa verbrauchte Zauberplätze.",
+        es: "Corregido un error por el que deshacer un daño podía modificar a otro personaje o borrar otros cambios, como los espacios usados.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where, with the same character open in two browser tabs, one wrote over the changes of the other.",
+        it: "Risolto un bug per cui, con lo stesso personaggio aperto in due schede del browser, una sovrascriveva le modifiche dell'altra.",
+        fr: "Correction d'un bug : avec le même personnage ouvert dans deux onglets du navigateur, l'un écrasait les modifications de l'autre.",
+        de: "Fehler behoben: War derselbe Charakter in zwei Browser-Tabs geöffnet, überschrieb der eine die Änderungen des anderen.",
+        es: "Corregido un error por el que, con el mismo personaje abierto en dos pestañas del navegador, una sobrescribía los cambios de la otra.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where importing a file replaced the homebrew packs already there without asking.",
+        it: "Risolto un bug per cui importare un file sostituiva i pacchetti homebrew già presenti senza chiedere.",
+        fr: "Correction d'un bug : importer un fichier remplaçait sans demander les paquets homebrew déjà présents.",
+        de: "Fehler behoben: Das Importieren einer Datei ersetzte vorhandene Homebrew-Pakete, ohne zu fragen.",
+        es: "Corregido un error por el que importar un archivo sustituía sin preguntar los paquetes homebrew que ya estaban.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where “Use the most recent” could keep the old version of a character.",
+        it: "Risolto un bug per cui “Utilizza il più recente” poteva tenere la versione vecchia di un personaggio.",
+        fr: "Correction d'un bug : « Utiliser le plus récent » pouvait garder l'ancienne version d'un personnage.",
+        de: "Fehler behoben: „Das neueste verwenden“ konnte die alte Version eines Charakters behalten.",
+        es: "Corregido un error por el que “Usar el más reciente” podía conservar la versión antigua de un personaje.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where updating an Aurora pack with files that did not download could make characters lose content.",
+        it: "Risolto un bug per cui aggiornare un pacchetto Aurora con dei file non scaricati poteva far perdere contenuti ai personaggi.",
+        fr: "Correction d'un bug : mettre à jour un paquet Aurora dont des fichiers n'avaient pas été téléchargés pouvait faire perdre du contenu aux personnages.",
+        de: "Fehler behoben: Wurde ein Aurora-Paket aktualisiert, obwohl Dateien nicht heruntergeladen waren, konnten Charaktere Inhalte verlieren.",
+        es: "Corregido un error por el que actualizar un paquete de Aurora con archivos sin descargar podía hacer perder contenido a los personajes.",
+      },
+    ],
+  },
+  {
     version: "1.46.0",
     date: "2026-12-08",
     notes: [
