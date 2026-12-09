@@ -3096,5 +3096,6 @@
   "choice.masteryFirst": "Choisissez d'abord vos maîtrises d'armes : une maîtrise d'arme ne s'applique qu'à une arme que vous maîtrisez.",
   "warning.featPrerequisiteEither": "{feat} demande {ability} {minimum} ou {otherAbility} {otherMinimum}.",
   "hb.o.lightOrNoArmor": "Sans armure intermédiaire ni lourde",
-  "build.options.variants": "Variantes d'historique"
+  "build.options.variants": "Variantes d'historique",
+  "bar.unreadable": "Impossible d'ouvrir {name} : il a été enregistré par une version plus récente de l'application ou ses données sont endommagées. Rien n'a été supprimé : il est toujours enregistré sur cet appareil."
 }

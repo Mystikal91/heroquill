@@ -87,16 +87,16 @@ export function searchItems(
 export function splitQuantity(text: string): { quantity: number; name: string } {
   const typed = text.trim();
   const lead = /^(\d{1,3})\s*[x×]?\s+(\S.*)$/i.exec(typed);
-  if (lead) return { quantity: Number(lead[1]), name: (lead[2] ?? "").trim() };
+  if (lead) return { quantity: Math.max(1, Number(lead[1])), name: (lead[2] ?? "").trim() };
   const tail = /^(\S.*?)\s*[x×]\s*(\d{1,3})$/i.exec(typed);
-  if (tail) return { quantity: Number(tail[2]), name: (tail[1] ?? "").trim() };
+  if (tail) return { quantity: Math.max(1, Number(tail[2])), name: (tail[1] ?? "").trim() };
   return { quantity: 1, name: typed };
 }
 
-/** The name of a free item: the first letter in capitals, the rest as it was typed. */
+/** The name of a free item: the first letter in capitals, the rest as it was typed, as long as a name can be. */
 export function freeItemName(name: string): string {
   const clean = name.trim().replace(/\s+/g, " ");
-  return clean.charAt(0).toUpperCase() + clean.slice(1);
+  return (clean.charAt(0).toUpperCase() + clean.slice(1)).slice(0, 80).trimEnd();
 }
 
 /** The most recent items first, each once, only the ones that are still known, and no more than `max`. */

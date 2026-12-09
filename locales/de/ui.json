@@ -3096,5 +3096,6 @@
   "choice.masteryFirst": "Wähle zuerst deine Waffenübungen: Eine Waffenmeisterschaft gibt es nur für eine Waffe, mit der du geübt bist.",
   "warning.featPrerequisiteEither": "{feat} verlangt {ability} {minimum} oder {otherAbility} {otherMinimum}.",
   "hb.o.lightOrNoArmor": "Ohne mittlere oder schwere Rüstung",
-  "build.options.variants": "Hintergrundvarianten"
+  "build.options.variants": "Hintergrundvarianten",
+  "bar.unreadable": "{name} konnte nicht geöffnet werden: Der Charakter wurde mit einer neueren Version der App gespeichert oder seine Daten sind beschädigt. Es wurde nichts gelöscht: Er ist weiterhin auf diesem Gerät gespeichert."
 }

@@ -1,5 +1,5 @@
 import type { Character } from "../engine/character";
-import { CharacterParseError, parseCharacter } from "../engine/characterSchema";
+import { CharacterParseError, readCharacter } from "../engine/characterSchema";
 import { dbDelete, dbGet, dbGetAll, dbPut } from "./db";
 
 /** What is stored per character: the document plus when it last changed. */
@@ -35,11 +35,16 @@ export async function loadCharacter(id: string): Promise<Character | undefined> 
   const record = await dbGet<CharacterRecord>("characters", id);
   if (!record) return undefined;
   try {
-    return parseCharacter(record.character);
+    return readCharacter(record.character);
   } catch (error) {
     if (error instanceof CharacterParseError) return undefined;
     throw error;
   }
+}
+
+/** A character as it lies in storage, for one that `loadCharacter` cannot read; undefined if there is none. */
+export async function rawCharacter(id: string): Promise<Character | undefined> {
+  return (await dbGet<CharacterRecord>("characters", id))?.character;
 }
 
 /** All saved characters, most recently changed first. Unreadable records are skipped. */

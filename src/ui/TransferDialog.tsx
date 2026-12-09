@@ -20,7 +20,7 @@ import {
 } from "../app/transfer";
 import { type TransferStep, transferDialog, transferInbox } from "../app/transferState";
 import { importProgress } from "../app/userPacks";
-import { parseCharacter } from "../engine/characterSchema";
+import { readCharacter } from "../engine/characterSchema";
 import { type UiKey, ui } from "../i18n/ui";
 import {
   type Bundle,
@@ -554,7 +554,7 @@ function ImportPane() {
     // Characters that are here already, with other content, need a word from the person.
     const list = (found.characters ?? []).flatMap((raw) => {
       try {
-        return [parseCharacter(raw)];
+        return [readCharacter(raw)];
       } catch {
         return [];
       }

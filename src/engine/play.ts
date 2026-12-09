@@ -7,7 +7,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 
 /** Current hit points: `undefined` in the saved state means full, and it never exceeds the maximum. */
 export function currentHp(play: PlayState, max: number): number {
-  return clamp(play.hp ?? max, 0, max);
+  return clamp(play.hp ?? max, 0, Math.max(0, max));
 }
 
 export type DeathStatus = "alive" | "dying" | "stable" | "dead";
@@ -49,7 +49,7 @@ export function applyHealing(play: PlayState, max: number, amount: number): Play
   const heal = Math.max(0, Math.floor(amount));
   if (heal === 0 || play.deathSaves.failures >= 3) return play;
   const before = currentHp(play, max);
-  const next: PlayState = { ...play, hp: Math.min(max, before + heal) };
+  const next: PlayState = { ...play, hp: clamp(before + heal, 0, Math.max(0, max)) };
   if (before === 0) next.deathSaves = { successes: 0, failures: 0 };
   return next;
 }

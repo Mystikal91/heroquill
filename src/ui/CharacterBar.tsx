@@ -14,6 +14,7 @@ import {
   shareNotice,
   startNewCharacter,
   undoDelete,
+  unreadableCharacter,
 } from "../app/store";
 import { transferDialog } from "../app/transferState";
 import { ui } from "../i18n/ui";
@@ -146,6 +147,11 @@ export function CharacterBar() {
             packs: importNotice.value.packs ?? 0,
           })}
         </output>
+      )}
+      {unreadableCharacter.value && (
+        <p class="note" role="alert">
+          {ui("bar.unreadable", { name: unreadableCharacter.value })}
+        </p>
       )}
       {importFailed.value && (
         <p class="note" role="alert">

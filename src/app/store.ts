@@ -21,6 +21,7 @@ import {
   getCurrentId,
   listCharacters,
   loadCharacter,
+  rawCharacter,
   requestPersistence,
   saveCharacter,
   setCurrentId,
@@ -55,6 +56,9 @@ export const importFailed = signal(false);
 export const importNotice = signal<{ added: number; skipped: number; packs?: number } | undefined>(
   undefined,
 );
+
+/** The name of a saved character that could not be read (made by a newer version of the app, or damaged). */
+export const unreadableCharacter = signal<string | undefined>(undefined);
 
 /** The character just deleted, kept for a few seconds so it can be brought back. */
 export const deletedCharacter = signal<Character | undefined>(undefined);
@@ -179,7 +183,16 @@ export async function initStorage(): Promise<void> {
     await refreshList();
     const currentId = await getCurrentId();
     const wanted = currentId ?? characters.value[0]?.id;
-    const loaded = wanted ? await loadCharacter(wanted) : undefined;
+    let loaded = wanted ? await loadCharacter(wanted) : undefined;
+    if (!loaded) {
+      // It stays in storage as it is, and is told; another of theirs is opened, not a blank one.
+      const unread = characters.value.find((c) => c.id === wanted);
+      if (unread) unreadableCharacter.value = unread.name || ui("sheet.unnamed");
+      for (const other of characters.value) {
+        loaded = await loadCharacter(other.id);
+        if (loaded) break;
+      }
+    }
     if (loaded) {
       character.value = withRulesFlag(loaded);
       saveStatus.value = "saved";
@@ -281,8 +294,11 @@ export async function openCharacter(id: string) {
   if (id === character.value.id) return;
   if (saveTimer !== undefined) await saveNow();
   const loaded = await loadCharacter(id);
+  unreadableCharacter.value = undefined;
   if (!loaded) {
     await refreshList();
+    const unread = characters.value.find((c) => c.id === id);
+    if (unread) unreadableCharacter.value = unread.name || ui("sheet.unnamed");
     return;
   }
   character.value = withRulesFlag(loaded);
@@ -338,12 +354,12 @@ export async function undoDelete() {
   await switchTo(back);
 }
 
-/** Every saved character, as saved. */
+/** Every saved character, as saved: one that cannot be read here too, so that a copy of everything has it. */
 export async function allCharacters(): Promise<Character[]> {
   await saveNow();
   const all: Character[] = [];
   for (const summary of characters.value) {
-    const loaded = await loadCharacter(summary.id);
+    const loaded = (await loadCharacter(summary.id)) ?? (await rawCharacter(summary.id));
     if (loaded) all.push(loaded);
   }
   return all;
@@ -367,7 +383,8 @@ export async function countConflicts(incomingList: Character[]): Promise<number>
   for (const incoming of incomingList) {
     if (!characters.value.some((s) => s.id === incoming.id)) continue;
     const here = await loadCharacter(incoming.id);
-    if (here && !sameCharacter(here, incoming)) n += 1;
+    // One that cannot be read here is another content too: it is not to be replaced without a word.
+    if (!here || !sameCharacter(here, incoming)) n += 1;
   }
   return n;
 }
@@ -390,10 +407,9 @@ export async function restoreCharacters(
   // Edits not yet saved belong to what is here: they must not land on top of what comes in.
   if (saveTimer !== undefined) await saveNow();
   for (const incoming of incomingList) {
-    const here = characters.value.some((s) => s.id === incoming.id)
-      ? await loadCharacter(incoming.id)
-      : undefined;
-    if (here && sameCharacter(here, incoming)) {
+    const here = characters.value.some((s) => s.id === incoming.id);
+    const readable = here ? await loadCharacter(incoming.id) : undefined;
+    if (readable && sameCharacter(readable, incoming)) {
       skipped += 1;
       continue;
     }

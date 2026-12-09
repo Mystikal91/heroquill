@@ -1,4 +1,4 @@
-import { parseCharacter } from "../engine/characterSchema";
+import { readCharacter } from "../engine/characterSchema";
 import {
   type Bundle,
   type PackLink,
@@ -137,7 +137,7 @@ export async function applyTransfer(
   if (chosen.characters) {
     const list = chosen.characters.flatMap((raw) => {
       try {
-        return [parseCharacter(raw)];
+        return [readCharacter(raw)];
       } catch {
         report.unreadable += 1;
         return [];

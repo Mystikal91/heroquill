@@ -281,6 +281,8 @@ function ImprovementSlots() {
       const slot = [first, second].filter((a): a is Ability => a !== "" && a !== undefined);
       const unique = [...new Set(slot)];
       if (unique.length === 0) d.asi.splice(index, 1);
+      // Filled before the one above it: it is the next of the list, which has no empty places.
+      else if (index >= d.asi.length) d.asi.push(unique);
       else d.asi[index] = unique;
     });
   };

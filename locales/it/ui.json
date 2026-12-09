@@ -3096,5 +3096,6 @@
   "choice.masteryFirst": "Scegli prima le competenze nelle armi: la maestria si può dare solo a un'arma in cui sei competente.",
   "warning.featPrerequisiteEither": "{feat} richiede {ability} {minimum} o {otherAbility} {otherMinimum}.",
   "hb.o.lightOrNoArmor": "Senza armatura media o pesante",
-  "build.options.variants": "Varianti del background"
+  "build.options.variants": "Varianti del background",
+  "bar.unreadable": "Non è stato possibile aprire {name}: è stato salvato da una versione più recente dell'app o i suoi dati sono danneggiati. Non è stato cancellato nulla: è ancora salvato su questo dispositivo."
 }

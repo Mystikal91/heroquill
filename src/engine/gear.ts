@@ -102,7 +102,9 @@ export function newCustomItemId(): string {
 
 /** Puts `quantity` of an item in the inventory, adding to what is already there. */
 export function addToInventory(inventory: InventoryItem[], itemId: string, quantity = 1): void {
+  // The contents of a homebrew can say half an item, or none.
+  const pieces = Math.max(1, Math.floor(quantity) || 1);
   const existing = inventory.find((i) => i.itemId === itemId);
-  if (existing) existing.quantity += quantity;
-  else inventory.push({ itemId, quantity, equipped: false });
+  if (existing) existing.quantity += pieces;
+  else inventory.push({ itemId, quantity: pieces, equipped: false });
 }

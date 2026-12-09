@@ -1,9 +1,10 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef, useState } from "preact/hooks";
+import * as v from "valibot";
 import { changePlay } from "../../app/play";
 import { fold } from "../../app/search";
 import { character, content } from "../../app/store";
-import type { Effect } from "../../data/schema";
+import { type Effect, EffectSchema } from "../../data/schema";
 import {
   BARDIC_DICE,
   addCustomEffect,
@@ -353,7 +354,12 @@ export function AddEffectDialog() {
           <button
             type="button"
             class="card-btn card-primary add-effect-confirm"
-            disabled={name.trim() === "" || effects.length === 0}
+            // An effect left half done (its number deleted) is not one yet.
+            disabled={
+              name.trim() === "" ||
+              effects.length === 0 ||
+              !effects.every((e) => v.is(EffectSchema, e))
+            }
             onClick={add}
           >
             {ui("play.effectAdd")}

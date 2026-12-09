@@ -1,5 +1,5 @@
 import type { Character } from "../engine/character";
-import { CharacterParseError, parseCharacter } from "../engine/characterSchema";
+import { CharacterParseError, readCharacter } from "../engine/characterSchema";
 import { uuid } from "../engine/uuid";
 
 /**
@@ -65,7 +65,7 @@ export async function decodeShare(hash: string): Promise<Character> {
   } catch {
     throw new CharacterParseError("The share link is damaged");
   }
-  return parseCharacter({ ...(raw as object), id: uuid() });
+  return readCharacter({ ...(raw as object), id: uuid() });
 }
 
 /** The full link for a character on this page. */

@@ -71,13 +71,14 @@ export function HandDefenses() {
               <input
                 type="number"
                 min={1}
+                max={999}
                 inputMode="numeric"
                 aria-label={ui("freeEdit.defenseAmount")}
                 placeholder={ui("freeEdit.defenseAmount")}
                 value={row.amount ?? ""}
                 onInput={(e) => {
                   const n = Number.parseInt(e.currentTarget.value, 10);
-                  change(i, { amount: Number.isFinite(n) && n > 0 ? n : undefined });
+                  change(i, { amount: Number.isFinite(n) && n > 0 ? Math.min(n, 999) : undefined });
                 }}
               />
               <input

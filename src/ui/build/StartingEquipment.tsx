@@ -189,7 +189,7 @@ export function StartingEquipment() {
   const resolved = sections.map((s) => resolveStarting(s.starting.choices, shownPicks(s)));
   const given = sections.flatMap((s, i) => [...s.starting.fixed, ...(resolved[i]?.items ?? [])]);
   const complete = resolved.every((r) => r.complete);
-  const gold = resolved.reduce((sum, r) => sum + r.gold, 0);
+  const gold = Math.max(0, Math.floor(resolved.reduce((sum, r) => sum + r.gold, 0)));
   const addKey = JSON.stringify([given, gold]);
   // Already added once: everything it would put in the inventory is there in full.
   const wanted: InventoryItem[] = [];

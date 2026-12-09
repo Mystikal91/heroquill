@@ -3096,5 +3096,6 @@
   "choice.masteryFirst": "Choose your weapon proficiencies first: a mastery can only go to a weapon you are proficient with.",
   "warning.featPrerequisiteEither": "{feat} asks for {ability} {minimum} or {otherAbility} {otherMinimum}.",
   "hb.o.lightOrNoArmor": "No medium or heavy armor",
-  "build.options.variants": "Background variants"
+  "build.options.variants": "Background variants",
+  "bar.unreadable": "{name} could not be opened: it was saved by a newer version of the app, or its data is damaged. Nothing was deleted: it is still saved on this device."
 }
