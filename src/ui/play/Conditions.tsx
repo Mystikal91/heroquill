@@ -1,7 +1,6 @@
 import { houseRules } from "../../app/houseRules";
 import { addLog, changePlay } from "../../app/play";
-import { character, content, sheet } from "../../app/store";
-import { offerUndo } from "../../app/undo";
+import { character, content, offerCharacterUndo, sheet } from "../../app/store";
 import {
   MAX_EXHAUSTION,
   exhaustionLevel,
@@ -12,6 +11,7 @@ import { exhaustionRuleset } from "../../engine/houseRules";
 import {
   MAX_ROUNDS,
   advanceRound,
+  changedParts,
   endConcentration,
   endRage,
   endSacredWeapon,
@@ -19,6 +19,7 @@ import {
   roundsLeft,
   setRounds,
   toggleCondition,
+  withParts,
 } from "../../engine/play";
 import { offeredIn } from "../../engine/rulesets";
 import { type UiKey, ui } from "../../i18n/ui";
@@ -198,10 +199,12 @@ export function Conditions() {
     const before = structuredClone(character.value.play);
     const { play: after, ended } = advanceRound(before);
     changePlay(() => after, { undo: false });
+    const parts = changedParts(before, after);
     const names = ended.map(nameOf).join(", ");
     for (const id of ended) addLog({ label: nameOf(id), detail: ui("play.conditionEnded") });
-    offerUndo(names ? ui("play.roundPassedEnded", { names }) : ui("play.roundPassed"), () =>
-      changePlay(() => before, { undo: false }),
+    offerCharacterUndo(
+      names ? ui("play.roundPassedEnded", { names }) : ui("play.roundPassed"),
+      () => changePlay((p) => withParts(p, parts), { undo: false }),
     );
   };
 

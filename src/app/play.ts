@@ -21,8 +21,10 @@ import {
 import { healingOf, useOne } from "../engine/gear";
 import { exhaustionRuleset } from "../engine/houseRules";
 import {
+  type PlayParts,
   applyDamage,
   applyHealing,
+  changedParts,
   concentrationDc,
   currentHp,
   deathStatus,
@@ -36,6 +38,7 @@ import {
   setInspiration,
   setResourceUsed,
   setSpellActive,
+  withParts,
 } from "../engine/play";
 import {
   type RollParts,
@@ -53,8 +56,10 @@ import { ui } from "../i18n/ui";
 import { houseRules } from "./houseRules";
 import { character, content, sheet, updateCharacter } from "./store";
 
-/** The hit points before the last change, to take it back for a few seconds. */
-export const hpUndo = signal<{ before: PlayState; change: number } | undefined>(undefined);
+/** The last change of hit points of a character (`owner`), to take it back for a few seconds. */
+export const hpUndo = signal<{ owner: string; parts: PlayParts; change: number } | undefined>(
+  undefined,
+);
 let undoTimer: ReturnType<typeof setTimeout> | undefined;
 const UNDO_MS = 10_000;
 /** Changes this close together (a held button, quick taps) are taken back as one. */
@@ -63,7 +68,8 @@ let lastChangeAt = 0;
 
 /** Edits the play state of the open character and saves it like any other change. */
 export function changePlay(edit: (play: PlayState) => PlayState, options: { undo?: boolean } = {}) {
-  let remembered: { before: PlayState; change: number } | undefined;
+  const owner = character.value.id;
+  let remembered: { owner: string; parts: PlayParts; change: number } | undefined;
   updateCharacter((draft) => {
     const before = draft.play;
     const after = edit(before);
@@ -71,7 +77,8 @@ export function changePlay(edit: (play: PlayState) => PlayState, options: { undo
     const change = currentHp(after, max) - currentHp(before, max);
     if (options.undo !== false && (change !== 0 || after.tempHp !== before.tempHp))
       remembered = {
-        before: structuredClone(before),
+        owner,
+        parts: changedParts(before, after),
         change: change || after.tempHp - before.tempHp,
       };
     draft.play = after;
@@ -81,8 +88,16 @@ export function changePlay(edit: (play: PlayState) => PlayState, options: { undo
     const now = Date.now();
     const earlier = hpUndo.value;
     hpUndo.value =
-      earlier && now - lastChangeAt < BURST_MS
-        ? { before: earlier.before, change: earlier.change + remembered.change }
+      earlier && earlier.owner === owner && now - lastChangeAt < BURST_MS
+        ? {
+            owner,
+            // The oldest of each part is where the run of changes began.
+            parts: [
+              ...earlier.parts,
+              ...remembered.parts.filter((p) => !earlier.parts.some((e) => e.key === p.key)),
+            ],
+            change: earlier.change + remembered.change,
+          }
         : remembered;
     lastChangeAt = now;
     clearTimeout(undoTimer);
@@ -97,7 +112,10 @@ export function undoHp() {
   const last = hpUndo.value;
   if (!last) return;
   clearTimeout(undoTimer);
-  changePlay(() => last.before, { undo: false });
+  hpUndo.value = undefined;
+  // Another character may be open by now: theirs are not to be touched.
+  if (last.owner !== character.value.id) return;
+  changePlay((play) => withParts(play, last.parts), { undo: false });
 }
 
 export interface LogEntry {

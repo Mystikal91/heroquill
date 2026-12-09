@@ -38,7 +38,7 @@ export function StatusBar() {
   const percent = max > 0 ? hp / max : 0;
   const state = hp === 0 ? "down" : percent <= 0.25 ? "low" : percent <= 0.5 ? "hurt" : "well";
 
-  const undo = hpUndo.value;
+  const undo = hpUndo.value?.owner === character.value.id ? hpUndo.value : undefined;
   return (
     <>
       <div class="play-status" data-hp={state}>

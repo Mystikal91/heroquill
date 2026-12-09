@@ -34,7 +34,7 @@ import { EXAMPLE_ID, buildExample } from "./example";
 import { houseRules } from "./houseRules";
 import { showView, view } from "./navigation";
 import { transferDialog, transferInbox } from "./transferState";
-import { dismissUndo } from "./undo";
+import { dismissUndo, offerUndo } from "./undo";
 
 export type SaveStatus = "idle" | "saving" | "saved" | "failed";
 
@@ -149,6 +149,14 @@ export function updateCharacter(edit: (draft: Character) => void) {
   edit(draft);
   character.value = draft;
   scheduleSave();
+}
+
+/** Like `offerUndo`, for a change of the open character: with another one open, taking it back does nothing. */
+export function offerCharacterUndo(label: string, undo: () => void) {
+  const owner = character.value.id;
+  offerUndo(label, () => {
+    if (character.value.id === owner) undo();
+  });
 }
 
 /** Makes `next` the open character, saving the previous one first if it has unsaved edits. */

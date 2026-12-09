@@ -10,6 +10,26 @@ export function currentHp(play: PlayState, max: number): number {
   return clamp(play.hp ?? max, 0, Math.max(0, max));
 }
 
+/** What a change did to the play state, as it was before: only the parts that changed, to put back those alone. */
+export type PlayParts = { key: keyof PlayState; was: unknown }[];
+
+export function changedParts(before: PlayState, after: PlayState): PlayParts {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]) as Set<keyof PlayState>;
+  return [...keys]
+    .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
+    .map((key) => ({ key, was: structuredClone(before[key]) }));
+}
+
+/** Puts those parts back as they were; what changed since in the others stays. */
+export function withParts(play: PlayState, parts: PlayParts): PlayState {
+  const next = { ...play } as Record<string, unknown>;
+  for (const { key, was } of parts) {
+    if (was === undefined) delete next[key];
+    else next[key] = structuredClone(was);
+  }
+  return next as unknown as PlayState;
+}
+
 export type DeathStatus = "alive" | "dying" | "stable" | "dead";
 
 /** At 0 hit points a character is dying, until three successes make them stable or three failures kill. */

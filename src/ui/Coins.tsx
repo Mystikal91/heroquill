@@ -1,7 +1,6 @@
 import { useState } from "preact/hooks";
 import { gainCoins, spendFromPurse } from "../app/purse";
-import { character, updateCharacter } from "../app/store";
-import { offerUndo } from "../app/undo";
+import { character, offerCharacterUndo, updateCharacter } from "../app/store";
 import { COINS, type Coin, NO_COINS, canPay, goldValue, toCopper, withCoin } from "../engine/coins";
 import { type UiKey, ui } from "../i18n/ui";
 import { unitLocale } from "../i18n/units";
@@ -106,7 +105,7 @@ function SpendGain() {
       : ui("coin.spent.exact", { cost: named, paid: coinsText(done.paid) });
     setSaid(line);
     setText("");
-    offerUndo(line, done.undo);
+    offerCharacterUndo(line, done.undo);
   };
   const gain = () => {
     const done = valid && Number.isInteger(amount) ? gainCoins(coin, amount) : undefined;
@@ -117,7 +116,7 @@ function SpendGain() {
     const line = ui("coin.gained", { gain: named });
     setSaid(line);
     setText("");
-    offerUndo(line, done.undo);
+    offerCharacterUndo(line, done.undo);
   };
 
   return (

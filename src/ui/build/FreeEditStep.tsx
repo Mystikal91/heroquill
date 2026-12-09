@@ -1,5 +1,11 @@
-import { calculated, character, content, sheet, updateCharacter } from "../../app/store";
-import { offerUndo } from "../../app/undo";
+import {
+  calculated,
+  character,
+  content,
+  offerCharacterUndo,
+  sheet,
+  updateCharacter,
+} from "../../app/store";
 import { ABILITIES } from "../../data/schema";
 import {
   OVERRIDE,
@@ -176,7 +182,7 @@ export function FreeEditStep() {
           class="secondary"
           onClick={() => {
             const before = structuredClone(character.value.overrides);
-            offerUndo(ui("undo.overridesReset"), () =>
+            offerCharacterUndo(ui("undo.overridesReset"), () =>
               updateCharacter((d) => {
                 d.overrides = before;
               }),

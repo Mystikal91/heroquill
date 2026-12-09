@@ -7,8 +7,7 @@ import {
 } from "../../app/companions";
 import { currentOwner } from "../../app/owner";
 import { monstersWanted } from "../../app/rulesView";
-import { character, content } from "../../app/store";
-import { offerUndo } from "../../app/undo";
+import { character, content, offerCharacterUndo } from "../../app/store";
 import type { Companion } from "../../engine/character";
 import {
   companionHp,
@@ -149,7 +148,7 @@ export function Companions() {
                 onClick={() => {
                   const at = list.findIndex((x) => x.id === companion.id);
                   removeCompanion(companion.id);
-                  offerUndo(ui("undo.deleted", { name: shown }), () =>
+                  offerCharacterUndo(ui("undo.deleted", { name: shown }), () =>
                     restoreCompanion(companion, at),
                   );
                 }}
