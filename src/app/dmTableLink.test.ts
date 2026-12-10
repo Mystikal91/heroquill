@@ -41,9 +41,11 @@ import {
   initiativeWait,
   loadDm,
   newCampaign,
+  newEncounter,
   rollFlow,
   rollFlowDamage,
   selectCampaign,
+  selectEncounter,
   startFight,
   startNow,
   updateEncounter,
@@ -338,7 +340,16 @@ describe("what the DM's screen sends to the players", () => {
       say(20);
       expect(aria().initiative).toBe(20);
     });
-    //T21
+
+    it("is no longer awaited when the DM opens another fight", async () => {
+      const id = encounter.value?.id ?? "";
+      start();
+      await newEncounter();
+      closePartyPrompt();
+      expect(initiativeWait.value).toBeUndefined();
+      await selectEncounter(id);
+      expect(initiativeWait.value).toBeUndefined();
+    });
   });
 
   it("does not show the fight of another campaign to the players of this one", async () => {

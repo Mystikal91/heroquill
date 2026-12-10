@@ -1421,6 +1421,14 @@ let waitFor: string | undefined;
 /** How long the start waits for the players' initiative before going on without it. */
 const WAIT_MS = 30_000;
 
+// Another fight was opened while the players were asked: its Start is not waiting for anybody.
+effect(() => {
+  const open = encounter.value?.id;
+  if (initiativeWait.peek() === undefined || open === waitFor) return;
+  clearTimeout(waitTimer);
+  initiativeWait.value = undefined;
+});
+
 /** Really starts the fight: the first turn goes to whoever is first in the order now. */
 export function startNow() {
   clearTimeout(waitTimer);
@@ -1450,8 +1458,8 @@ function beginFight() {
   askInitiative(seats);
   askedFor.clear();
   for (const seat of seats) askedFor.set(seat, e.id);
-  initiativeWait.value = seats;
   waitFor = e.id;
+  initiativeWait.value = seats;
   clearTimeout(waitTimer);
   waitTimer = setTimeout(() => {
     if (initiativeWait.value && encounter.value?.id === waitFor) startNow();
