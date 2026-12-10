@@ -1,5 +1,5 @@
 import { houseRules } from "../../app/houseRules";
-import { sheet, updateCharacter } from "../../app/store";
+import { printSheet, updateCharacter } from "../../app/store";
 import { cryptoRandomInt } from "../../engine/dice";
 import { averageHp } from "../../engine/levelUp";
 import { ui } from "../../i18n/ui";
@@ -43,7 +43,8 @@ export function HpRolls({
     });
 
   const roll = () => 1 + cryptoRandomInt(hitDie);
-  const conMod = sheet.value?.abilities.con.modifier ?? 0;
+  // The character's own Constitution, also in the shape of a beast.
+  const conMod = printSheet.value?.abilities.con.modifier ?? 0;
   const valueAt = (l: number) => rolls?.[l - 1] ?? average;
   const gained = (die: number) => Math.max(1, die + conMod);
   const total =

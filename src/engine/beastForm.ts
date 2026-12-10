@@ -6,7 +6,7 @@ import type { DerivedSheet } from "./derive";
  * In the shape of a beast the game statistics are the beast's, but the druid keeps their mind
  * (Intelligence, Wisdom, Charisma), their proficiencies and their level. This is the character as
  * the sheet counts them then: the physical scores, the armor class and the walking speed of the
- * beast take the place of their own.
+ * beast take the place of their own (not the hit points: `deriveSheet` keeps the druid's).
  */
 export function inBeastShape(character: Character, beast: Entry): Character {
   const overrides = { ...character.overrides };

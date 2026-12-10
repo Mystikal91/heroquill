@@ -305,9 +305,15 @@ export function deriveSheet(
 ): DerivedSheet {
   const shape = character.play.wildShape;
   const beast = shape ? index.get(shape.monster) : undefined;
+  const own = deriveForm(character, index, rules);
   const sheet = beast
-    ? withBeastChecks(deriveForm(inBeastShape(character, beast), index, rules), beast)
-    : deriveForm(character, index, rules);
+    ? {
+        ...withBeastChecks(deriveForm(inBeastShape(character, beast), index, rules), beast),
+        // The druid's own hit points and hit dice: the beast's Constitution does not count in them. In 2024 the druid
+        // keeps them; in 2014 they wait under those of the beast.
+        hitPoints: own.hitPoints,
+      }
+    : own;
   return withFeatureSettings(sheet, character.featureSettings, index);
 }
 

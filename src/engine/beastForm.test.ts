@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { srd51Index } from "../test/srd51";
+import { loadSrd52Pack, srd52Packs } from "../test/srd52";
 import { createCharacter } from "./character";
-import { deriveSheet } from "./derive";
-import { assumeBeast, leaveBeast } from "./wildShape";
+import { deriveSheet, indexPacks } from "./derive";
+import { applyDamage, currentHp } from "./play";
+import { assumeBeast, assumeBeastKeepingHitPoints, leaveBeast } from "./wildShape";
 
 /** A level 4 druid with Wisdom 16 (+3, proficient in Perception: +5), Strength 8 and Dexterity 12. */
 function druid() {
@@ -68,5 +70,38 @@ describe("a druid in the shape of a beast", () => {
     const c = druid();
     c.play = assumeBeast(c.play, "imp1:monster/missing", 5);
     expect(deriveSheet(c, srd51Index).abilities.str.score).toBe(8);
+  });
+
+  it("does not change the druid's own hit points (2014), which wait under the beast's", () => {
+    const c = druid(); // Constitution 14: the wolf has 12
+    const max = deriveSheet(c, srd51Index).hitPoints;
+    c.play = assumeBeast(c.play, "srd51:monster/wolf", 11);
+    expect(deriveSheet(c, srd51Index).hitPoints).toEqual(max);
+  });
+
+  it("keeps the druid's own hit points whatever the Constitution of the beast (2024)", () => {
+    const index = indexPacks(...srd52Packs, loadSrd52Pack("monsters"));
+    const c = createCharacter("srd52");
+    c.classes = [{ classId: "srd52:class/druid", level: 6 }];
+    c.abilityBase = { str: 8, dex: 12, con: 16, int: 10, wis: 16, cha: 10 };
+    const maxOf = () => deriveSheet(c, index).hitPoints.max;
+    expect(maxOf()).toBe(51); // 8 + 3, then five levels of 5 + 3
+    // The wolf's Constitution is 12 and the brown bear's is 15: lower than the druid's.
+    for (const beast of ["wolf", "brown-bear"]) {
+      c.play = assumeBeastKeepingHitPoints(c.play, `srd52:monster/${beast}`, 6);
+      expect(maxOf(), beast).toBe(51);
+    }
+    // The saving throw is the beast's: the bear's +2, where the druid has +3.
+    expect(deriveSheet(c, index).saves.con.bonus).toBe(2);
+
+    // 11 damage: 6 off the temporary hit points, 5 off the druid's own, which stay so after the shape.
+    c.play = applyDamage(c.play, maxOf(), 11);
+    c.play = leaveBeast(c.play);
+    expect(currentHp(c.play, maxOf())).toBe(46);
+
+    // A druid with less Constitution than the bear gains nothing.
+    c.abilityBase.con = 10;
+    c.play = assumeBeastKeepingHitPoints(c.play, "srd52:monster/brown-bear", 6);
+    expect(maxOf()).toBe(33);
   });
 });

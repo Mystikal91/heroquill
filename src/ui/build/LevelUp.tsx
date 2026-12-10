@@ -3,7 +3,7 @@ import { type StepId, levelUpPhase, levelUpResult, openStep } from "../../app/bu
 import { houseRules } from "../../app/houseRules";
 import { showView } from "../../app/navigation";
 import { addLog } from "../../app/play";
-import { character, content, sheet, updateCharacter } from "../../app/store";
+import { character, content, printSheet, sheet, updateCharacter } from "../../app/store";
 import type { Content } from "../../content/browser";
 import { classData } from "../../data/progression";
 import { cryptoRandomInt } from "../../engine/dice";
@@ -173,7 +173,8 @@ function Choose({ c }: { c: Content }) {
   const entry = selected ? c.index.get(selected.classId) : undefined;
   if (!selected || !entry) return null;
   const hitDie = classData(entry).hitDie;
-  const conMod = s.abilities.con.modifier;
+  // The character's own Constitution, also in the shape of a beast.
+  const conMod = (printSheet.value ?? s).abilities.con.modifier;
   const average = averageHp(hitDie);
   const hp: HpChoice =
     mode === "roll" && rolled !== undefined ? { type: "roll", value: rolled } : { type: "average" };
