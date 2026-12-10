@@ -5,7 +5,6 @@ export interface ConfirmRequest {
   title: string;
   /** The button that goes ahead. */
   confirm: string;
-  /** The button that does not. */
   /** The button that does not; a question that only needs reading has none. */
   cancel?: string;
 }

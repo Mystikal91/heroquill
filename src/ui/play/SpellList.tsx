@@ -136,6 +136,13 @@ function classHas(lists: SpellLists, id: string): boolean {
   );
 }
 
+/** The class a spell is cast with: one that has it among its own (the bard's Magical Secrets), else one whose list it is on. */
+export function casterOf(s: DerivedSheet, id: string, classes: readonly string[]) {
+  const onList = s.spellcasters.filter((x) => classes.includes(x.classId));
+  const has = (x: (typeof onList)[number]) => classHas(x.lists, id);
+  return onList.find(has) ?? s.spellcasters.find(has) ?? onList[0] ?? s.spellcasters[0];
+}
+
 /** One spell: its name (tap for the text), what it is, and the buttons to cast it and roll it. */
 function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
   const c = content.value;
@@ -154,10 +161,7 @@ function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
   // a class of the character has it among its own spells.
   const granted = s.grantedCasting.find((g) => g.spell === id);
   const ownedByClass = s.spellcasters.some((x) => classHas(x.lists, id));
-  const caster =
-    granted && !ownedByClass
-      ? undefined
-      : (s.spellcasters.find((x) => data.classes?.includes(x.classId)) ?? s.spellcasters[0]);
+  const caster = granted && !ownedByClass ? undefined : casterOf(s, id, data.classes ?? []);
   const castBy = caster ?? granted;
   const modifier = castBy ? s.abilities[castBy.ability].modifier : 0;
 

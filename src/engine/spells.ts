@@ -44,6 +44,7 @@ export interface SpellLists {
 export interface SpellListAdd {
   spells: string[];
   fromClasses: string[];
+  noCantrips?: boolean;
 }
 
 interface Input {
@@ -228,7 +229,15 @@ export function deriveSpellLists(input: Input): SpellLists {
         ...new Set([
           ...classSpellPool(index, classId, 0, 0, input.ruleset, held),
           ...expandedPool(index, adding, 0, 0, twin),
-          ...addedPool(index, added, 0, 0, twin, input.ruleset, held),
+          ...addedPool(
+            index,
+            added.filter((a) => !a.noCantrips),
+            0,
+            0,
+            twin,
+            input.ruleset,
+            held,
+          ),
         ]),
       ]),
       classId,

@@ -215,7 +215,13 @@ export function deriveClasses(input: ClassesInput): ClassesResult {
           added: sourced.flatMap(({ effect }) =>
             effect.type === "spellList" &&
             (!effect.classes || effect.classes.some((c) => ownedBy(c, cl.classId)))
-              ? [{ spells: effect.spells, fromClasses: effect.fromClasses ?? [] }]
+              ? [
+                  {
+                    spells: effect.spells,
+                    fromClasses: effect.fromClasses ?? [],
+                    ...(effect.noCantrips && { noCantrips: true }),
+                  },
+                ]
               : [],
           ),
           ...(subCasting && cast !== data && subCasting.schools && { schools: subCasting.schools }),

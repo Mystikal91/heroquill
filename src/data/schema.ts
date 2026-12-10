@@ -214,6 +214,8 @@ export const PlainEffectSchema = v.variant("type", [
     spells: v.array(EntryIdSchema),
     classes: v.optional(v.array(EntryIdSchema)),
     fromClasses: v.optional(v.array(EntryIdSchema)),
+    /** The cantrips of what is added are not offered (the 2024 Magical Secrets). */
+    noCantrips: v.optional(v.boolean()),
   }),
   /**
    * Spells of one school added to a spellbook for free (the Savants of the 2024 wizard schools): the book of the

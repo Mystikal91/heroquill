@@ -434,7 +434,21 @@
     {
       "id": "srd52:feature/bard-magical-secrets",
       "kind": "feature",
-      "effects": [],
+      "effects": [
+        {
+          "type": "spellList",
+          "spells": [],
+          "classes": [
+            "srd52:class/bard"
+          ],
+          "fromClasses": [
+            "srd52:class/cleric",
+            "srd52:class/druid",
+            "srd52:class/wizard"
+          ],
+          "noCantrips": true
+        }
+      ],
       "data": {
         "class": "srd52:class/bard",
         "level": 10
@@ -2769,7 +2783,66 @@
     {
       "id": "srd52:feature/warlock-mystic-arcanum",
       "kind": "feature",
-      "effects": [],
+      "effects": [
+        {
+          "type": "choice",
+          "id": "arcanum-6",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "free": true,
+          "spellLevel": 6,
+          "spellClass": "srd52:class/warlock"
+        },
+        {
+          "type": "when",
+          "requires": "[level:warlock:13]",
+          "effects": [
+            {
+              "type": "choice",
+              "id": "arcanum-7",
+              "choose": 1,
+              "grants": "spell",
+              "from": [],
+              "free": true,
+              "spellLevel": 7,
+              "spellClass": "srd52:class/warlock"
+            }
+          ]
+        },
+        {
+          "type": "when",
+          "requires": "[level:warlock:15]",
+          "effects": [
+            {
+              "type": "choice",
+              "id": "arcanum-8",
+              "choose": 1,
+              "grants": "spell",
+              "from": [],
+              "free": true,
+              "spellLevel": 8,
+              "spellClass": "srd52:class/warlock"
+            }
+          ]
+        },
+        {
+          "type": "when",
+          "requires": "[level:warlock:17]",
+          "effects": [
+            {
+              "type": "choice",
+              "id": "arcanum-9",
+              "choose": 1,
+              "grants": "spell",
+              "from": [],
+              "free": true,
+              "spellLevel": 9,
+              "spellClass": "srd52:class/warlock"
+            }
+          ]
+        }
+      ],
       "data": {
         "class": "srd52:class/warlock",
         "level": 11
@@ -3645,7 +3718,28 @@
     {
       "id": "srd52:feature/wizard-spell-mastery",
       "kind": "feature",
-      "effects": [],
+      "effects": [
+        {
+          "type": "choice",
+          "id": "first",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "spellLevel": 1,
+          "spellClass": "srd52:class/wizard",
+          "atWill": true
+        },
+        {
+          "type": "choice",
+          "id": "second",
+          "choose": 1,
+          "grants": "spell",
+          "from": [],
+          "spellLevel": 2,
+          "spellClass": "srd52:class/wizard",
+          "atWill": true
+        }
+      ],
       "data": {
         "class": "srd52:class/wizard",
         "level": 18
@@ -3680,7 +3774,19 @@
     {
       "id": "srd52:feature/wizard-signature-spells",
       "kind": "feature",
-      "effects": [],
+      "effects": [
+        {
+          "type": "choice",
+          "id": "signature",
+          "choose": 2,
+          "grants": "spell",
+          "from": [],
+          "free": true,
+          "spellLevel": 3,
+          "spellClass": "srd52:class/wizard",
+          "rest": "short"
+        }
+      ],
       "data": {
         "class": "srd52:class/wizard",
         "level": 20

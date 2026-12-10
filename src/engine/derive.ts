@@ -757,11 +757,23 @@ function deriveForm(
   };
   // A feature the class table already counts (Lay on Hands, Rage) gets no second counter from its own uses.
   const fromTable = [...resources];
+  const freeSpells = deriveFreeSpells(sourced, levelOf);
+  // An arcanum that was picked is counted by its spell: the counter of the class table is for one still to pick.
+  const picked = (r: ClassResource) =>
+    r.kind === "mysticArcanum" &&
+    freeSpells.some(
+      (f) =>
+        f.entry !== undefined &&
+        f.spell !== undefined &&
+        countedBy([r], f.entry) &&
+        index.get(f.spell)?.data.level === r.level,
+    );
+  resources.splice(0, resources.length, ...resources.filter((r) => !picked(r)));
   resources.push(
     ...deriveUses(sourced, valueState, reserveRecharge).filter(
       (r) => r.kind !== "feature" || !r.entry || !countedBy(fromTable, r.entry),
     ),
-    ...deriveFreeSpells(sourced, levelOf),
+    ...freeSpells,
   );
 
   const { featureDamage, ...fromEffects } = effectResults({

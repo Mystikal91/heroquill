@@ -424,3 +424,62 @@ describe("a feature that names only its subclass, with more than one class", () 
     expect(pools(withTwo(paladin, cleric))).toEqual(own);
   });
 });
+
+describe("the spells the high levels let choose", () => {
+  it("offers one arcanum of each level, cast once without a slot", () => {
+    const arcana = (level: number) =>
+      sheetOf(make("warlock", level))
+        .choices.filter((p) => p.source === "srd52:feature/warlock-mystic-arcanum")
+        .map((p) => p.id);
+    expect(arcana(10)).toEqual([]);
+    expect(arcana(11)).toEqual(["arcanum-6"]);
+    expect(arcana(17)).toEqual(["arcanum-6", "arcanum-7", "arcanum-8", "arcanum-9"]);
+    const c = make("warlock", 17);
+    for (const n of [6, 7, 8, 9]) {
+      const found = choice(c, "warlock-mystic-arcanum", `arcanum-${n}`);
+      expect(found?.options.length).toBeGreaterThan(0);
+      for (const id of found?.options ?? []) {
+        expect(bothIndex.get(id)?.data.level).toBe(n);
+        expect(id.startsWith("srd52:")).toBe(true);
+      }
+      c.selections[found?.key ?? ""] = [found?.options[0] ?? ""];
+    }
+    const granted = sheetOf(c).grantedSpells.map((id) => bothIndex.get(id)?.data.level);
+    expect(granted).toEqual(expect.arrayContaining([6, 7, 8, 9]));
+    // Each is counted once: by its spell when it was picked, by the class table until then.
+    const counters = (kind: string) => sheetOf(c).resources.filter((r) => r.kind === kind).length;
+    const free = () =>
+      sheetOf(c).resources.filter((r) => r.entry === "srd52:feature/warlock-mystic-arcanum").length;
+    expect([counters("mysticArcanum"), free()]).toEqual([0, 4]);
+    c.selections["srd52:feature/warlock-mystic-arcanum/arcanum-7"] = [];
+    expect([counters("mysticArcanum"), free()]).toEqual([1, 3]);
+  });
+
+  it("opens the cleric's, druid's and wizard's lists to the bard's prepared spells from level 10", () => {
+    const pool = (level: number) =>
+      caster(make("bard", level))?.lists.known?.pool ??
+      caster(make("bard", level))?.lists.prepared?.pool ??
+      [];
+    expect(pool(9)).not.toContain("srd52:spell/fireball");
+    expect(pool(10)).toContain("srd52:spell/fireball");
+    expect(pool(10)).toContain("srd52:spell/spirit-guardians");
+    expect(pool(10)).not.toContain("srd52:spell/wish");
+    const cantrips = (level: number) => caster(make("bard", level))?.lists.cantrips?.pool;
+    expect(cantrips(10)).toEqual(cantrips(9));
+  });
+
+  it("offers the wizard the spells to master and to sign", () => {
+    const c = make("wizard", 20);
+    expect(choice(make("wizard", 17), "wizard-spell-mastery", "first")).toBeUndefined();
+    for (const [feature, id, level, choose] of [
+      ["wizard-spell-mastery", "first", 1, 1],
+      ["wizard-spell-mastery", "second", 2, 1],
+      ["wizard-signature-spells", "signature", 3, 2],
+    ] as const) {
+      const found = choice(c, feature, id);
+      expect(found?.choose).toBe(choose);
+      expect(found?.options.every((o) => bothIndex.get(o)?.data.level === level)).toBe(true);
+      expect(found?.options.length).toBeGreaterThan(3);
+    }
+  });
+});

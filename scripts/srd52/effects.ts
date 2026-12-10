@@ -30,6 +30,18 @@ const SKILLS = [
   "survival",
 ];
 
+const pickSpell = (
+  id: string,
+  choose: number,
+  where: Partial<Extract<Effect, { type: "choice" }>>,
+): Effect => ({ type: "choice", id, choose, grants: "spell", from: [], ...where });
+const arcanum = (level: number): Effect =>
+  pickSpell(`arcanum-${level}`, 1, {
+    spellLevel: level,
+    spellClass: "srd52:class/warlock",
+    free: true,
+  });
+
 export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   // Two uses at level 1, three at 4, four at 10 (the Fighter Features table): a short rest gives back one.
   // Using it heals 1d10 plus the Fighter level.
@@ -205,6 +217,46 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
     },
   ],
   "bard-jack-of-all-trades": [{ type: "halfProficiency", round: "down", skillsOnly: true }],
+  // The prepared spells, not the cantrips, can come from these lists too.
+  "bard-magical-secrets": [
+    {
+      type: "spellList",
+      spells: [],
+      classes: ["srd52:class/bard"],
+      fromClasses: ["srd52:class/cleric", "srd52:class/druid", "srd52:class/wizard"],
+      noCantrips: true,
+    },
+  ],
+  // One spell of each level from 6 to 9, cast once between Long Rests without a slot.
+  "warlock-mystic-arcanum": [
+    arcanum(6),
+    ...(
+      [
+        [7, 13],
+        [8, 15],
+        [9, 17],
+      ] as const
+    ).map(
+      ([level, from]): Effect => ({
+        type: "when",
+        requires: `[level:warlock:${from}]`,
+        effects: [arcanum(level)],
+      }),
+    ),
+  ],
+  // At will, at their lowest level. That they are in the spellbook and take an action is for the person to see.
+  "wizard-spell-mastery": [
+    pickSpell("first", 1, { spellLevel: 1, spellClass: "srd52:class/wizard", atWill: true }),
+    pickSpell("second", 1, { spellLevel: 2, spellClass: "srd52:class/wizard", atWill: true }),
+  ],
+  "wizard-signature-spells": [
+    pickSpell("signature", 2, {
+      spellLevel: 3,
+      spellClass: "srd52:class/wizard",
+      free: true,
+      rest: "short",
+    }),
+  ],
   // Always prepared, and the two words of life and death.
   "bard-words-of-creation": [
     { type: "grantSpell", spell: "srd52:spell/power-word-heal" },

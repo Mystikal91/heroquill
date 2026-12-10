@@ -1581,13 +1581,14 @@ Gives a spell. By default it is always prepared and does not count against the s
 
 #### `spellList`
 
-Adds spells to a spell list the character picks from (a warlock patron's expanded list, Divine Soul's Divine Magic). They are offered, never given: the person still spends a pick on them, within the levels the class can cast. `spells` are the spells added; `classes` are the casting classes whose list grows (every class the character casts with when absent); `fromClasses` adds every spell on the list of those classes.
+Adds spells to a spell list the character picks from (a warlock patron's expanded list, Divine Soul's Divine Magic). They are offered, never given: the person still spends a pick on them, within the levels the class can cast. `spells` are the spells added; `classes` are the casting classes whose list grows (every class the character casts with when absent); `fromClasses` adds every spell on the list of those classes; `noCantrips` leaves the cantrips out.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `spells` | list of entry id | **yes** |  |
 | `classes` | list of entry id | no |  |
 | `fromClasses` | list of entry id | no |  |
+| `noCantrips` | boolean | no |  |
 
 #### `spellbookSchool`
 
