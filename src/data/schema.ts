@@ -369,12 +369,14 @@ export const PlainEffectSchema = v.variant("type", [
   }),
   /**
    * Half the proficiency bonus on ability checks that do not use it (Jack of All Trades,
-   * Remarkable Athlete): all abilities, or just those listed.
+   * Remarkable Athlete): all abilities, or just those listed. `skillsOnly` is the 2024 Jack of All Trades: only
+   * the checks that use a skill, so not initiative.
    */
   v.object({
     type: v.literal("halfProficiency"),
     round: v.picklist(["down", "up"]),
     abilities: v.optional(v.array(AbilitySchema)),
+    skillsOnly: v.optional(v.boolean()),
   }),
   /**
    * Armor class without body armor: `base` + Dexterity + the abilities in `add`. Barbarian and

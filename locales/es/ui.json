@@ -3105,5 +3105,6 @@
   "packs.incompleteAsk": "Algunos archivos no se descargaron. Sin ellos al paquete le faltaría contenido y tus personajes podrían perder lo que usan de él. Es mejor intentarlo más tarde.",
   "packs.incompleteGo": "Continuar de todos modos",
   "play.restChipAllDice": "Todos los dados de golpe",
-  "fx.f.shortRegain": "Vuelven tras un descanso corto"
+  "fx.f.shortRegain": "Vuelven tras un descanso corto",
+  "fx.f.skillsOnly": "Solo pruebas con una habilidad"
 }

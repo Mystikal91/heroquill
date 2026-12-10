@@ -126,7 +126,7 @@ const NOTES: Record<EffectType, string> = {
   damageReduction:
     'A flat amount taken off a hit (Heavy Armor Master: 3, or the proficiency bonus). `value` is the amount and `plus: "proficiency"` adds the proficiency bonus; `damage` lists the kinds it covers (every kind when absent); `when` is what the character must wear (`heavyArmor`, `wearingArmor`...); `note` is a condition in words, such as "nonmagical attacks". The sheet and the Play screen list it with the resistances, immunities and vulnerabilities; the person does the sum, nothing is taken off by itself.',
   halfProficiency:
-    "Half the proficiency bonus on ability checks that do not use it (Jack of All Trades): every ability, or only those in `abilities`. `round` is `down` or `up`.",
+    "Half the proficiency bonus on ability checks that do not use it (Jack of All Trades): every ability, or only those in `abilities`; with `skillsOnly` only the checks that use a skill, so not initiative (the 2024 rule). `round` is `down` or `up`.",
   unarmoredDefense:
     "Armor class without body armor: `base` + Dexterity + the abilities in `add`. `shield` says whether a shield may be carried; `noDex` leaves Dexterity out (a fixed natural armor).",
   weaponMastery:

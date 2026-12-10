@@ -3105,5 +3105,6 @@
   "packs.incompleteAsk": "Certains fichiers n'ont pas pu être téléchargés. Sans eux, il manquerait du contenu au pack et vos personnages pourraient perdre ce qu'ils en utilisent. Mieux vaut réessayer plus tard.",
   "packs.incompleteGo": "Continuer quand même",
   "play.restChipAllDice": "Tous les dés de vie",
-  "fx.f.shortRegain": "Récupérés au repos court"
+  "fx.f.shortRegain": "Récupérés au repos court",
+  "fx.f.skillsOnly": "Seulement les tests avec une compétence"
 }

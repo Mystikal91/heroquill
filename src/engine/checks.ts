@@ -6,6 +6,8 @@ import { OVERRIDE, type Overrides, numberOverride } from "./overrides";
 export interface HalfProficiency {
   round: "down" | "up";
   abilities?: Ability[];
+  /** Only the checks that use a skill (the 2024 Jack of All Trades), so not initiative. */
+  skillsOnly?: boolean;
 }
 
 /** What half proficiency adds to a check of this ability: the best of the features that apply. */

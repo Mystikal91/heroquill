@@ -3105,5 +3105,6 @@
   "packs.incompleteAsk": "Einige Dateien konnten nicht heruntergeladen werden. Ohne sie würden dem Paket Inhalte fehlen, und deine Charaktere könnten verlieren, was sie daraus verwenden. Besser später noch einmal versuchen.",
   "packs.incompleteGo": "Trotzdem fortfahren",
   "play.restChipAllDice": "Alle Trefferwürfel",
-  "fx.f.shortRegain": "Zurück nach kurzer Rast"
+  "fx.f.shortRegain": "Zurück nach kurzer Rast",
+  "fx.f.skillsOnly": "Nur Proben mit einer Fertigkeit"
 }

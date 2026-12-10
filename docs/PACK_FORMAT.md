@@ -1767,12 +1767,13 @@ A flat amount taken off a hit (Heavy Armor Master: 3, or the proficiency bonus).
 
 #### `halfProficiency`
 
-Half the proficiency bonus on ability checks that do not use it (Jack of All Trades): every ability, or only those in `abilities`. `round` is `down` or `up`.
+Half the proficiency bonus on ability checks that do not use it (Jack of All Trades): every ability, or only those in `abilities`; with `skillsOnly` only the checks that use a skill, so not initiative (the 2024 rule). `round` is `down` or `up`.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `round` | `down` or `up` | **yes** |  |
 | `abilities` | list of `str` or `dex` or `con` or `int` or `wis` or `cha` | no |  |
+| `skillsOnly` | boolean | no |  |
 
 #### `unarmoredDefense`
 

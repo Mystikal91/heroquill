@@ -566,7 +566,13 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
   }
   const halves = effects.flatMap((e) =>
     e.type === "halfProficiency"
-      ? [{ round: e.round, ...(e.abilities && { abilities: e.abilities }) }]
+      ? [
+          {
+            round: e.round,
+            ...(e.abilities && { abilities: e.abilities }),
+            ...(e.skillsOnly && { skillsOnly: true }),
+          },
+        ]
       : [],
   );
 
@@ -707,7 +713,13 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
       8 + proficiencyBonus + Math.max(abilities.str.modifier, abilities.dex.modifier),
     initiative:
       forced("initiative") ??
-      abilities.dex.modifier + halfBonus(halves, "dex", proficiencyBonus) + total(initiativeMods),
+      abilities.dex.modifier +
+        halfBonus(
+          halves.filter((h) => !h.skillsOnly),
+          "dex",
+          proficiencyBonus,
+        ) +
+        total(initiativeMods),
     bonuses,
     ...(speed !== undefined && { speed }),
     ...(size !== undefined && { size }),

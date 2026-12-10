@@ -27,6 +27,19 @@ const choice = (c: Character, feature: string, id: string) =>
 const caster = (c: Character) => sheetOf(c).spellcasters[0];
 const CASTERS = ["bard", "cleric", "druid", "sorcerer", "warlock", "wizard"] as const;
 
+describe("Jack of All Trades", () => {
+  it("counts in 2024 for the skills, not for initiative, as it does in 2014", () => {
+    // Dexterity 14 (+2); level 5, half of the proficiency bonus +3 is 1.
+    const now = sheetOf(make("bard", 5));
+    expect(now.initiative).toBe(2);
+    expect(now.skills.find((s) => s.id === "srd52:skill/stealth")?.bonus).toBe(3);
+    const old = createCharacter("srd51");
+    old.classes = [{ classId: "srd51:class/bard", level: 5 }];
+    old.abilityBase = { str: 10, dex: 14, con: 14, int: 12, wis: 12, cha: 16 };
+    expect(deriveSheet(old, bothIndex).initiative).toBe(3);
+  });
+});
+
 describe("the six 2024 casters, level by level", () => {
   it("derive a sheet at every level with the cantrips, slots and prepared spells of their table", () => {
     for (const slug of CASTERS) {

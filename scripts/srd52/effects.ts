@@ -204,7 +204,7 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
       ],
     },
   ],
-  "bard-jack-of-all-trades": [{ type: "halfProficiency", round: "down" }],
+  "bard-jack-of-all-trades": [{ type: "halfProficiency", round: "down", skillsOnly: true }],
   // Always prepared, and the two words of life and death.
   "bard-words-of-creation": [
     { type: "grantSpell", spell: "srd52:spell/power-word-heal" },

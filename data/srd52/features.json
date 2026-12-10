@@ -385,7 +385,8 @@
       "effects": [
         {
           "type": "halfProficiency",
-          "round": "down"
+          "round": "down",
+          "skillsOnly": true
         }
       ],
       "data": {
