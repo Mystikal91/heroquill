@@ -195,6 +195,9 @@ function grantEffect(choice: ChoiceEffect, option: string): Effect {
   }
 }
 
+/** Walks without an end come only from requirements that contradict one another; a chain is settled long before. */
+const MAX_PASSES = 16;
+
 /**
  * Walks the effects of the given entries. Traits are followed into their own effects (each
  * once), and choices are resolved against the character's selections, so a picked option
@@ -211,7 +214,7 @@ export function collectEffects(entries: Entry[], input: Input, alsoHeld: string[
     const next = new Set([...alsoHeld, ...walk.seen]);
     const settled =
       !walk.gated ||
-      pass >= 4 ||
+      pass >= MAX_PASSES ||
       (next.size === held.size && [...next].every((id) => held.has(id)));
     if (settled) {
       input.warnings.push(...warnings);

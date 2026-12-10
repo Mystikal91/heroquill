@@ -116,6 +116,27 @@ describe("effects behind a requirement", () => {
     expect(bonuses(race, viaTrait)).toEqual(["int1"]);
   });
 
+  it("follow a chain of requirements to its end", () => {
+    const links = Array.from(
+      { length: 8 },
+      (_, n): Effect => ({
+        type: "when",
+        requires: `LINK_${n}`,
+        effects: [{ type: "flag", id: `LINK_${n + 1}` }],
+      }),
+    );
+    const chain = entry("test:trait/chain", "trait", [
+      ...links,
+      { type: "flag", id: "LINK_0" },
+      {
+        type: "when",
+        requires: "LINK_8",
+        effects: [{ type: "abilityBonus", ability: "wis", value: 1 }],
+      },
+    ]);
+    expect(bonuses(chain)).toEqual(["wis1"]);
+  });
+
   it("see the class of the character", () => {
     const none = collectEffects([forFighters], { index, selections: {}, warnings: [] });
     expect(none.effects).toEqual([]);
