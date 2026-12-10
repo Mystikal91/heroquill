@@ -49,7 +49,7 @@ import {
   updateEncounter,
 } from "./dm";
 import { onlineSettings } from "./dmSettings";
-import { openTable } from "./table";
+import { closeTable, openTable, tableCode } from "./table";
 import { takeUndo, undoOffer } from "./undo";
 
 const dmLine = () =>
@@ -291,6 +291,21 @@ describe("what the DM's screen sends to the players", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(await saved()).toBeDefined();
     dmLine().options.onState("online");
+  });
+
+  it("does not call the table closed when the room could not hear it", async () => {
+    dmLine().open = false;
+    expect(await closeTable(first)).toBe(false);
+    expect(await dbGet("meta", `table:${first}`)).toBeDefined();
+    expect(tableCode.value).toBeDefined();
+    dmLine().open = true;
+    // A dead line that still looks alive: the room does not answer.
+    vi.useFakeTimers();
+    const closing = closeTable(first);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await closing).toBe(false);
+    vi.useRealTimers();
+    expect(await dbGet("meta", `table:${first}`)).toBeDefined();
   });
 
   describe("the initiative of a player", () => {

@@ -487,6 +487,11 @@ export function TableDrawer() {
   const state = tableState.value;
   const view = tableView.value;
   const [copied, setCopied] = useState(false);
+  const [closeFailed, setCloseFailed] = useState(false);
+  // It is said until the line is back or the panel is closed.
+  useEffect(() => {
+    if (!open || state === "online") setCloseFailed(false);
+  }, [open, state]);
   useEffect(() => {
     const node = dialog.current;
     if (!node) return;
@@ -626,11 +631,16 @@ export function TableDrawer() {
                         confirm: ui("dm.table.close"),
                         cancel: ui("confirm.cancel"),
                       });
-                      if (ok) await closeTable(camp.id);
+                      if (ok) setCloseFailed(!(await closeTable(camp.id)));
                     }}
                   >
                     {ui("dm.table.close")}
                   </button>
+                  {closeFailed && (
+                    <p class="muted" role="alert">
+                      {ui("dm.table.closeFailed")}
+                    </p>
+                  )}
                 </>
               ) : activity.length === 0 ? (
                 <p class="muted">{ui("dm.table.quiet")}</p>

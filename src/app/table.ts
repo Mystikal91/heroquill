@@ -157,15 +157,27 @@ export async function openTable(campaignId: string) {
   connect(campaignId, saved);
 }
 
-/** Closes the table for everyone: the room is deleted and the players are told. */
-export async function closeTable(campaignId: string) {
+/** How long the room has to say that it closed. */
+const CLOSE_WAIT_MS = 4_000;
+
+/** Closes the table for everyone: the room is deleted and the players are told. False when the room could not hear it. */
+export async function closeTable(campaignId: string): Promise<boolean> {
   if (owner === campaignId) {
-    link?.send({ t: "close" });
-    // Give the message a moment to leave before the line is shut.
-    await new Promise((r) => setTimeout(r, 150));
+    // The way back to the room is kept: without it nobody could close it any more.
+    if (!link?.send({ t: "close" })) return false;
+    // The room answers by shutting the line. A line that is dead already looks alive for a while: no answer.
+    const until = Date.now() + CLOSE_WAIT_MS;
+    const shut = () => tableState.value === "ended" && isFinal(tableBye.value);
+    while (owner === campaignId && !shut()) {
+      if (Date.now() >= until) return false;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    // Another campaign was opened meanwhile: its table is not this one.
+    if (owner !== campaignId) return true;
     stop();
   }
   await dbDelete("meta", key(campaignId));
+  return true;
 }
 
 /** Sends a player away: their seat is gone and the room turns their token down. */
