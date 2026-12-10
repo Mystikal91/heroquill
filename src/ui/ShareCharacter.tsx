@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import qrcode from "qrcode-generator";
 import { character } from "../app/store";
+import { userPacks } from "../app/userPacks";
 import { ui } from "../i18n/ui";
+import { packsUsedBy } from "../storage/carried";
 import { QR_MAX_BYTES, shareUrl } from "../storage/share";
 
 function qrSvg(text: string): string | undefined {
@@ -33,6 +35,7 @@ export function ShareCharacter() {
     };
   }, []);
 
+  const missing = packsUsedBy(character.value, userPacks.value);
   const svg = url ? qrSvg(url) : undefined;
   const copy = async () => {
     try {
@@ -47,6 +50,9 @@ export function ShareCharacter() {
   return (
     <>
       <p class="muted">{ui("share.intro")}</p>
+      {missing.length > 0 && (
+        <p class="note">{ui("share.packs", { packs: missing.map((p) => p.name).join(", ") })}</p>
+      )}
       <label class="field">
         <span>{ui("share.link")}</span>
         <input

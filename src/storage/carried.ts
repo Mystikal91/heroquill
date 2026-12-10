@@ -8,18 +8,29 @@ import { type UserPackRecord, parseUserPack, withoutRestricted } from "./packs";
  */
 export function homebrewUsedBy(character: Character, packs: UserPackRecord[]): UserPackRecord[] {
   const own = packs.filter((p) => p.origin === "homebrew");
+  // What was copied from imported content stays on this device, as the imported packs do.
+  return usedAmong(character, own).map(withoutRestricted);
+}
+
+/** The packs of a list that a character refers to, and the ones of it that those need in turn. */
+function usedAmong(character: Character, packs: UserPackRecord[]): UserPackRecord[] {
   const used = new Map<string, UserPackRecord>();
   const pending = [JSON.stringify(character)];
   while (pending.length > 0) {
     const text = pending.pop() ?? "";
-    for (const pack of own) {
+    for (const pack of packs) {
       if (used.has(pack.id) || !text.includes(`"${pack.id}:`)) continue;
       used.set(pack.id, pack);
       pending.push(JSON.stringify(pack.pack.entries));
     }
   }
-  // What was copied from imported content stays on this device, as the imported packs do.
-  return [...used.values()].map(withoutRestricted);
+  return [...used.values()];
+}
+
+/** The packs a character refers to that the app does not have of its own, homebrew or imported: a link carries none of them. */
+export function packsUsedBy(character: Character, packs: UserPackRecord[]): UserPackRecord[] {
+  const text = JSON.stringify(character);
+  return packs.filter((p) => p.origin !== "edits" && text.includes(`"${p.id}:`));
 }
 
 /** Reads the packs that came with a character file; the ones that cannot be read are left out. */

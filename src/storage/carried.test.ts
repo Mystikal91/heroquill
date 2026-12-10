@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCharacter } from "../engine/character";
-import { carriedPacks, homebrewUsedBy, mergeCarried } from "./carried";
+import { carriedPacks, homebrewUsedBy, mergeCarried, packsUsedBy } from "./carried";
 import type { UserPackRecord } from "./packs";
 import { parseImportFile, serializeCharacter } from "./transfer";
 
@@ -35,6 +35,18 @@ describe("the homebrew a character uses", () => {
       prepared: [],
     };
     expect(homebrewUsedBy(c, [spells, other, aurora]).map((p) => p.id)).toEqual(["hbmyspells"]);
+  });
+
+  it("tells every pack a link would leave out, the ones from Aurora too", () => {
+    const c = createCharacter("srd51");
+    c.spells["srd51:class/wizard"] = {
+      cantrips: [],
+      known: ["hbmyspells:spell/dust", "impx:spell/glimmer"],
+      prepared: [],
+    };
+    const ids = packsUsedBy(c, [spells, other, aurora]).map((p) => p.id);
+    expect(ids).toEqual(["hbmyspells", "impx"]);
+    expect(packsUsedBy(createCharacter("srd51"), [spells, other, aurora])).toEqual([]);
   });
 
   it("follows a pack that needs another", () => {
