@@ -28,6 +28,19 @@ describe("what the base classes give that changes a number", () => {
     expect(over.warnings.some((w) => w.code === "abilityTooHigh")).toBe(true);
   });
 
+  it("the sorcerer's Sorcerous Restoration gives back 4 points on a short rest, at the 20th level", () => {
+    const points = (level: number) =>
+      sheetOf(make("sorcerer", level)).resources.find((r) => r.kind === "sorceryPoints");
+    expect(points(19)?.shortRegain).toBeUndefined();
+    expect(points(20)).toMatchObject({ max: 20, recovery: "long", shortRegain: 4 });
+    // It is not a use to tick off of its own.
+    expect(
+      sheetOf(make("sorcerer", 20)).resources.some(
+        (r) => r.entry === "srd51:feature/sorcerous-restoration",
+      ),
+    ).toBe(false);
+  });
+
   it("the rogue's Slippery Mind adds proficiency in Wisdom saves at the 15th level", () => {
     expect(sheetOf(make("rogue", 14, { wis: 14 })).saves.wis.proficient).toBe(false);
     const s = sheetOf(make("rogue", 15, { wis: 14 }));

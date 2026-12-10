@@ -5883,13 +5883,7 @@
     {
       "id": "srd51:feature/sorcerous-restoration",
       "kind": "feature",
-      "effects": [
-        {
-          "type": "uses",
-          "term": 1,
-          "recharge": "long"
-        }
-      ],
+      "effects": [],
       "data": {
         "class": "srd51:class/sorcerer",
         "level": 20

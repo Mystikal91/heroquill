@@ -198,6 +198,8 @@ export function classResources(input: Input): {
       add("sorceryPoints", num("sorceryPoints"), "long", {
         pool: true,
         covers: "^(sorcerer-)?font-of-magic$",
+        // Sorcerous Restoration of 2014: at the 20th level a short rest gives back 4 points.
+        ...(level >= 20 && input.ruleset === "srd51" && { shortRegain: 4 }),
       });
       break;
     case "warlock": {

@@ -140,7 +140,6 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   "feature/paladin-extra-attack": [{ type: "extraAttack", attacks: 2 }],
   "feature/ranger-extra-attack": [{ type: "extraAttack", attacks: 2 }],
   "feature/stroke-of-luck": uses("short", 1),
-  "feature/sorcerous-restoration": uses("long", 1),
   "feature/divine-intervention": uses("long", 1),
   "feature/dark-ones-own-luck": uses("short", 1),
   "feature/hurl-through-hell": uses("long", 1),
