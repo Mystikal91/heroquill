@@ -161,7 +161,12 @@ export function deriveClasses(input: ClassesInput): ClassesResult {
       const kind = subCasting && cast !== data ? subCasting.kind : casterKind(cl.classId, data);
       // A class with no slots has nothing to add to the slots that classes share.
       if (kind && !slotless && castRow?.spellSlots)
-        casterInputs.push({ kind, level: cl.level, ownSlots: castRow.spellSlots });
+        casterInputs.push({
+          kind,
+          level: cl.level,
+          ownSlots: castRow.spellSlots,
+          roundUp: cast.spellcasting.startsAtLevel <= 1,
+        });
       const limitKey = cast.spellcasting.limit;
       const limit = limitKey ? castRow?.classSpecific?.[limitKey] : undefined;
       const ability = cast.spellcasting.ability;

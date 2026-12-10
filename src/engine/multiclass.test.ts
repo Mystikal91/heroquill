@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { Entry } from "../data/schema";
 import { srd51Index as index } from "../test/srd51";
+import { bothIndex } from "../test/srd52";
 import { createCharacter } from "./character";
 import { deriveSheet } from "./derive";
 import { MULTICLASS_SLOTS, casterLevel, slotPools } from "./multiclass";
@@ -78,6 +80,70 @@ describe("multiclass spell slots", () => {
     const sheet = deriveSheet(multiclass([{ id: "fighter", level: 4 }]), index);
     expect(sheet.spellcasters).toEqual([]);
     expect(sheet.spellSlots.every((n) => n === 0)).toBe(true);
+  });
+});
+
+describe("half casters, by edition", () => {
+  const slotsOf = (edition: "srd51" | "srd52", classes: [string, number][], packs = bothIndex) => {
+    const c = createCharacter(edition);
+    c.classes = classes.map(([id, level]) => ({ classId: `${edition}:class/${id}`, level }));
+    c.abilityBase = { str: 14, dex: 14, con: 14, int: 14, wis: 14, cha: 14 };
+    const slots = deriveSheet(c, packs).spellSlots;
+    return slots.slice(0, slots.findLastIndex((n) => n > 0) + 1);
+  };
+
+  it("count half of their levels, rounded down in 2014 and up in 2024", () => {
+    // 2014: 2 + 1 = caster level 3. 2024: 3 + 1 = caster level 4.
+    const paladin: [string, number][] = [
+      ["paladin", 5],
+      ["sorcerer", 1],
+    ];
+    expect(slotsOf("srd51", paladin)).toEqual([4, 2]);
+    expect(slotsOf("srd52", paladin)).toEqual([4, 3]);
+    // The example of the 2024 book: a Ranger 4 / Sorcerer 3 counts as a level 5 character.
+    const ranger: [string, number][] = [
+      ["ranger", 4],
+      ["sorcerer", 3],
+    ];
+    expect(slotsOf("srd52", ranger)).toEqual([4, 3, 2]);
+    // A single level counts in 2024, and in 2014 it does not (the class casts from level 2).
+    const one: [string, number][] = [
+      ["paladin", 1],
+      ["wizard", 2],
+    ];
+    expect(slotsOf("srd52", one)).toEqual([4, 2]);
+    expect(slotsOf("srd51", one)).toEqual([3]);
+  });
+
+  it("keep their own table when they are the only casting class (2024)", () => {
+    expect(
+      slotsOf("srd52", [
+        ["paladin", 5],
+        ["fighter", 2],
+      ]),
+    ).toEqual([4, 2]);
+  });
+
+  it("a 2014 half caster that casts from level 1 (the Artificer) is no full caster, and rounds up", () => {
+    const ranger = bothIndex.get("srd51:class/ranger") as Entry;
+    const data = structuredClone(ranger.data) as {
+      spellcasting: { startsAtLevel: number };
+      levels: { level: number; spellSlots?: number[] }[];
+    };
+    data.spellcasting.startsAtLevel = 1;
+    for (const l of data.levels) if (l.level === 1) l.spellSlots = [2, 0, 0, 0, 0, 0, 0, 0, 0];
+    const packs = new Map(bothIndex).set("srd51:class/ranger", { ...ranger, data });
+    // 3 + 1 = caster level 4.
+    expect(
+      slotsOf(
+        "srd51",
+        [
+          ["ranger", 5],
+          ["wizard", 1],
+        ],
+        packs,
+      ),
+    ).toEqual([4, 3]);
   });
 });
 
