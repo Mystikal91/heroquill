@@ -5,7 +5,7 @@ import { loadContent } from "../content/browser";
 import { createCharacter } from "../engine/character";
 import { currentHp } from "../engine/play";
 import type { LinkOptions } from "../relay/client";
-import type { ClientMessage, Proposal, ServerMessage } from "../relay/protocol";
+import type { ByeReason, ClientMessage, Proposal, ServerMessage } from "../relay/protocol";
 
 const line = vi.hoisted(() => ({ options: undefined as unknown, sent: [] as unknown[], up: true }));
 
@@ -84,6 +84,21 @@ describe("the player's side of the table", () => {
     expect(answers().filter((m) => m.t === "answer" && m.id === id).length).toBeGreaterThan(0);
     const max = sheet.value?.hitPoints.max ?? 0;
     expect(currentHp(character.value.play, max)).toBe(max - 4);
+  });
+
+  it("keeps the seat when another tab takes it, and drops it when the table is closed", () => {
+    const end = (bye: ByeReason) => (line.options as LinkOptions).onState("ended", bye);
+    const seat = () => JSON.parse(localStorage.getItem("playerTable") ?? "null")?.seat;
+    end("replaced");
+    expect(seat()).toBe("p1");
+    // The other tab is at another table now.
+    localStorage.setItem("playerTable", JSON.stringify({ code: "GHJKMN", seat: "p4" }));
+    end("closed");
+    expect(seat()).toBe("p4");
+    joinTable("ABCDEF");
+    welcome();
+    end("closed");
+    expect(seat()).toBeUndefined();
   });
 
   it("waits for the DM to be there", async () => {

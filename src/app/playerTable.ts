@@ -23,6 +23,7 @@ import {
   type Proposal,
   type ServerMessage,
   type TrackerView,
+  isFinal,
   normaliseCode,
 } from "../relay/protocol";
 import { damageName } from "../ui/damageName";
@@ -358,8 +359,15 @@ function connect(saved: Saved) {
         playerBye.value = bye;
         stopWatching?.();
         stopWatching = undefined;
-        write(undefined);
-        if (bye !== "replaced") closeOutbox();
+        // The seat is kept when it can still be taken up again; another tab may be the one that has it now.
+        if (isFinal(bye)) {
+          // Another tab can be at another table: its seat and its answers are not this one's.
+          const other = read();
+          if (!other || other.code === saved.code) {
+            write(undefined);
+            closeOutbox();
+          }
+        }
       }
     },
     onMessage: (msg) => onMessage(saved, msg),
