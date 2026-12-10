@@ -1524,7 +1524,7 @@
   "choice.needScore": "{ability} {n}",
   "play.magicWeapon": "Arma magica",
   "play.magicWeaponBonus": "Arma magica +{n}",
-  "play.magicWeaponHint": "L’incantesimo Arma magica è su quest’arma: è magica e ha il bonus ad attacco e danni che dà il livello dello slot (+1 dal 2° livello, +2 dal 4°, +3 dal 6°). Un riposo lo termina.",
+  "play.magicWeaponHint": "L’incantesimo Arma magica è su quest’arma: è magica e ha il bonus ad attacco e danni che dà il livello dello slot (+1 dal 2° livello, +2 dal 4°, +3 dal 6°; nelle regole 2024 +2 dal 3°). Un riposo lo termina.",
   "play.damageResistant": "Resistente",
   "play.damageVulnerable": "Vulnerabile",
   "play.conditionRounds": "Round rimasti",

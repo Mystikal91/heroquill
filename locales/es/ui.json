@@ -1524,7 +1524,7 @@
   "choice.needScore": "{ability} {n}",
   "play.magicWeapon": "Arma mágica",
   "play.magicWeaponBonus": "Arma mágica +{n}",
-  "play.magicWeaponHint": "El conjuro Arma mágica está en esta arma: es mágica y tiene el bonificador al ataque y al daño que da el nivel del espacio (+1 desde el nivel 2, +2 desde el 4, +3 desde el 6). Un descanso lo termina.",
+  "play.magicWeaponHint": "El conjuro Arma mágica está en esta arma: es mágica y tiene el bonificador al ataque y al daño que da el nivel del espacio (+1 desde el nivel 2, +2 desde el 4, +3 desde el 6; con las reglas de 2024, +2 desde el 3). Un descanso lo termina.",
   "play.damageResistant": "Resistente",
   "play.damageVulnerable": "Vulnerable",
   "play.conditionRounds": "Asaltos restantes",

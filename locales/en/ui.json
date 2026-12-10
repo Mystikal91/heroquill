@@ -1524,7 +1524,7 @@
   "choice.needScore": "{ability} {n}",
   "play.magicWeapon": "Magic weapon",
   "play.magicWeaponBonus": "Magic weapon +{n}",
-  "play.magicWeaponHint": "The spell Magic Weapon is on this weapon: it is magical and has the bonus to attack and damage that the level of the slot gives (+1 from the 2nd level, +2 from the 4th, +3 from the 6th). A rest ends it.",
+  "play.magicWeaponHint": "The spell Magic Weapon is on this weapon: it is magical and has the bonus to attack and damage that the level of the slot gives (+1 from the 2nd level, +2 from the 4th, +3 from the 6th; in the 2024 rules +2 from the 3rd). A rest ends it.",
   "play.damageResistant": "Resistant",
   "play.damageVulnerable": "Vulnerable",
   "play.conditionRounds": "Rounds left",

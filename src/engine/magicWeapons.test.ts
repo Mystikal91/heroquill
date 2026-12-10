@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Effect, Entry } from "../data/schema";
 import { srd51Index } from "../test/srd51";
+import { bothIndex } from "../test/srd52";
 import { type InventoryItem, createCharacter } from "./character";
 import { createPlayState } from "./character";
 import { deriveSheet } from "./derive";
@@ -252,6 +253,17 @@ describe("the spell Magic Weapon, in Play", () => {
   it("is offered to a character who has the spell, and to nobody else", () => {
     expect(of(paladin(), sword)?.canMagicWeapon).toBe(true);
     expect(of(paladin(undefined, false), sword)?.canMagicWeapon).toBeUndefined();
+  });
+
+  it("is offered to a 2024 character who has it prepared", () => {
+    const c = createCharacter("srd52");
+    c.classes = [{ classId: "srd52:class/paladin", level: 5 }];
+    c.abilityBase = { str: 16, dex: 10, con: 10, int: 10, wis: 10, cha: 14 };
+    c.inventory = [{ itemId: "srd52:item/longsword", quantity: 1, equipped: true }];
+    const prepared = ["srd52:spell/magic-weapon"];
+    expect(deriveSheet(c, bothIndex).attacks[0]?.canMagicWeapon).toBeUndefined();
+    c.spells["srd52:class/paladin"] = { cantrips: [], known: [], prepared };
+    expect(deriveSheet(c, bothIndex).attacks[0]?.canMagicWeapon).toBe(true);
   });
 
   it("is ended by any rest, and is kept between 1 and 3", () => {

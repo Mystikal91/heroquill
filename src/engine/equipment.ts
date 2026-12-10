@@ -263,16 +263,16 @@ function shillelaghDice(dice: string): string {
 }
 
 /** The spell that gives a weapon a bonus for an hour, which the character casts on a weapon in Play. */
-export const MAGIC_WEAPON_SPELL = "srd51:spell/magic-weapon";
+const MAGIC_WEAPON_SPELL = /^srd5[12]:spell\/magic-weapon$/;
 
-/** Whether the character has the spell: picked, prepared or granted. */
-function knowsSpell(ctx: Context, spell: string): boolean {
+/** Whether the character has the spell, of either edition: picked, prepared or granted. */
+function knowsSpell(ctx: Context, spell: RegExp): boolean {
   return (
     Object.values(ctx.character.spells).some((l) =>
-      [...l.cantrips, ...l.known, ...l.prepared].includes(spell),
+      [...l.cantrips, ...l.known, ...l.prepared].some((id) => spell.test(id)),
     ) ||
-    ctx.alwaysPrepared.includes(spell) ||
-    ctx.sourced.some(({ effect }) => effect.type === "grantSpell" && effect.spell === spell)
+    ctx.alwaysPrepared.some((id) => spell.test(id)) ||
+    ctx.sourced.some(({ effect }) => effect.type === "grantSpell" && spell.test(effect.spell))
   );
 }
 

@@ -1524,7 +1524,7 @@
   "choice.needScore": "{ability} {n}",
   "play.magicWeapon": "Arme magique",
   "play.magicWeaponBonus": "Arme magique +{n}",
-  "play.magicWeaponHint": "Le sort Arme magique est sur cette arme : elle est magique et a le bonus à l’attaque et aux dégâts que donne le niveau de l’emplacement (+1 dès le niveau 2, +2 dès le 4, +3 dès le 6). Un repos y met fin.",
+  "play.magicWeaponHint": "Le sort Arme magique est sur cette arme : elle est magique et a le bonus à l’attaque et aux dégâts que donne le niveau de l’emplacement (+1 dès le niveau 2, +2 dès le 4, +3 dès le 6 ; avec les règles 2024, +2 dès le 3). Un repos y met fin.",
   "play.damageResistant": "Résistant",
   "play.damageVulnerable": "Vulnérable",
   "play.conditionRounds": "Rounds restants",
