@@ -305,6 +305,11 @@ export const PlainEffectSchema = v.variant("type", [
   }),
   /** The number of items a character can be attuned to at once, when it is more than three (Artificer). */
   v.object({ type: v.literal("attunementMax"), value: v.pipe(v.number(), v.integer(), v.minValue(3)) }),
+  /** The carrying capacity is multiplied (Powerful Build counts as one size larger: twice). */
+  v.object({
+    type: v.literal("carryingCapacity"),
+    value: v.pipe(v.number(), v.integer(), v.minValue(2), v.maxValue(8)),
+  }),
   /** Double proficiency bonus on a skill the character is proficient in. */
   v.object({ type: v.literal("expertise"), skill: v.string() }),
   /**

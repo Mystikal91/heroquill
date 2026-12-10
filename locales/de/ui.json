@@ -3114,5 +3114,7 @@
   "fx.f.countsAsKnown": "Zählt zu den bekannten Zaubern",
   "dm.area.doneOthers": "Flächenschaden an {n} verteilt. Die Spieler am Tisch nehmen ihren auf dem eigenen Bogen.",
   "dm.table.closeFailed": "Der Tisch konnte nicht geschlossen werden, weil die Verbindung unterbrochen ist. Versuch es noch einmal, wenn sie wieder da ist.",
-  "dm.table.reconnect": "Neu verbinden"
+  "dm.table.reconnect": "Neu verbinden",
+  "fx.carryingCapacity": "Multiplikator der Traglast",
+  "fxhelp.carryingCapacity": "Die Traglast wird multipliziert (2 für ein Merkmal, das als eine Größenkategorie größer zählt)."
 }

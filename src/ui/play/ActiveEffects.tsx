@@ -64,6 +64,8 @@ export function effectLine(effect: Effect): string {
       return `${ui("fx.armorClassFloor")}: ${effect.value}`;
     case "speedMultiplier":
       return `${ui("fx.speedMultiplier")}: \u00d7${effect.value}`;
+    case "carryingCapacity":
+      return `${ui("fx.carryingCapacity")}: \u00d7${effect.value}`;
     case "rollDie":
       return `${ui("fx.rollDie")}: d${effect.die} (${effect.on.map(optionLabel).join(", ")})`;
     default:

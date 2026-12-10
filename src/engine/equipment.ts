@@ -87,7 +87,7 @@ export interface ArmorClassResult {
 export interface LoadResult {
   /** Carried weight in pounds. */
   carried: number;
-  /** Carrying capacity in pounds: Strength score x 15. */
+  /** Carrying capacity in pounds: Strength score x 15, more with some traits (Powerful Build). */
   capacity: number;
 }
 
@@ -494,7 +494,12 @@ function deriveLoad(ctx: Context): LoadResult {
     carried += ((itemData(entry).weight ?? 0) * item.quantity) / bundleSizeOf(entry);
   }
   carried += coinWeight(ctx.character.coins);
-  return { carried, capacity: ctx.abilities.str.score * 15 };
+  const factor = ctx.sourced.reduce(
+    (product, { effect }) =>
+      effect.type === "carryingCapacity" ? product * effect.value : product,
+    1,
+  );
+  return { carried, capacity: ctx.abilities.str.score * 15 * factor };
 }
 
 /** The average of a die written `2d6`, to tell the bigger of two. */

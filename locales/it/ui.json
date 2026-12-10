@@ -3114,5 +3114,7 @@
   "fx.f.countsAsKnown": "Conta fra gli incantesimi conosciuti",
   "dm.area.doneOthers": "Danno ad area inflitto a {n}. I giocatori al tavolo prendono il loro sulla propria scheda.",
   "dm.table.closeFailed": "Non è stato possibile chiudere il tavolo, perché la connessione è caduta. Riprova quando torna.",
-  "dm.table.reconnect": "Ricollegati"
+  "dm.table.reconnect": "Ricollegati",
+  "fx.carryingCapacity": "Moltiplicatore della capacità di trasporto",
+  "fxhelp.carryingCapacity": "La capacità di trasporto viene moltiplicata (2 per un tratto che conta come una taglia più grande)."
 }

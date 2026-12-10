@@ -346,3 +346,14 @@ describe("the spellcasting ability of the 2024 lineages and legacies", () => {
     }
   });
 });
+
+describe("Powerful Build (2024)", () => {
+  it("doubles the carrying capacity of a goliath", () => {
+    const c = createCharacter("srd52");
+    c.abilityBase.str = 10;
+    c.choices.species = "srd52:species/human";
+    expect(deriveSheet(c, bothIndex).load.capacity).toBe(150);
+    c.choices.species = "srd52:species/goliath";
+    expect(deriveSheet(c, bothIndex).load.capacity).toBe(300);
+  });
+});

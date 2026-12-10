@@ -3114,5 +3114,7 @@
   "fx.f.countsAsKnown": "Compte parmi les sorts connus",
   "dm.area.doneOthers": "Dégâts de zone infligés à {n}. Les joueurs à la table prennent les leurs sur leur propre fiche.",
   "dm.table.closeFailed": "La table n’a pas pu être fermée, car la connexion est coupée. Réessaie quand elle sera revenue.",
-  "dm.table.reconnect": "Se reconnecter"
+  "dm.table.reconnect": "Se reconnecter",
+  "fx.carryingCapacity": "Multiplicateur de capacité de charge",
+  "fxhelp.carryingCapacity": "La capacité de charge est multipliée (2 pour un trait qui compte comme une taille de plus)."
 }

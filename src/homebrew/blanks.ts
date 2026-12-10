@@ -71,6 +71,7 @@ export function blankEffect(type: EffectType): Effect {
     uses: { term: 1, recharge: "long" },
     rollDie: { die: 4, on: ["attack", "save"] },
     speedMultiplier: { value: 2 },
+    carryingCapacity: { value: 2 },
     armorClassFloor: { value: 16 },
   };
   return { type, ...fields, ...better[type] } as Effect;

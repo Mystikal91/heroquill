@@ -1499,7 +1499,7 @@ it by hand. Run `npm run docs:pack` to update it.
 
 ### Effects
 
-40 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
+41 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
 
 #### `flag`
 
@@ -1683,6 +1683,14 @@ The number of items the character can be attuned to at once, when it is more tha
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `value` | number (integer, min 3) | **yes** |  |
+
+#### `carryingCapacity`
+
+The carrying capacity (Strength x 15) is multiplied by `value`: 2 for a trait that counts as one size larger (Powerful Build). Two of them multiply each other.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `value` | number (integer, min 2, max 8) | **yes** |  |
 
 #### `expertise`
 

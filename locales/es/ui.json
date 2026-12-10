@@ -3114,5 +3114,7 @@
   "fx.f.countsAsKnown": "Cuenta entre los conjuros conocidos",
   "dm.area.doneOthers": "Daño de área infligido a {n}. Los jugadores en la mesa reciben el suyo en su propia hoja.",
   "dm.table.closeFailed": "No se pudo cerrar la mesa porque se ha cortado la conexión. Inténtalo de nuevo cuando vuelva.",
-  "dm.table.reconnect": "Reconectar"
+  "dm.table.reconnect": "Reconectar",
+  "fx.carryingCapacity": "Multiplicador de capacidad de carga",
+  "fxhelp.carryingCapacity": "La capacidad de carga se multiplica (2 para un rasgo que cuenta como un tamaño mayor)."
 }

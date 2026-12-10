@@ -426,6 +426,8 @@ const darkvision = (range: number): Effect => ({ type: "sense", sense: "darkvisi
 export const TRAIT_EFFECTS: Record<string, Effect[]> = {
   "darkvision-60": [darkvision(60)],
   "darkvision-120": [darkvision(120)],
+  // "You also count as one size larger when determining your carrying capacity."
+  "powerful-build": [{ type: "carryingCapacity", value: 2 }],
   "draconic-flight": [{ type: "uses", term: 1, recharge: "long", minLevel: 5 }],
   "dwarven-resilience": [resists("poison")],
   // +1 hit point, and +1 more at every level.
