@@ -29,6 +29,9 @@ vi.mock("../relay/client", () => ({
 import { dbGet } from "../storage/db";
 import {
   addPlayersToFight,
+  applyArea,
+  areaAmount,
+  areaPicks,
   campaign,
   changeHp,
   encounter,
@@ -42,7 +45,7 @@ import {
 } from "./dm";
 import { onlineSettings } from "./dmSettings";
 import { openTable } from "./table";
-import { takeUndo } from "./undo";
+import { takeUndo, undoOffer } from "./undo";
 
 const dmLine = () =>
   lines[lines.length - 1] as { options: LinkOptions; sent: ClientMessage[]; open: boolean };
@@ -202,6 +205,27 @@ describe("what the DM's screen sends to the players", () => {
       vi.advanceTimersByTime(2000);
       expect(proposals()).toMatchObject([{ kind: "damage", amount: 6 }]);
       expect(aria().hp).toBe(30);
+    });
+
+    it("stay as their sheet says when the DM takes back the damage of an area", async () => {
+      const lich = encounter.value?.combatants.find((c) => c.name === "Lich");
+      areaPicks.value = { [aria().id]: "fail", [lich?.id ?? ""]: "fail" };
+      areaAmount.value = 10;
+      applyArea();
+      const hpOf = () => encounter.value?.combatants.map((c) => c.hp);
+      expect(proposals()).toMatchObject([{ kind: "damage", amount: 10 }]);
+      const whole = lich?.hp ?? 0;
+      hear({ t: "answer", seat: "p1", id: proposals()[0]?.id ?? "", accepted: true });
+      hear({ t: "card", seat: "p1", card: { ...CARD, hp: 20 } });
+      expect(hpOf()).toEqual([20, whole - 10]);
+      await takeUndo();
+      expect(hpOf()).toEqual([20, whole]);
+      // With only players inside there is nothing to take back.
+      hear({ t: "card", seat: "p1", card: CARD });
+      areaPicks.value = { [aria().id]: "fail" };
+      undoOffer.value = undefined;
+      applyArea();
+      expect(undoOffer.value).toBeUndefined();
     });
 
     it("are not asked when the DM takes the change back", async () => {

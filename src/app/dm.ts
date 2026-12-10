@@ -985,9 +985,7 @@ function dealDamage(
 ): { id: string; dealt: number }[] {
   const e = encounter.value;
   if (!e || amount <= 0 || Object.keys(picks).length === 0) return [];
-  const before = new Map(
-    e.combatants.filter((c) => picks[c.id]).map((c) => [c.id, { hp: c.hp, tempHp: c.tempHp }]),
-  );
+  const before = new Map(e.combatants.filter((c) => picks[c.id]).map((c) => [c.id, c]));
   const out = areaDamage(e, picks, amount, kind, defensesFor);
   // A player who is at the table takes damage on their own sheet, and only if they accept: the character keeps
   // the hit points it had here, and the card the player sends brings the new ones.
@@ -1018,12 +1016,17 @@ function dealDamage(
         ui("dm.prop.damage", { name, amount: dealt }) + (kind ? ` (${damageName(kind)})` : ""),
       );
   }
-  offerUndo(ui("dm.area.done", { n: out.taken.length }), () =>
+  // What a player was asked to take is theirs to answer: it is not taken back here.
+  for (const id of asked.keys()) before.delete(id);
+  if (before.size === 0) return out.taken;
+  const key = asked.size > 0 ? "dm.area.doneOthers" : "dm.area.done";
+  offerUndo(ui(key, { n: out.taken.length }), () =>
     updateEncounter((x) => ({
       ...x,
       combatants: x.combatants.map((c) => {
         const was = before.get(c.id);
-        return was ? { ...c, ...was } : c;
+        // A player who came back meanwhile and took it on their sheet: the sheet says it now.
+        return was && was.sheetHp === c.sheetHp ? { ...c, hp: was.hp, tempHp: was.tempHp } : c;
       }),
     })),
   );
