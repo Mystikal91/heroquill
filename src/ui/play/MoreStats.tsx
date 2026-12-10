@@ -1,14 +1,13 @@
 import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import { character, content, sheet } from "../../app/store";
+import { character, sheet } from "../../app/store";
 import type { ExplainTarget } from "../../engine/explain";
 import { signed, ui } from "../../i18n/ui";
 import { distance } from "../../i18n/units";
 import { ExplainButton } from "../Explain";
 import { movementLines } from "../movementLines";
 import { DamageEffectsList, damageEffectRows } from "./DamageEffects";
-import { beastArmorClass } from "./beastArmorClass";
 import { MoreIcon } from "./icons";
 
 /** Whether the dialog with all the numbers is open. */
@@ -67,7 +66,6 @@ export function MoreStatsDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   const open = moreOpen.value;
   const s = sheet.value;
-  const c = content.value;
 
   useEffect(() => {
     const el = dialog.current;
@@ -80,7 +78,6 @@ export function MoreStatsDialog() {
     moreOpen.value = false;
   };
   const ruleset = character.value.ruleset;
-  const beastAc = c ? beastArmorClass(c, character.value.play) : undefined;
   const caster = s?.spellcasters[0];
   const passive = (slug: string) => {
     const skill = s?.skills.find((k) => k.id === `${ruleset}:skill/${slug}`);
@@ -111,11 +108,7 @@ export function MoreStatsDialog() {
 
           <h4>{ui("more.defense")}</h4>
           <ul class="explain-lines more-lines">
-            <Row
-              name={ui("sheet.armorClass")}
-              value={beastAc ?? s.armorClass.value}
-              target={beastAc === undefined ? { kind: "ac" } : undefined}
-            />
+            <Row name={ui("sheet.armorClass")} value={s.armorClass.value} target={{ kind: "ac" }} />
             <Row name={ui("sheet.initiative")} value={signed(s.initiative)} />
             <Row
               name={ui("sheet.speed")}

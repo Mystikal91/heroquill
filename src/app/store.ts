@@ -11,6 +11,7 @@ import {
 } from "../engine/character";
 import { CharacterParseError } from "../engine/characterSchema";
 import { type DerivedSheet, deriveSheet } from "../engine/derive";
+import { OVERRIDE } from "../engine/overrides";
 import { relinkCharacter } from "../engine/relink";
 import { uuid } from "../engine/uuid";
 import { ui } from "../i18n/ui";
@@ -119,8 +120,10 @@ export const calculated = computed<DerivedSheet | undefined>(() =>
     : undefined,
 );
 
-/** True when the player forced this value in Free edit. */
+/** True when the player forced this value in Free edit (in the shape of a beast, its armor class and speed show). */
 export function isForced(key: string): boolean {
+  if (character.value.play.wildShape && (key === OVERRIDE.armorClass || key === OVERRIDE.speed))
+    return false;
   return typeof character.value.overrides[key] === "number";
 }
 

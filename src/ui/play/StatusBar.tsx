@@ -8,7 +8,6 @@ import { type UiKey, signed, ui } from "../../i18n/ui";
 import { ExplainButton } from "../Explain";
 import { useHoldRepeat } from "../useHoldRepeat";
 import { MoreButton } from "./MoreStats";
-import { beastArmorClass } from "./beastArmorClass";
 import { ChecksIcon, CombatIcon, MagicIcon, ResourcesIcon } from "./icons";
 
 const ICONS: Record<PlayGroup, () => preact.JSX.Element> = {
@@ -29,10 +28,9 @@ export function StatusBar() {
   const play = character.value.play;
   const c = content.value;
   if (!s || !v || !c) return null;
-  // In the shape of a beast the bar shows the beast: its hit points and its armor class.
+  // In the shape of a beast the bar shows the beast's hit points.
   // A 2014 beast has hit points of its own; a 2024 shape has none (the druid's own show, with the temporary ones).
   const shape = beastPool(play);
-  const beastAc = beastArmorClass(c, play);
   const max = shape ? shape.max : v.max;
   const hp = shape ? shape.hp : currentHp(play, v.max);
   const percent = max > 0 ? hp / max : 0;
@@ -69,17 +67,10 @@ export function StatusBar() {
             +
           </button>
         </div>
-        {beastAc !== undefined ? (
-          <span class="ps-stat">
-            <small>{ui("play.ac")}</small>
-            <b>{beastAc}</b>
-          </span>
-        ) : (
-          <ExplainButton class="ps-stat" target={{ kind: "ac" }}>
-            <small>{ui("play.ac")}</small>
-            <b>{s.armorClass.value}</b>
-          </ExplainButton>
-        )}
+        <ExplainButton class="ps-stat" target={{ kind: "ac" }}>
+          <small>{ui("play.ac")}</small>
+          <b>{s.armorClass.value}</b>
+        </ExplainButton>
         <button
           type="button"
           class="ps-stat ps-roll"

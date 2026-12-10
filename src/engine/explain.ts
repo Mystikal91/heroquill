@@ -1,5 +1,6 @@
 import { itemData } from "../data/items";
 import type { Ability, Sense } from "../data/schema";
+import { beastBase } from "./beastForm";
 import type { Character } from "./character";
 import type { DerivedSheet, PackIndex } from "./derive";
 import { SACRED_WEAPON } from "./equipment";
@@ -100,13 +101,15 @@ export function explain(
     }
 
     case "speed": {
-      const base = index.get(character.choices.species ?? "")?.data.speed;
+      const beast = index.get(character.play.wildShape?.monster ?? "");
+      const walk = beast && beastBase(beast).walk;
+      const base = walk ?? index.get(character.choices.species ?? "")?.data.speed;
       const bonuses = sheet.bonuses.filter((b) => b.target === "speed");
       const lines: ExplainLine[] = [
         { part: "base", value: typeof base === "number" ? base : 0 },
         ...bonuses.map((b) => ({ part: "feature" as const, value: b.value, ref: b.source })),
       ];
-      const forced = typeof character.overrides[OVERRIDE.speed] === "number";
+      const forced = walk === undefined && typeof character.overrides[OVERRIDE.speed] === "number";
       const total = sheet.speed ?? 0;
       return {
         total,

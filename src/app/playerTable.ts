@@ -28,7 +28,6 @@ import {
 import { damageName } from "../ui/damageName";
 import { movementLines } from "../ui/movementLines";
 import { damageEffectRows } from "../ui/play/DamageEffects";
-import { beastArmorClass } from "../ui/play/beastArmorClass";
 import { type LogEntry, changePlay, damageCharacter, rollCheck, rollLog } from "./play";
 import { character, content, sheet } from "./store";
 
@@ -180,7 +179,6 @@ export function currentCard(): PlayerCard | undefined {
   if (!s || !c) return undefined;
   const play = character.value.play;
   const shape = beastPool(play);
-  const beastAc = beastArmorClass(c, play);
   // A class that casts, or else a feat or trait that gives spells with an ability of its own (Magic Initiate).
   const caster = s.spellcasters[0] ?? s.grantedCasting[0];
   const passive = (slug: string) => {
@@ -195,7 +193,7 @@ export function currentCard(): PlayerCard | undefined {
     hp: shape ? shape.hp : currentHp(play, s.hitPoints.max),
     maxHp: shape ? shape.max : s.hitPoints.max,
     tempHp: shape ? 0 : play.tempHp,
-    ac: beastAc ?? s.armorClass.value,
+    ac: s.armorClass.value,
     ...(s.speed !== undefined && { speed: s.speed }),
     initiativeBonus: s.initiative,
     passivePerception: s.passivePerception,

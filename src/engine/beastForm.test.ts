@@ -3,6 +3,7 @@ import { srd51Index } from "../test/srd51";
 import { loadSrd52Pack, srd52Packs } from "../test/srd52";
 import { createCharacter } from "./character";
 import { deriveSheet, indexPacks } from "./derive";
+import { explain } from "./explain";
 import { applyDamage, currentHp } from "./play";
 import { assumeBeast, assumeBeastKeepingHitPoints, leaveBeast } from "./wildShape";
 
@@ -50,6 +51,59 @@ describe("a druid in the shape of a beast", () => {
     expect(warned("beast", 8)).toBe(true);
     expect(warned("own", 14)).toBe(false);
     expect(warned("beast", 14)).toBe(false);
+  });
+
+  it("counts the spells in force on the beast, not what is worn", () => {
+    const c = druid();
+    c.play = assumeBeast(c.play, "srd51:monster/wolf", 11);
+    const of = (...spells: string[]) => {
+      c.play.activeSpells = spells.map((s) => `srd51:spell/${s}`);
+      const s = deriveSheet(c, srd51Index);
+      return [s.armorClass.value, s.speed];
+    };
+    expect(of()).toEqual([13, 40]);
+    // Barkskin: at least 16. Shield of Faith: +2. Haste: +2 and twice the speed. Longstrider: 10 feet more.
+    expect(of("barkskin")).toEqual([16, 40]);
+    expect(of("shield-of-faith")).toEqual([15, 40]);
+    expect(of("barkskin", "shield-of-faith")).toEqual([18, 40]);
+    expect(of("haste", "longstrider")).toEqual([15, 100]);
+    // Mage Armor: 13 + the wolf's Dexterity (+2), better than its 13.
+    expect(of("mage-armor")).toEqual([15, 40]);
+    // Armor, shield and ring merge into the wolf; a number forced by hand is the druid's own.
+    c.inventory = ["leather-armor", "shield", "ring-of-protection"].map((slug) => ({
+      itemId: `srd51:item/${slug}`,
+      quantity: 1,
+      equipped: true,
+    }));
+    c.overrides = { ac: 20, speed: 5 };
+    expect(of()).toEqual([13, 40]);
+    c.play = leaveBeast(c.play);
+    expect(of()).toEqual([20, 5]);
+  });
+
+  it("takes the speed of the beast, whatever that of the species and of what is worn", () => {
+    const index = indexPacks(...srd52Packs, loadSrd52Pack("monsters"));
+    const c = createCharacter("srd52");
+    c.classes = [{ classId: "srd52:class/druid", level: 6 }];
+    c.choices.species = "srd52:species/elf";
+    c.inventory = [{ itemId: "srd52:item/ring-of-swimming", quantity: 1, equipped: true }];
+    const choice = deriveSheet(c, index).choices.find((o) =>
+      o.options.some((id) => id.endsWith("elven-lineage-wood-elf")),
+    );
+    const woodElf = choice?.options.find((id) => id.endsWith("wood-elf"));
+    if (!choice || !woodElf) throw new Error("no wood elf");
+    c.selections[choice.key] = [woodElf];
+    expect(deriveSheet(c, index).speed).toBe(35);
+    c.overrides.speed = 5;
+    c.play = assumeBeastKeepingHitPoints(c.play, "srd52:monster/wolf", 6);
+    const sheet = deriveSheet(c, index);
+    expect(sheet.speed).toBe(40);
+    expect(sheet.movement.swim).not.toBe(40);
+    expect(explain({ kind: "speed" }, sheet, c, index)).toMatchObject({
+      total: 40,
+      forced: false,
+      lines: [{ part: "base", value: 40 }],
+    });
   });
 
   it("keeps their own mind and level", () => {

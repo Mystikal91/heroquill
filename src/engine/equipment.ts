@@ -128,6 +128,8 @@ interface Context {
   featIds: string[];
   /** The creature size, for the rule of the 2014 Heavy property (Small creatures). */
   size?: string | undefined;
+  /** In the shape of a beast: its armor class, and the effects that count for it (what is worn merges into it). */
+  shape?: { armorClass?: number; sourced: SourcedEffect[] };
 }
 
 const isProficient = (held: Set<string>, keys: string[]) => keys.some((k) => held.has(k));
@@ -146,7 +148,7 @@ export function proficiencyKeys(proficiencies: Record<ProficiencyCategory, strin
 
 function armorStateOf(ctx: Context): ArmorState {
   const items = ctx.character.inventory
-    .filter((i) => i.equipped)
+    .filter((i) => i.equipped && !ctx.shape)
     .flatMap((item) => {
       const entry = ctx.index.get(item.itemId);
       const armor = entry && itemData(entry).armor;
@@ -163,7 +165,8 @@ function armorStateOf(ctx: Context): ArmorState {
 
 function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
   const { character, index, abilities, held, warnings } = ctx;
-  const equipped = character.inventory.filter((i) => i.equipped);
+  const sourced = ctx.shape?.sourced ?? ctx.sourced;
+  const equipped = character.inventory.filter((i) => i.equipped && !ctx.shape);
   const armors = equipped.flatMap((item) => {
     const entry = index.get(item.itemId);
     const armor = entry && itemData(entry).armor;
@@ -187,22 +190,25 @@ function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
       });
     }
   } else {
-    // Without armor: 10 + Dexterity, or the better of the formulas that features give (a
+    // Without armor: 10 + Dexterity (or the beast's own), or the better of the formulas that features give (a
     // barbarian's Constitution, a monk's Wisdom, a draconic sorcerer's scales).
     type Formula = { base: number; bonus: number; feature: string; noDex: boolean };
     const total = (f: Formula) => f.base + f.bonus + (f.noDex ? 0 : dex);
     let formula: Formula | undefined;
-    for (const { effect, source } of ctx.sourced) {
+    for (const { effect, source } of sourced) {
       if (effect.type !== "unarmoredDefense" || (shields.length > 0 && !effect.shield)) continue;
       const bonus = effect.add.reduce((sum, a) => sum + abilities[a].modifier, 0);
       const candidate = { base: effect.base, bonus, feature: source, noDex: effect.noDex === true };
       if (!formula || total(candidate) > total(formula)) formula = candidate;
     }
-    if (formula && total(formula) > 10 + dex) {
+    const natural = ctx.shape?.armorClass;
+    if (formula && total(formula) > (natural ?? 10 + dex)) {
       parts.push({ source: "base", value: formula.base });
       if (!formula.noDex) parts.push({ source: "dex", value: dex });
       if (formula.bonus !== 0)
         parts.push({ source: "feature", value: formula.bonus, feature: formula.feature });
+    } else if (natural !== undefined) {
+      parts.push({ source: "base", value: natural });
     } else {
       parts.push({ source: "base", value: 10 }, { source: "dex", value: dex });
     }
@@ -212,13 +218,13 @@ function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
   // An armor class that cannot be lower than a value (Barkskin): a part makes up the difference, and
   // the bonuses come on top of it.
   let floor: { value: number; source: string } | undefined;
-  for (const { effect, source } of ctx.sourced)
+  for (const { effect, source } of sourced)
     if (effect.type === "armorClassFloor" && (!floor || effect.value > floor.value))
       floor = { value: effect.value, source };
   const calculated = parts.reduce((sum, p) => sum + p.value, 0);
   if (floor && calculated < floor.value)
     parts.push({ source: "feature", value: floor.value - calculated, feature: floor.source });
-  for (const m of appliedModifiers(ctx.sourced, "ac", {
+  for (const m of appliedModifiers(sourced, "ac", {
     armor: state,
     levelOf: ctx.levelOf,
     abilityModifier: (a) => abilities[a].modifier,

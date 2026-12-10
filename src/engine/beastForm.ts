@@ -2,11 +2,27 @@ import type { Entry } from "../data/schema";
 import type { Character } from "./character";
 import type { DerivedSheet } from "./derive";
 
+/** What a beast's stat block gives in place of the druid's own, for the bonuses in force to add to. */
+export interface BeastBase {
+  armorClass?: number;
+  walk?: number;
+}
+
+export function beastBase(beast: Entry): BeastBase {
+  const armorClass = (beast.data.armorClass as { value?: number }[] | undefined)?.[0]?.value;
+  const walk = (beast.data.speed as Record<string, unknown> | undefined)?.walk;
+  return {
+    ...(typeof armorClass === "number" && { armorClass }),
+    ...(typeof walk === "number" && { walk }),
+  };
+}
+
 /**
  * In the shape of a beast the game statistics are the beast's, but the druid keeps their mind
  * (Intelligence, Wisdom, Charisma), their proficiencies and their level. This is the character as
- * the sheet counts them then: the physical scores, the armor class and the walking speed of the
- * beast take the place of their own (not the hit points: `deriveSheet` keeps the druid's).
+ * the sheet counts them then: the physical scores of the beast take the place of their own (not the
+ * hit points: `deriveSheet` keeps the druid's), and no armor class or speed forced by hand stands in
+ * the way of the beast's (`beastBase`).
  */
 export function inBeastShape(character: Character, beast: Entry): Character {
   const overrides = { ...character.overrides };
@@ -15,10 +31,9 @@ export function inBeastShape(character: Character, beast: Entry): Character {
     const score = scores?.[ability];
     if (typeof score === "number") overrides[`ability.${ability}`] = score;
   }
-  const armor = (beast.data.armorClass as { value?: number }[] | undefined)?.[0]?.value;
-  if (typeof armor === "number") overrides.ac = armor;
-  const walk = (beast.data.speed as Record<string, unknown> | undefined)?.walk;
-  if (typeof walk === "number") overrides.speed = walk;
+  const base = beastBase(beast);
+  const theirs = [base.armorClass !== undefined && "ac", base.walk !== undefined && "speed"];
+  for (const key of theirs) if (key) delete overrides[key];
   return { ...character, overrides };
 }
 

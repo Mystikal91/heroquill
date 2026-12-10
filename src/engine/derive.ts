@@ -8,7 +8,7 @@ import {
   type ProficiencyCategory,
   type Sense,
 } from "../data/schema";
-import { inBeastShape, withBeastChecks } from "./beastForm";
+import { type BeastBase, beastBase, inBeastShape, withBeastChecks } from "./beastForm";
 import type { Character, ExtraDefense } from "./character";
 import { type ChecksResult, deriveChecks, halfBonus } from "./checks";
 import { type PendingChoice, type SourcedEffect, collectEffects } from "./choices";
@@ -308,7 +308,10 @@ export function deriveSheet(
   const own = deriveForm(character, index, rules);
   const sheet = beast
     ? {
-        ...withBeastChecks(deriveForm(inBeastShape(character, beast), index, rules), beast),
+        ...withBeastChecks(
+          deriveForm(inBeastShape(character, beast), index, rules, beastBase(beast)),
+          beast,
+        ),
         // The druid's own hit points and hit dice: the beast's Constitution does not count in them. In 2024 the druid
         // keeps them; in 2014 they wait under those of the beast.
         hitPoints: own.hitPoints,
@@ -320,7 +323,13 @@ export function deriveSheet(
   return withFeatureSettings(sheet, character.featureSettings, index);
 }
 
-function deriveForm(character: Character, index: PackIndex, rules: HouseRules): DerivedSheet {
+function deriveForm(
+  character: Character,
+  index: PackIndex,
+  rules: HouseRules,
+  /** In the shape of a beast: its armor class and speed. */
+  shape?: BeastBase,
+): DerivedSheet {
   const warnings: Warning[] = [];
 
   // Species, subspecies, background and the starting class contribute their effects;
@@ -455,6 +464,34 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
       source: exhaustionId(character.ruleset),
     })),
   ];
+  // In the shape of a beast, what is worn merges into it and the body is not that of the species: the first counts for
+  // nothing in the armor class and the movement, the second not in the walking speed and the armor class of its own.
+  const givenBy = (entries: readonly Entry[]) => {
+    const ids = new Set<string>();
+    const add = (id: string) => {
+      if (ids.has(id) || index.get(id)?.kind === "feat") return;
+      ids.add(id);
+      for (const effect of index.get(id)?.effects ?? [])
+        if (effect.type === "trait") add(effect.id);
+      for (const c of choices)
+        if (c.source === id && c.grants === "trait") for (const pick of c.selected) add(pick);
+    };
+    for (const e of entries) add(e.id);
+    return ids;
+  };
+  const ofBody = new Set<Effect["type"]>(["speedMultiplier", "unarmoredDefense"]);
+  const worn = givenBy(shape ? wornWithEffects : []);
+  const body = givenBy(
+    shape ? chosen.filter((e) => e.kind === "species" || e.kind === "subspecies") : [],
+  );
+  const lasting = sourced.filter(
+    ({ effect, source }) =>
+      !worn.has(source) &&
+      !(
+        body.has(source) &&
+        (ofBody.has(effect.type) || (effect.type === "modifier" && effect.target === "speed"))
+      ),
+  );
   for (const { entry } of others) {
     if (!entry) continue;
     for (const key of classData(entry).multiclassing.proficiencies) {
@@ -551,6 +588,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     spellAbilities: casters.map((c) => c.ability),
     martialArts,
     featIds: featsTaken,
+    ...(shape && { shape: { ...shape, sourced: lasting } }),
   });
 
   // Expertise doubles the proficiency bonus of skills the character is proficient in.
@@ -612,14 +650,14 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
         appliedModifiers(sourced, "skill", saveState).filter((m) => !m.skill || m.skill === slug),
       ),
   });
-  const baseSpeed = chosen.find((e) => e.kind === "species")?.data.speed;
+  const baseSpeed = shape?.walk ?? chosen.find((e) => e.kind === "species")?.data.speed;
   const state = {
     armor: equipment.armor,
     levelOf,
     abilityModifier: (a: Ability) => abilities[a].modifier,
     proficiencyBonus,
   };
-  const speedMods = appliedModifiers(sourced, "speed", state);
+  const speedMods = appliedModifiers(lasting, "speed", state);
   const initiativeMods = appliedModifiers(sourced, "initiative", state);
   const hpMods = appliedModifiers(sourced, "hpPerLevel", state);
   const hpFlat = appliedModifiers(sourced, "hp", state);
@@ -638,7 +676,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
   // A multiplier of the speed (Haste) comes after the bonuses.
   const speedFactor = Math.max(
     1,
-    ...sourced.flatMap(({ effect }) => (effect.type === "speedMultiplier" ? [effect.value] : [])),
+    ...lasting.flatMap(({ effect }) => (effect.type === "speedMultiplier" ? [effect.value] : [])),
   );
   const plainSpeed =
     forced("speed") ??
@@ -647,7 +685,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
   const speed =
     plainSpeed === undefined ? undefined : exhaustedSpeed(tiredBy, exhaustion, plainSpeed);
   const movement =
-    speed === undefined ? {} : deriveMovement(sourced, state, speed, total(speedMods), speedFactor);
+    speed === undefined ? {} : deriveMovement(lasting, state, speed, total(speedMods), speedFactor);
   const senses = deriveSenses(sourced, state);
   // A feature of a class counts that class's levels; a trait of the species counts all of them.
   const hpBonus = hpMods.reduce((sum, m) => sum + m.value * levelOf(m.source), 0);
