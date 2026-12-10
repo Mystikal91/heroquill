@@ -1,4 +1,4 @@
-import { itemData } from "../data/items";
+import { readItemData } from "../data/items";
 import type { Ability, ProficiencyCategory } from "../data/schema";
 import type { Character } from "./character";
 import type { SourcedEffect } from "./choices";
@@ -153,7 +153,7 @@ function armorStateOf(ctx: Context): ArmorState {
     .filter((i) => i.equipped && !ctx.shape)
     .flatMap((item) => {
       const entry = ctx.index.get(item.itemId);
-      const armor = entry && itemData(entry).armor;
+      const armor = readItemData(entry)?.armor;
       return armor ? [armor] : [];
     });
   const body = items.find((a) => a.category !== "shield");
@@ -171,7 +171,7 @@ function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
   const equipped = character.inventory.filter((i) => i.equipped && !ctx.shape);
   const armors = equipped.flatMap((item) => {
     const entry = index.get(item.itemId);
-    const armor = entry && itemData(entry).armor;
+    const armor = readItemData(entry)?.armor;
     return armor ? [{ itemId: item.itemId, armor }] : [];
   });
   const bodies = armors.filter((a) => a.armor.category !== "shield");
@@ -335,13 +335,14 @@ function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
   const keepsModifier = knowsTwoWeaponFighting(ctx.seen);
   const heldWeapons = character.inventory.filter((i) => {
     const entry = i.equipped ? index.get(i.itemId) : undefined;
-    return Boolean(entry && itemData(entry).weapon);
+    return Boolean(readItemData(entry)?.weapon);
   }).length;
   for (const item of character.inventory) {
     if (!item.equipped) continue;
     const entry = index.get(item.itemId);
-    const weapon = entry && itemData(entry).weapon;
-    if (!weapon) continue;
+    const data = readItemData(entry);
+    const weapon = data?.weapon;
+    if (!entry || !weapon) continue;
 
     const finesse = weapon.properties.some((p) => p.endsWith("/finesse"));
     let ability: Ability =
@@ -374,8 +375,8 @@ function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
     const enhancement = Math.max(
       item.bonus ?? 0,
       spellBonus,
-      itemData(entry).enhancement ?? 0,
-      enchanted ? (itemData(enchanted).enhancement ?? 0) : 0,
+      data.enhancement ?? 0,
+      readItemData(enchanted)?.enhancement ?? 0,
     );
     const sacred = knowsSacredWeapon && character.play.sacredWeapon === item.itemId;
     const sacredBonus = sacred ? Math.max(1, abilities.cha.modifier) : 0;
@@ -385,11 +386,11 @@ function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
       shillelagh ||
       sacred ||
       item.magical === true ||
-      itemData(entry).magical === true ||
+      data.magical === true ||
       enchanted !== undefined ||
       spellBonus > 0 ||
       enhancement > 0 ||
-      Boolean(itemData(entry).rarity);
+      Boolean(data.rarity);
     // Features that let the weapon use another ability: the best one that applies wins.
     let abilityFrom: string | undefined;
     for (const { effect, source } of ctx.sourced) {
@@ -491,7 +492,7 @@ function deriveLoad(ctx: Context): LoadResult {
       continue;
     }
     // Ammunition weighs as the book's bundle does: a piece is a share of it (20 arrows weigh 1 lb).
-    carried += ((itemData(entry).weight ?? 0) * item.quantity) / bundleSizeOf(entry);
+    carried += ((readItemData(entry)?.weight ?? 0) * item.quantity) / bundleSizeOf(entry);
   }
   carried += coinWeight(ctx.character.coins);
   const factor = ctx.sourced.reduce(

@@ -1,6 +1,6 @@
 import { content } from "../../app/store";
 import type { Content } from "../../content/browser";
-import { itemData } from "../../data/items";
+import { type ItemData, readItemData } from "../../data/items";
 import type { Character } from "../../engine/character";
 import { COINS } from "../../engine/coins";
 import { type UiKey, ui } from "../../i18n/ui";
@@ -31,9 +31,12 @@ function slotValue(c: Content, ch: Character, slot: (typeof SLOTS)[number]): str
     .filter((i) => i.equipped)
     .map((i) => ({ id: i.itemId, data: c.index.get(i.itemId) }))
     .filter((i) => i.data);
-  const names = (keep: (data: ReturnType<typeof itemData>) => boolean) =>
+  const names = (keep: (data: ItemData) => boolean) =>
     equipped
-      .filter((i) => i.data && keep(itemData(i.data)))
+      .filter((i) => {
+        const data = readItemData(i.data);
+        return data !== undefined && keep(data);
+      })
       .map((i) => c.name(i.id))
       .join(", ");
   if (slot === "armor") return names((d) => Boolean(d.armor) && d.armor?.category !== "shield");

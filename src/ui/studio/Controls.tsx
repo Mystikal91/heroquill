@@ -3,7 +3,7 @@ import en from "../../../locales/en/ui.json";
 import { tintOf } from "../../app/playStates";
 import { describeOrigins } from "../../app/searchGroups";
 import { content } from "../../app/store";
-import { studioLanguage } from "../../app/studio";
+import { selectedEntry, studioLanguage } from "../../app/studio";
 import type { FieldSpec, FieldType } from "../../homebrew/catalog";
 import { packColumns } from "../../homebrew/levelTables";
 import { addWord } from "../../homebrew/words";
@@ -1100,10 +1100,13 @@ function ObjectControl({
   onRemove?: (() => void) | undefined;
 }) {
   const object = isObject(value) ? value : undefined;
-  if (!object && optional)
+  // Opening an optional part shows its fields and writes nothing: an empty `{}` in the entry would count as there.
+  const entryId = selectedEntry.value ?? "";
+  const [openedFor, setOpenedFor] = useState<string | undefined>(undefined);
+  if (!object && optional && openedFor !== entryId)
     return (
       <div class="studio-field">
-        <button type="button" onClick={() => onChange({})}>
+        <button type="button" onClick={() => setOpenedFor(entryId)}>
           {ui("studio.addNamed", { name: label })}
         </button>
       </div>
@@ -1133,7 +1136,11 @@ function ObjectControl({
         <button
           type="button"
           class="danger studio-drop"
-          onClick={() => (onRemove ? onRemove() : onChange(undefined))}
+          onClick={() => {
+            setOpenedFor(undefined);
+            if (onRemove) onRemove();
+            else onChange(undefined);
+          }}
         >
           {ui("form.remove")}
         </button>

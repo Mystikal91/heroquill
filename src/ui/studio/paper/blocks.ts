@@ -137,10 +137,11 @@ function itemBlocks(entry: Entry, text: Texts, words: Words): Block[] {
     weapon?: {
       category: string;
       kind: string;
-      damage?: { dice: string; type: string };
-      twoHandedDamage?: { dice: string };
-      properties: string[];
-      range: { normal: number; long?: number };
+      damage?: { dice?: string; type?: string };
+      // The entry is being written: what its sections hold may still be missing.
+      twoHandedDamage?: { dice?: string };
+      properties?: string[];
+      range?: { normal: number; long?: number };
     };
     armor?: {
       category: string;
@@ -154,16 +155,16 @@ function itemBlocks(entry: Entry, text: Texts, words: Words): Block[] {
   const rows: [string, string][] = [];
   if (data.cost) rows.push([ui("fd.cost"), `${data.cost.amount} ${data.cost.unit}`]);
   if (data.weight !== undefined) rows.push([ui("hb.f.weight"), String(data.weight)]);
-  if (data.weapon?.damage) {
+  if (data.weapon?.damage?.dice) {
     const w = data.weapon;
     const bonus = data.enhancement ? ` (+${data.enhancement})` : "";
     rows.push([
       ui("hb.f.damage"),
-      `${w.damage?.dice}${w.twoHandedDamage ? ` / ${w.twoHandedDamage.dice}` : ""} ${words.word("option", w.damage?.type ?? "")}${bonus}`,
+      `${w.damage?.dice}${w.twoHandedDamage?.dice ? ` / ${w.twoHandedDamage.dice}` : ""} ${words.word("option", w.damage?.type ?? "")}${bonus}`,
     ]);
-    if (w.properties.length > 0)
+    if (w.properties?.length)
       rows.push([ui("hb.f.properties"), w.properties.map(words.name).join(", ")]);
-    if (w.kind === "ranged" || w.range.normal > 5)
+    if (w.range && (w.kind === "ranged" || w.range.normal > 5))
       rows.push([
         ui("spells.range"),
         `${distance(w.range.normal)}${w.range.long ? ` / ${distance(w.range.long)}` : ""}`,
