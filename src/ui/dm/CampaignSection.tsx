@@ -19,7 +19,7 @@ import {
   selectEncounter,
 } from "../../app/dm";
 import { content } from "../../app/store";
-import { tableView } from "../../app/table";
+import { tableState, tableView } from "../../app/table";
 import { MAX_PARTY, type PartyMember } from "../../engine/campaign";
 import { MAX_SPEED, isStarted } from "../../engine/encounter";
 import { ui } from "../../i18n/ui";
@@ -30,7 +30,11 @@ import { NumberField } from "./NumberField";
 /** One player of the party, as a card: the name, and the four numbers the fight needs. */
 function Player({ m }: { m: PartyMember }) {
   const metric = metricUnits.value;
-  const seat = tableView.value.players.find((p) => p.seat === m.id);
+  // The seat at the online table is found by the name, as in the fight.
+  const key = (name: string) => name.trim().toLocaleLowerCase();
+  const same = tableView.value.players.filter((p) => key(p.name) && key(p.name) === key(m.name));
+  const seat = same.find((p) => p.online) ?? same[0];
+  const here = seat?.online && tableState.value === "online";
   return (
     <li class="dm-player">
       <div class="dm-player-head">
@@ -52,10 +56,10 @@ function Player({ m }: { m: PartyMember }) {
         {seat && (
           <span
             class="dm-live"
-            data-state={seat.online ? "online" : "retrying"}
+            data-state={here ? "online" : "retrying"}
             role="img"
-            aria-label={seat.online ? ui("dm.table.here") : ui("dm.table.away")}
-            title={seat.online ? ui("dm.table.here") : ui("dm.table.away")}
+            aria-label={here ? ui("dm.table.here") : ui("dm.table.away")}
+            title={here ? ui("dm.table.here") : ui("dm.table.away")}
           />
         )}
         <button

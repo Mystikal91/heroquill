@@ -29,6 +29,7 @@ vi.mock("../relay/client", () => ({
 import { dbGet } from "../storage/db";
 import {
   addPlayersToFight,
+  advanceTurn,
   applyArea,
   areaAmount,
   areaPicks,
@@ -39,9 +40,11 @@ import {
   encounter,
   giveEffect,
   initiativeWait,
+  liveIds,
   loadDm,
   newCampaign,
   newEncounter,
+  previousTurn,
   rollFlow,
   rollFlowDamage,
   selectCampaign,
@@ -350,6 +353,94 @@ describe("what the DM's screen sends to the players", () => {
       await selectEncounter(id);
       expect(initiativeWait.value).toBeUndefined();
     });
+  });
+
+  describe("going back a turn", () => {
+    it("puts back what ran out, and keeps what the DM did since", () => {
+      const id = aria().id;
+      updateEncounter((e) => ({ ...e, round: 1, turn: id }));
+      editCombatant(id, (c) => ({
+        ...c,
+        conditions: ["stunned", "poisoned"],
+        rounds: { stunned: 1, poisoned: 3 },
+        effects: [
+          { id: "bless", name: "Bless", rounds: 1 },
+          { id: "bane", name: "Bane", rounds: 5 },
+        ],
+      }));
+      advanceTurn();
+      expect(aria()).toMatchObject({ conditions: ["poisoned"], rounds: { poisoned: 2 } });
+      editCombatant(id, (c) => ({
+        ...c,
+        conditions: [...c.conditions, "prone"],
+        effects: [...c.effects, { id: "haste", name: "Haste", rounds: 9 }],
+      }));
+      previousTurn();
+      expect(encounter.value?.turn).toBe(id);
+      expect([...aria().conditions].sort()).toEqual(["poisoned", "prone", "stunned"]);
+      expect(aria().rounds).toEqual({ stunned: 1, poisoned: 3 });
+      expect(Object.fromEntries(aria().effects.map((x) => [x.id, x.rounds]))).toEqual({
+        bless: 1,
+        bane: 5,
+        haste: 9,
+      });
+    });
+
+    it("does not bring back a concentration beside another", () => {
+      const id = aria().id;
+      updateEncounter((e) => ({ ...e, round: 1, turn: id }));
+      const spell = (name: string, rounds: number) => ({
+        id: name,
+        name,
+        rounds,
+        concentration: true,
+      });
+      editCombatant(id, (c) => ({ ...c, effects: [spell("Bless", 1)] }));
+      advanceTurn();
+      editCombatant(id, (c) => ({ ...c, effects: [spell("Haste", 9)] }));
+      previousTurn();
+      expect(aria().effects.map((x) => x.name)).toEqual(["Haste"]);
+    });
+
+    it("does not bring back what the DM took off since, nor rounds written since", () => {
+      const id = aria().id;
+      updateEncounter((e) => ({ ...e, round: 1, turn: id }));
+      editCombatant(id, (c) => ({
+        ...c,
+        conditions: ["prone", "poisoned"],
+        rounds: { poisoned: 3 },
+        effects: [{ id: "bane", name: "Bane", rounds: 5 }],
+      }));
+      advanceTurn();
+      editCombatant(id, (c) => ({
+        ...c,
+        conditions: ["poisoned"],
+        rounds: { poisoned: 8 },
+        effects: [],
+      }));
+      previousTurn();
+      expect(aria().conditions).toEqual(["poisoned"]);
+      expect(aria().rounds).toEqual({ poisoned: 8 });
+      expect(aria().effects).toEqual([]);
+    });
+  });
+
+  it("marks the characters whose player is at the table", () => {
+    hear({ t: "presence", seat: "p1", name: "Aria", online: true });
+    expect([...liveIds.value]).toEqual([aria().id]);
+    hear({ t: "presence", seat: "p1", name: "Aria", online: false });
+    expect([...liveIds.value]).toEqual([]);
+  });
+
+  it("takes the numbers of the players here when a fight is opened again", async () => {
+    const id = encounter.value?.id ?? "";
+    hear({ t: "presence", seat: "p1", name: "Aria", online: true });
+    hear({ t: "card", seat: "p1", card: CARD });
+    await newEncounter();
+    closePartyPrompt();
+    hear({ t: "card", seat: "p1", card: { ...CARD, hp: 11 } });
+    await selectEncounter(id);
+    expect(aria().hp).toBe(11);
   });
 
   it("does not show the fight of another campaign to the players of this one", async () => {

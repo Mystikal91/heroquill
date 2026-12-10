@@ -90,6 +90,7 @@ import {
   seatOnline,
   switchTable,
   tableOnline,
+  tableState,
   tableView,
 } from "./table";
 import { type UndoOffer, dismissUndo, offerUndo, undoOffer } from "./undo";
@@ -122,8 +123,14 @@ export const effectFor = signal<string | undefined>(undefined);
 export const adding = signal(false);
 /** What the window added since it was opened, to show a running line ("3 Goblin"). */
 export const addedLog = signal<{ name: string; count: number }[]>([]);
-/** The characters connected from another device (a red dot in the table). Nobody is yet: the online part comes later. */
-export const liveIds = signal<ReadonlySet<string>>(new Set());
+/** The characters whose player is at the online table now (a dot in the table of the fight). */
+export const liveIds = computed<ReadonlySet<string>>(() => {
+  if (tableState.value !== "online") return new Set();
+  const players = tableView.value.players;
+  const here = new Set(players.filter((p) => p.online).map((p) => p.seat));
+  const seats = matchSeats(encounter.value?.combatants ?? [], players);
+  return new Set([...seats].flatMap(([id, seat]) => (here.has(seat) ? [id] : [])));
+});
 
 // A transfer file brought fights in while this page was open: read them again.
 effect(() => {
@@ -350,6 +357,8 @@ export async function selectEncounter(id: string) {
   encounter.value = next;
   infoFor.value = undefined;
   turnHistory.length = 0;
+  // The players at the table may have been hurt, or healed, in another fight meanwhile.
+  applyAllCards();
   await setCurrentEncounterId(id);
 }
 
@@ -584,15 +593,47 @@ function putBack(gone: Combatant, index: number, before: Encounter, left: Encoun
 interface TurnStep {
   turn: string | undefined;
   round: number;
-  /** The creature whose turn ended, as it was: its conditions, effects and their rounds come back too. */
-  who:
-    | {
-        id: string;
-        conditions: string[];
-        rounds: Record<string, number>;
-        effects: TrackedEffect[];
-      }
-    | undefined;
+  /** The creature whose turn ended, as it was before and after: what ran out or went down with the turn comes back. */
+  who: { before: Combatant; after: Combatant } | undefined;
+}
+
+/** A creature as it is now, with what the end of its turn took from it put back; what the DM did since stays. */
+function withTurnBack(c: Combatant, { before, after }: { before: Combatant; after: Combatant }) {
+  const lost = before.conditions.filter(
+    (x) => !after.conditions.includes(x) && !c.conditions.includes(x),
+  );
+  const rounds = { ...c.rounds };
+  for (const [id, left] of Object.entries(before.rounds))
+    if (
+      lost.includes(id) ||
+      (after.conditions.includes(id) &&
+        c.conditions.includes(id) &&
+        c.rounds[id] === after.rounds[id])
+    )
+      rounds[id] = left;
+  // One concentration at a time: the one the DM gave since stays.
+  const concentrating = c.effects.some((x) => x.concentration);
+  const gone = before.effects.filter(
+    (x) =>
+      !(x.concentration && concentrating) &&
+      !after.effects.some((y) => y.id === x.id) &&
+      !c.effects.some((y) => y.id === x.id),
+  );
+  return {
+    ...c,
+    conditions: [...c.conditions, ...lost],
+    rounds,
+    effects: [
+      ...c.effects.map((now) => {
+        const was = before.effects.find((x) => x.id === now.id);
+        const then = after.effects.find((x) => x.id === now.id);
+        return was?.rounds !== undefined && then && now.rounds === then.rounds
+          ? { ...now, rounds: was.rounds }
+          : now;
+      }),
+      ...gone,
+    ],
+  };
 }
 
 const turnHistory: TurnStep[] = [];
@@ -604,20 +645,16 @@ export const lastTurn = signal<TurnReport["ended"] | undefined>(undefined);
 export function advanceTurn() {
   const before = encounter.value;
   if (!before || !isStarted(before)) return;
+  const report = nextTurn(before);
   const who = before.combatants.find((c) => c.id === before.turn);
+  const after = report.encounter.combatants.find((c) => c.id === before.turn);
   turnHistory.push({
     turn: before.turn,
     round: before.round,
-    who: who && {
-      id: who.id,
-      conditions: [...who.conditions],
-      rounds: { ...who.rounds },
-      effects: who.effects.map((x) => ({ ...x })),
-    },
+    who: who && after && { before: who, after },
   });
   if (turnHistory.length > MAX_HISTORY) turnHistory.shift();
   rechargeNote.value = undefined;
-  const report = nextTurn(before);
   lastTurn.value =
     report.ended.conditions.length + report.ended.effects.length > 0 ? report.ended : undefined;
   show(report.encounter);
@@ -637,20 +674,7 @@ export function previousTurn() {
     turn: e.combatants.some((c) => c.id === step.turn) ? step.turn : e.turn,
     round: step.round,
     combatants: e.combatants.map((c) =>
-      step.who && c.id === step.who.id
-        ? {
-            ...c,
-            conditions: step.who.conditions,
-            rounds: step.who.rounds,
-            // What the players see of an effect is as the DM has it now, not as it was then.
-            effects: step.who.effects.map((x) => {
-              const now = c.effects.find((y) => y.id === x.id)?.environment;
-              if (!x.environment || !now) return x;
-              const { shown: _was, ...rule } = x.environment;
-              return { ...x, environment: now.shown ? { ...rule, shown: true } : rule };
-            }),
-          }
-        : c,
+      step.who && c.id === step.who.before.id ? withTurnBack(c, step.who) : c,
     ),
   }));
 }
