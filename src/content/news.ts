@@ -23,6 +23,60 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.46.2",
+    date: "2026-12-10",
+    notes: [
+      {
+        kind: "fix",
+        en: "Fixed a bug where a druid in Wild Shape could lose or gain hit points because of the beast's Constitution.",
+        it: "Risolto un bug per cui il druido in Forma Selvatica poteva perdere o guadagnare punti ferita in base alla Costituzione della bestia.",
+        fr: "Correction d'un bug : un druide en Forme sauvage pouvait perdre ou gagner des points de vie selon la Constitution de la bête.",
+        de: "Fehler behoben: Ein Druide in Tiergestalt konnte durch die Konstitution des Tiers Trefferpunkte verlieren oder gewinnen.",
+        es: "Corregido un error por el que un druida en Forma salvaje podía perder o ganar puntos de golpe según la Constitución de la bestia.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where, in the 2024 rules, a paladin or ranger multiclassed with another spellcaster had too many spell slots.",
+        it: "Risolto un bug per cui nel 2024 un paladino o un ranger multiclasse con un altro incantatore aveva troppi slot incantesimo.",
+        fr: "Correction d'un bug : avec les règles de 2024, un paladin ou un rôdeur multiclassé avec un autre lanceur de sorts avait trop d'emplacements de sorts.",
+        de: "Fehler behoben: In den Regeln von 2024 hatte ein Paladin oder Waldläufer mit einer weiteren zaubernden Klasse zu viele Zauberplätze.",
+        es: "Corregido un error por el que, en las reglas de 2024, un paladín o un explorador multiclase con otro lanzador de conjuros tenía demasiados espacios de conjuro.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where the 2024 draconic sorcerer, when multiclassed, had too many hit points.",
+        it: "Risolto un bug per cui lo stregone draconico del 2024, se multiclasse, aveva troppi punti ferita.",
+        fr: "Correction d'un bug : l'ensorceleur draconique de 2024, s'il était multiclassé, avait trop de points de vie.",
+        de: "Fehler behoben: Der drakonische Zauberer von 2024 hatte mit mehreren Klassen zu viele Trefferpunkte.",
+        es: "Corregido un error por el que el hechicero dracónico de 2024, si era multiclase, tenía demasiados puntos de golpe.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where, in the 2024 rules, a character who is both a cleric and a paladin could use up the Channel Divinity of the wrong class.",
+        it: "Risolto un bug per cui nel 2024 un personaggio chierico e paladino poteva consumare gli usi di Incanalare Divinità della classe sbagliata.",
+        fr: "Correction d'un bug : avec les règles de 2024, un personnage à la fois clerc et paladin pouvait dépenser le Conduit divin de la mauvaise classe.",
+        de: "Fehler behoben: In den Regeln von 2024 konnte ein Charakter, der Kleriker und Paladin ist, „Göttliche Macht fokussieren“ der falschen Klasse verbrauchen.",
+        es: "Corregido un error por el que, en las reglas de 2024, un personaje clérigo y paladín podía gastar los usos de Canalizar divinidad de la clase equivocada.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where, in the 2024 rules, a long rest gave back only half of the hit dice instead of all of them.",
+        it: "Risolto un bug per cui nel 2024 il riposo lungo restituiva solo metà dei Dadi Vita invece di tutti.",
+        fr: "Correction d'un bug : avec les règles de 2024, un repos long ne rendait que la moitié des dés de vie au lieu de tous.",
+        de: "Fehler behoben: In den Regeln von 2024 gab eine lange Rast nur die Hälfte der Trefferwürfel zurück statt aller.",
+        es: "Corregido un error por el que, en las reglas de 2024, un descanso largo devolvía solo la mitad de los dados de golpe en lugar de todos.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where, in the 2024 rules, a short rest gave back every use of the fighter's Second Wind instead of one.",
+        it: "Risolto un bug per cui nel 2024 il riposo breve restituiva tutti gli usi di Recuperare Energie del guerriero invece di uno solo.",
+        fr: "Correction d'un bug : avec les règles de 2024, un repos court rendait toutes les utilisations de Second souffle du guerrier au lieu d'une seule.",
+        de: "Fehler behoben: In den Regeln von 2024 gab eine kurze Rast alle Anwendungen von „Durchschnaufen“ des Kämpfers zurück statt nur einer.",
+        es: "Corregido un error por el que, en las reglas de 2024, un descanso corto devolvía todos los usos de Tomar aliento del guerrero en lugar de uno solo.",
+      },
+    ],
+  },
+  {
     version: "1.46.1",
     date: "2026-12-10",
     notes: [
