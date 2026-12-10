@@ -3116,5 +3116,9 @@
   "dm.table.closeFailed": "Non è stato possibile chiudere il tavolo, perché la connessione è caduta. Riprova quando torna.",
   "dm.table.reconnect": "Ricollegati",
   "fx.carryingCapacity": "Moltiplicatore della capacità di trasporto",
-  "fxhelp.carryingCapacity": "La capacità di trasporto viene moltiplicata (2 per un tratto che conta come una taglia più grande)."
+  "fxhelp.carryingCapacity": "La capacità di trasporto viene moltiplicata (2 per un tratto che conta come una taglia più grande).",
+  "fx.f.noCantrips": "Senza i trucchetti",
+  "share.packs": "Il link non porta con sé i contenuti di: {packs}. Servono anche a chi lo apre. Un file esportato porta con sé il tuo homebrew.",
+  "transfer.drive.newer": "Su Google Drive c'è già un file con tutti i dati, salvato il {date} e non dall'ultimo salvataggio di questo dispositivo. Se lo sostituisci, ciò che è solo lì va perso.",
+  "transfer.drive.replace": "Sostituisci"
 }

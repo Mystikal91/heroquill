@@ -3116,5 +3116,9 @@
   "dm.table.closeFailed": "La table n’a pas pu être fermée, car la connexion est coupée. Réessaie quand elle sera revenue.",
   "dm.table.reconnect": "Se reconnecter",
   "fx.carryingCapacity": "Multiplicateur de capacité de charge",
-  "fxhelp.carryingCapacity": "La capacité de charge est multipliée (2 pour un trait qui compte comme une taille de plus)."
+  "fxhelp.carryingCapacity": "La capacité de charge est multipliée (2 pour un trait qui compte comme une taille de plus).",
+  "fx.f.noCantrips": "Sans les sorts mineurs",
+  "share.packs": "Le lien ne contient pas : {packs}. Qui l'ouvre doit aussi avoir ce contenu. Un fichier exporté emporte votre homebrew.",
+  "transfer.drive.newer": "Google Drive contient déjà un fichier avec toutes vos données, enregistré le {date}, et pas par le dernier enregistrement de cet appareil. Si vous le remplacez, ce qui n'est que là sera perdu.",
+  "transfer.drive.replace": "Remplacer"
 }

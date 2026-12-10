@@ -3,6 +3,7 @@ import {
   DRIVE_FILE_NAME,
   DriveError,
   characterDriveName,
+  characterEnding,
   driveFileKind,
   findTransferFile,
   listDriveFiles,
@@ -103,6 +104,41 @@ describe("single characters and the list of files in Google Drive", () => {
       "dnd-character-maker-a-12345678.dndchar.json",
     );
     await expect(saveDriveFile("good", "x' or name!='", "{}", drive.fetcher)).rejects.toThrow();
+  });
+
+  it("writes over the file of a character that was renamed, and renames it", async () => {
+    const id = "1234abcd-ffff";
+    const files = [
+      { id: "x", name: characterDriveName("Aria", "99999999"), modifiedTime: "x" },
+      { id: "f1", name: characterDriveName("Elowen", id), modifiedTime: "x" },
+    ];
+    const calls: { method: string; url: string; body: unknown }[] = [];
+    const fetcher = (async (url: string, init: RequestInit = {}) => {
+      calls.push({ method: init.method ?? "GET", url, body: init.body });
+      const q = new URL(url).searchParams.get("q") ?? "";
+      const wanted = /name='([^']+)'/.exec(q)?.[1];
+      const found = files.filter((f) => !wanted || f.name === wanted);
+      return new Response(
+        JSON.stringify(init.method ? { id: "f1", modifiedTime: "y" } : { files: found }),
+      );
+    }) as unknown as typeof fetch;
+    const name = characterDriveName("Elowen the Bold", id);
+    await saveDriveFile("good", name, "{}", fetcher, characterEnding(id));
+    const written = calls.filter((c) => c.method !== "GET");
+    expect(written.map((c) => c.method)).toEqual(["PATCH", "PATCH"]);
+    expect(written.every((c) => c.url.includes("/f1?"))).toBe(true);
+    expect(written[0]?.body).toBe(JSON.stringify({ name }));
+    expect(written[1]?.body).toBe("{}");
+    // One that keeps its name is only written over.
+    calls.length = 0;
+    await saveDriveFile(
+      "good",
+      characterDriveName("Elowen", id),
+      "{}",
+      fetcher,
+      characterEnding(id),
+    );
+    expect(calls.map((c) => c.method)).toEqual(["GET", "PATCH"]);
   });
 
   it("lists only the files that this app can import", async () => {

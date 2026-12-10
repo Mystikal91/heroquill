@@ -41,12 +41,21 @@ export const CHARACTER_FILE_SUFFIX = ".dndchar.json";
 
 /** The Drive file name for one character: readable, and the same every time for the same one. */
 export function characterDriveName(name: string, id: string): string {
+  return `dnd-character-maker-${slugOf(name)}${characterEnding(id)}`;
+}
+
+/** What the name of a character's file ends with whatever the character is called, so a rename finds the same file. */
+export function characterEnding(id: string): string {
+  const tag = id.replace(/[^a-z0-9]/gi, "").slice(0, 8);
+  return `${tag ? `-${tag}` : ""}${CHARACTER_FILE_SUFFIX}`;
+}
+
+function slugOf(name: string): string {
   const slug = name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  const tag = id.replace(/[^a-z0-9]/gi, "").slice(0, 8);
-  return `dnd-character-maker-${slug || "character"}${tag ? `-${tag}` : ""}${CHARACTER_FILE_SUFFIX}`;
+  return slug || "character";
 }
 
 /** What a file of the app in the Drive holds: one character, or all of the person's data. */
@@ -69,7 +78,7 @@ export async function listDriveFiles(
     q: "trashed=false",
     spaces: "drive",
     orderBy: "modifiedTime desc",
-    pageSize: "100",
+    pageSize: "1000",
     fields: "files(id,name,modifiedTime)",
   });
   const response = await call(token, `${API}?${query}`, {}, fetcher);
@@ -112,18 +121,38 @@ export const findTransferFile = (token: string, fetcher: Fetcher = fetch) =>
 export const saveTransferFile = (token: string, text: string, fetcher: Fetcher = fetch) =>
   saveDriveFile(token, DRIVE_FILE_NAME, text, fetcher);
 
-/** Writes the text over the file of that name (made by the app), or makes it the first time. */
+/**
+ * Writes the text over the file of that name (made by the app), or makes it the first time. With `ending`, the file
+ * whose name ends so is the one to write over, and it takes the new name (a character that was renamed).
+ */
 export async function saveDriveFile(
   token: string,
   name: string,
   text: string,
   fetcher: Fetcher = fetch,
+  ending?: string,
 ): Promise<DriveFile> {
   // The name is put in a query: only the characters the app's own names use are allowed.
   if (!/^[A-Za-z0-9._-]+$/.test(name)) throw new Error("Unsupported file name");
-  const existing = await findByName(token, name, fetcher);
+  const existing =
+    (await findByName(token, name, fetcher)) ??
+    (ending && ending !== CHARACTER_FILE_SUFFIX
+      ? (await listDriveFiles(token, fetcher)).find((f) => f.name.endsWith(ending))
+      : undefined);
   const fields = "id,modifiedTime";
   if (existing) {
+    // The file had another name: it takes this one.
+    if ("name" in existing && existing.name !== name)
+      await call(
+        token,
+        `${API}/${existing.id}?fields=id`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name }),
+        },
+        fetcher,
+      );
     const response = await call(
       token,
       `${UPLOAD}/${existing.id}?uploadType=media&fields=${fields}`,

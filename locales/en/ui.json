@@ -3116,5 +3116,9 @@
   "dm.table.closeFailed": "The table could not be closed, because the line is down. Try again when it is back.",
   "dm.table.reconnect": "Reconnect",
   "fx.carryingCapacity": "Carrying capacity multiplier",
-  "fxhelp.carryingCapacity": "The carrying capacity is multiplied (2 for a trait that counts as one size larger)."
+  "fxhelp.carryingCapacity": "The carrying capacity is multiplied (2 for a trait that counts as one size larger).",
+  "fx.f.noCantrips": "Without the cantrips",
+  "share.packs": "The link does not carry the content of: {packs}. Whoever opens it needs that content too. An exported file carries your homebrew along.",
+  "transfer.drive.newer": "Google Drive already has a file with all your data, saved on {date} and not by this device's last save. If you replace it, what is only there is lost.",
+  "transfer.drive.replace": "Replace it"
 }

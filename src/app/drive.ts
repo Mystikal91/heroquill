@@ -2,7 +2,11 @@ import { signal } from "@preact/signals";
 import {
   DRIVE_SCOPE,
   DriveError,
+  type DriveFile,
   type DriveListing,
+  characterDriveName,
+  characterEnding,
+  findTransferFile,
   listDriveFiles,
   loadTransferFile,
   readDriveFile,
@@ -107,17 +111,53 @@ async function run<T>(work: () => Promise<T>): Promise<T | undefined> {
   }
 }
 
-/** Puts the transfer file in the person's Drive. */
-export async function saveToDrive(text: string): Promise<boolean> {
-  const saved = await run(async () => saveTransferFile(await accessToken(), text));
-  if (!saved) return false;
-  driveState.value = "saved";
-  return true;
+const SEEN_KEY = "driveSeen";
+
+/** The file of all the data as this device last wrote it: its id and its date, as the Drive says them. */
+function lastSeen(): string | null {
+  try {
+    return localStorage.getItem(SEEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Puts the transfer file in the person's Drive. One that is there and that this device did not write last (another
+ * device did) is replaced only when the person, told its date, says so.
+ */
+export async function saveToDrive(
+  text: string,
+  replace: (written: Date) => Promise<boolean>,
+): Promise<boolean> {
+  const saved = await run(async () => {
+    const key = (file: DriveFile) => `${file.id} ${file.modifiedTime}`;
+    const existing = await findTransferFile(await accessToken());
+    if (existing && key(existing) !== lastSeen()) {
+      if (!(await replace(new Date(existing.modifiedTime)))) return "kept";
+    }
+    const file = await saveTransferFile(await accessToken(), text);
+    try {
+      localStorage.setItem(SEEN_KEY, key(file));
+    } catch {
+      // Not remembered: the next time it asks.
+    }
+    return "saved";
+  });
+  if (saved === undefined) return false;
+  driveState.value = saved === "saved" ? "saved" : "idle";
+  return saved === "saved";
 }
 
 /** Puts one character's file in the person's Drive, under a name of its own. */
-export async function saveCharacterToDrive(name: string, text: string): Promise<boolean> {
-  const saved = await run(async () => saveDriveFile(await accessToken(), name, text));
+export async function saveCharacterToDrive(
+  character: { name: string; id: string },
+  text: string,
+): Promise<boolean> {
+  const name = characterDriveName(character.name, character.id);
+  const saved = await run(async () =>
+    saveDriveFile(await accessToken(), name, text, fetch, characterEnding(character.id)),
+  );
   if (!saved) return false;
   driveState.value = "saved";
   return true;

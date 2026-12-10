@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { characterFile, exportCharacterWithPacks } from "../app/carry";
+import { askConfirm } from "../app/confirm";
 import {
   driveConfigured,
   driveProblem,
@@ -33,7 +34,7 @@ import {
   openTransfer,
 } from "../storage/bundle";
 import { WrongPassphrase } from "../storage/crypto";
-import { type DriveListing, characterDriveName, driveFileKind } from "../storage/drive";
+import { type DriveListing, driveFileKind } from "../storage/drive";
 import { ShareCharacter } from "./ShareCharacter";
 
 const close = () => {
@@ -226,12 +227,7 @@ function ExportCharacter() {
           <button
             type="button"
             disabled={driveState.value === "working"}
-            onClick={() =>
-              void saveCharacterToDrive(
-                characterDriveName(current.name, current.id),
-                characterFile().text,
-              )
-            }
+            onClick={() => void saveCharacterToDrive(current, characterFile().text)}
           >
             {ui("transfer.drive.save")}
           </button>
@@ -432,7 +428,13 @@ function ExportPane() {
             disabled={busy || chosen.size === 0 || driveState.value === "working"}
             onClick={async () => {
               const file = await make();
-              await saveToDrive(file.text);
+              await saveToDrive(file.text, (written) =>
+                askConfirm({
+                  title: ui("transfer.drive.newer", { date: written.toLocaleString() }),
+                  confirm: ui("transfer.drive.replace"),
+                  cancel: ui("confirm.cancel"),
+                }),
+              );
             }}
           >
             {ui("transfer.drive.save")}

@@ -3116,5 +3116,9 @@
   "dm.table.closeFailed": "No se pudo cerrar la mesa porque se ha cortado la conexión. Inténtalo de nuevo cuando vuelva.",
   "dm.table.reconnect": "Reconectar",
   "fx.carryingCapacity": "Multiplicador de capacidad de carga",
-  "fxhelp.carryingCapacity": "La capacidad de carga se multiplica (2 para un rasgo que cuenta como un tamaño mayor)."
+  "fxhelp.carryingCapacity": "La capacidad de carga se multiplica (2 para un rasgo que cuenta como un tamaño mayor).",
+  "fx.f.noCantrips": "Sin los trucos",
+  "share.packs": "El enlace no incluye el contenido de: {packs}. Quien lo abra también lo necesita. Un archivo exportado lleva consigo tu homebrew.",
+  "transfer.drive.newer": "En Google Drive ya hay un archivo con todos tus datos, guardado el {date} y no por el último guardado de este dispositivo. Si lo sustituyes, se perderá lo que solo está allí.",
+  "transfer.drive.replace": "Sustituir"
 }
