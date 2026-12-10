@@ -97,6 +97,32 @@ export function suggestPicks(choice: PendingChoice, ctx: PickContext): string[] 
   return ordered.slice(0, choice.remaining);
 }
 
+/**
+ * The picks for several choices at once: what one choice takes is not given to another too (the Expertise of the
+ * rogue's levels 1 and 6, a skill that both the class and the species let choose). An ability bonus may repeat.
+ * `all` are every choice of the character, when only some are to fill: what the others hold is not suggested either.
+ */
+export function suggestAllPicks(
+  choices: readonly PendingChoice[],
+  context: (choice: PendingChoice) => PickContext,
+  all: readonly PendingChoice[] = choices,
+): [PendingChoice, string[]][] {
+  const taken = new Set<string>();
+  const key = (choice: PendingChoice, option: string) =>
+    `${choice.grants}/${option.replace(/^(?:skill|tool):/, "")}`;
+  for (const choice of all) for (const option of choice.selected) taken.add(key(choice, option));
+  return choices.map((choice) => {
+    const ctx = context(choice);
+    const repeats = choice.grants === "abilityBonus";
+    const picks = suggestPicks(choice, {
+      ...ctx,
+      held: (option) => ctx.held(option) || (!repeats && taken.has(key(choice, option))),
+    });
+    for (const option of picks) taken.add(key(choice, option));
+    return [choice, picks];
+  });
+}
+
 /** Spells most players of a class take first, by the slug of the class and of the spells (the SRD's). */
 export const SUGGESTED_SPELLS: Record<string, readonly string[]> = {
   bard: [

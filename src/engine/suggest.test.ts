@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Ability } from "../data/schema";
 import type { PendingChoice } from "./choices";
-import { abilityPriority, suggestPicks, suggestSpells, suggestedBase } from "./suggest";
+import {
+  abilityPriority,
+  suggestAllPicks,
+  suggestPicks,
+  suggestSpells,
+  suggestedBase,
+} from "./suggest";
 
 const choice = (over: Partial<PendingChoice>): PendingChoice => ({
   key: "k",
@@ -92,6 +98,58 @@ describe("what the build screen suggests", () => {
     expect(
       suggestSpells("srd51:class/wizard", pool, ["srd51:spell/fire-bolt"], 2, level, name),
     ).toEqual(["srd51:spell/mage-hand"]);
+  });
+
+  it("does not give two choices the same pick", () => {
+    const options = ["stealth", "arcana", "insight", "persuasion", "thieves-tools"];
+    const context = () => ({
+      held: () => false,
+      skillAbility: (s: string) => skills[s],
+      modifier,
+      priority: abilityPriority("srd51:class/rogue"),
+    });
+    const picksOf = (...choices: PendingChoice[]) =>
+      suggestAllPicks(choices, context).map(([, picks]) => picks);
+    // The Expertise of a rogue's levels 1 and 6, both open.
+    expect(
+      picksOf(
+        choice({ key: "one", grants: "expertise", options }),
+        choice({ key: "six", grants: "expertise", options }),
+      ),
+    ).toEqual([
+      ["arcana", "stealth"],
+      ["insight", "persuasion"],
+    ]);
+    // The later one is filled already: what it took stays its own, however it is written.
+    expect(
+      picksOf(
+        choice({ key: "one", grants: "expertise", options }),
+        choice({
+          key: "six",
+          grants: "expertise",
+          options: ["skill:arcana", "skill:stealth"],
+          selected: ["skill:arcana", "skill:stealth"],
+          remaining: 0,
+        }),
+      ),
+    ).toEqual([["insight", "persuasion"], []]);
+    // Only the first is to fill: the other is not counted before, but what it holds is.
+    const [first, held] = [
+      choice({ key: "one", grants: "expertise", options }),
+      choice({ key: "six", grants: "expertise", options, selected: ["arcana"], remaining: 1 }),
+    ];
+    expect(suggestAllPicks([first], context, [first, held]).map(([, picks]) => picks)).toEqual([
+      ["stealth", "insight"],
+    ]);
+    // Expertise in a skill just taken is fine, and so is the same ability twice.
+    expect(
+      picksOf(
+        choice({ grants: "proficiency", options: ["skill:arcana"], choose: 1, remaining: 1 }),
+        choice({ grants: "expertise", options: ["arcana"], choose: 1, remaining: 1 }),
+        choice({ grants: "abilityBonus", options: ["dex"], choose: 1, remaining: 1 }),
+        choice({ grants: "abilityBonus", options: ["dex"], choose: 1, remaining: 1 }),
+      ),
+    ).toEqual([["skill:arcana"], ["arcana"], ["dex"], ["dex"]]);
   });
 
   it("adds spells outside a school limit only as far as the limit leaves room", () => {
