@@ -103,7 +103,8 @@ spell picked by a choice with `ritual` is cast as a ritual only, unless a class 
 `{ "type": "spellList", "spells": ["srd51:spell/shield"], "classes": ["srd51:class/warlock"] }` adds spells to
 the list a class picks from (a patron's expanded list); they are offered, not given, and only within the
 spell levels the class can cast. Without `classes` it grows the list of every class the character casts
-with; `fromClasses` adds every spell on the list of those classes (Divine Soul's Divine Magic: the cleric list).
+with; `fromClasses` adds every spell on the list of those classes (Divine Soul's Divine Magic: the cleric list),
+and `noCantrips` leaves the cantrips out (the 2024 Magical Secrets).
 
 `{ "type": "spellbookSchool", "school": "evocation", "count": 2 }` makes the spellbook of a class that keeps one
 hold `count` more spells, which must be of `school` (the slug of a school); with `"level": 5` it counts from that
