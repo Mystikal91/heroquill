@@ -7,6 +7,9 @@ const stemOf = (id: string) => id.replace(/-\d+$/, "");
 
 const ENTRY_ID = /\b([a-z][a-z0-9]*):([a-z]+\/[a-z0-9-]+)/g;
 
+/** An entry of a pack made in the Studio (see `newHomebrewPack`). */
+const HOMEBREW = /^hb[a-z0-9]*:/;
+
 const suffixOf = (id: string) => id.slice(id.indexOf(":") + 1);
 
 /**
@@ -15,7 +18,9 @@ const suffixOf = (id: string) => id.slice(id.indexOf(":") + 1);
  * entries named after the old one are gone. For an id that the content does not know it gives
  * the one entry of another pack with the same kind and name (`impa:species/custom-lineage` for
  * `impb:species/custom-lineage`) or, in the same pack, the one that differs only by its number
- * (`entertainer-2` for `entertainer`). It gives nothing for an id that is known, that is of the
+ * (`entertainer-2` for `entertainer`). A pack the person wrote (`hb...`) keeps its id, so it is
+ * neither looked for elsewhere nor takes the place of another: what is missing can come back, and
+ * the character would not go back to it. It gives nothing for an id that is known, that is of the
  * SRD, that is ambiguous, or that matches nothing.
  */
 export function entryRelinker(
@@ -37,7 +42,9 @@ export function entryRelinker(
   return (id) => {
     if (index.has(id) || isSrd(id)) return undefined;
     if (!bySuffix || !byStem) build();
-    const others = bySuffix?.get(suffixOf(id)) ?? [];
+    const others = HOMEBREW.test(id)
+      ? []
+      : (bySuffix?.get(suffixOf(id)) ?? []).filter((other) => !HOMEBREW.test(other));
     if (others.length === 1) return others[0];
     if (others.length > 1) return undefined;
     // Not in another pack either: in the same pack, numbered otherwise (`entertainer-2`).

@@ -37,6 +37,20 @@ describe("finding again what a character used from a pack that changed its id", 
     expect(relinkCharacter(c, two)).toBeUndefined();
   });
 
+  it("never goes to a copy in a homebrew pack, but still finds the pack downloaded again", () => {
+    const c = createCharacter("srd51");
+    c.choices.species = "impold:species/custom-lineage";
+    const copy = entry("hbabc123:species/custom-lineage", "species");
+    expect(relinkCharacter(c, new Map([copy]))).toBeUndefined();
+    // Nor from a homebrew pack that was removed to what it was copied from.
+    c.choices.species = "hbabc123:species/custom-lineage";
+    expect(relinkCharacter(c, index)).toBeUndefined();
+    c.choices.species = "impold:species/custom-lineage";
+    expect(relinkCharacter(c, new Map([...index, copy]))?.choices.species).toBe(
+      "impnew:species/custom-lineage",
+    );
+  });
+
   it("leaves alone what is known, what is of the SRD, and what is ambiguous or missing", () => {
     const c = createCharacter("srd51");
     c.choices.species = "srd51:species/dwarf";
