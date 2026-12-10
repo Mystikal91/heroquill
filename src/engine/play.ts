@@ -41,7 +41,8 @@ export function deathStatus(play: PlayState, max: number): DeathStatus {
 
 /**
  * Damage hits temporary hit points first. Damage taken at 0 hit points is a failed death save,
- * and damage that leaves 0 with at least the maximum still to spare kills outright.
+ * and who was stable is dying again: their saves start over, with that failure. Damage that leaves
+ * 0 with at least the maximum still to spare kills outright.
  */
 export function applyDamage(play: PlayState, max: number, amount: number): PlayState {
   const damage = Math.max(0, Math.floor(amount));
@@ -55,10 +56,9 @@ export function applyDamage(play: PlayState, max: number, amount: number): PlayS
 
   const overflow = remaining - before;
   if (before === 0 && remaining > 0) {
-    next.deathSaves = {
-      ...play.deathSaves,
-      failures: Math.min(3, play.deathSaves.failures + 1),
-    };
+    const saves =
+      deathStatus(play, max) === "stable" ? { successes: 0, failures: 0 } : play.deathSaves;
+    next.deathSaves = { ...saves, failures: Math.min(3, saves.failures + 1) };
   }
   if (hp === 0 && overflow >= max) next.deathSaves = { ...next.deathSaves, failures: 3 };
   return next;
