@@ -263,6 +263,16 @@ describe("a 2024 Warlock", () => {
     expect(arcana(17)).toEqual([6, 7, 8, 9]);
   });
 
+  it("has Dark One's Own Luck once for each rest in 2014, whatever the Charisma", () => {
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/warlock", level: 6, subclassId: "srd51:subclass/fiend" }];
+    c.abilityBase = { str: 10, dex: 14, con: 14, int: 12, wis: 12, cha: 18 };
+    const luck = deriveSheet(c, bothIndex).resources.find(
+      (r) => r.entry === "srd51:feature/dark-ones-own-luck",
+    );
+    expect(luck).toMatchObject({ max: 1, recovery: "short" });
+  });
+
   it("has the Fiend spells by level and Dark One's Own Luck as many times as the Charisma modifier", () => {
     const sheet = sheetOf(make("warlock", 5, "fiend-patron"));
     expect(sheet.spellcasters[0]?.lists.alwaysPrepared).toEqual(

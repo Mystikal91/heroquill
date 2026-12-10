@@ -6838,11 +6838,8 @@
       "effects": [
         {
           "type": "uses",
-          "term": {
-            "mod": "cha"
-          },
-          "recharge": "short",
-          "min": 1
+          "term": 1,
+          "recharge": "short"
         }
       ],
       "data": {

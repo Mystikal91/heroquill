@@ -141,7 +141,7 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   "feature/stroke-of-luck": uses("short", 1),
   "feature/sorcerous-restoration": uses("long", 1),
   "feature/divine-intervention": uses("long", 1),
-  "feature/dark-ones-own-luck": [usesAtLeast(1, "short", { mod: "cha" })],
+  "feature/dark-ones-own-luck": uses("short", 1),
   "feature/hurl-through-hell": uses("long", 1),
   "trait/breath-weapon": uses("short", 1),
   "trait/relentless-endurance": uses("long", 1),
