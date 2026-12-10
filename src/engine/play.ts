@@ -373,16 +373,23 @@ export function setBardicDie(play: PlayState, die: number | undefined): PlayStat
 
 /**
  * A long rest: full hit points, no temporary hit points, all slots back, no death saves, and
- * half of the hit dice (at least one) regained, largest dice first.
+ * half of the hit dice (at least one) regained, largest dice first, or all of them in 2024.
  */
 export function longRest(
   play: PlayState,
   hitDice: Record<string, number>,
-  /** A trait gives Heroic Inspiration at the end of a long rest (the 2024 Human's Resourceful). */
-  { grantsInspiration = false }: { grantsInspiration?: boolean } = {},
+  {
+    grantsInspiration = false,
+    allHitDice = false,
+  }: {
+    /** A trait gives Heroic Inspiration at the end of a long rest (the 2024 Human's Resourceful). */
+    grantsInspiration?: boolean;
+    /** Every spent hit die comes back: the 2024 rules. */
+    allHitDice?: boolean;
+  } = {},
 ): PlayState {
   const totalDice = Object.values(hitDice).reduce((sum, n) => sum + n, 0);
-  let regain = Math.max(1, Math.floor(totalDice / 2));
+  let regain = allHitDice ? Number.POSITIVE_INFINITY : Math.max(1, Math.floor(totalDice / 2));
 
   const hitDiceUsed = { ...play.hitDiceUsed };
   const bySize = Object.keys(hitDiceUsed).sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)));

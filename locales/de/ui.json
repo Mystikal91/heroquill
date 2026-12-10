@@ -3103,5 +3103,6 @@
   "transfer.report.kept": "{n} unverändert gelassen.",
   "bar.tabCopy": "Dieser Charakter wurde auch in einem anderen Tab geändert. Damit nichts verloren geht, stehen die hier gemachten Änderungen in einer Kopie: {name}.",
   "packs.incompleteAsk": "Einige Dateien konnten nicht heruntergeladen werden. Ohne sie würden dem Paket Inhalte fehlen, und deine Charaktere könnten verlieren, was sie daraus verwenden. Besser später noch einmal versuchen.",
-  "packs.incompleteGo": "Trotzdem fortfahren"
+  "packs.incompleteGo": "Trotzdem fortfahren",
+  "play.restChipAllDice": "Alle Trefferwürfel"
 }

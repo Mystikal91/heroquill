@@ -14,6 +14,10 @@ import { FlameIcon, MoonIcon } from "./icons";
 /** The long rest is asked about in a dialog of the app, not in the browser's own box. */
 const longRestAsked = signal(false);
 
+/** A long rest gives back every hit die in 2024, half of them in 2014. */
+const allHitDiceBack = () => character.value.ruleset === "srd52";
+const hitDiceBack = () => ui(allHitDiceBack() ? "play.restChipAllDice" : "play.restChipDice");
+
 /** Short and long rest: what each gives back to this character, and the buttons to take them. */
 export function Rests() {
   const v = vitals();
@@ -38,7 +42,7 @@ export function Rests() {
   const longChips = [
     ui("play.restChipHp"),
     ...(hasSlots ? [ui("play.restChipSlots")] : []),
-    ui("play.restChipDice"),
+    hitDiceBack(),
     ...(s.resources.length > 0 ? [ui("play.restChipUses")] : []),
   ];
 
@@ -141,7 +145,7 @@ function LongRestDialog() {
   const effects = [
     ui("play.restChipHp"),
     ui("play.restChipSlots"),
-    ui("play.restChipDice"),
+    hitDiceBack(),
     ui("play.restChipUses"),
     ui("play.longRestDeath"),
     ui("play.longRestEnds"),
@@ -183,7 +187,12 @@ function LongRestDialog() {
               class="card-btn card-primary"
               onClick={() => {
                 if (v)
-                  changePlay((p) => longRest(p, v.hitDice, { grantsInspiration: resourceful }));
+                  changePlay((p) =>
+                    longRest(p, v.hitDice, {
+                      grantsInspiration: resourceful,
+                      allHitDice: allHitDiceBack(),
+                    }),
+                  );
                 addLog({ label: ui("play.longRestLog"), detail: "" });
                 close();
                 // The step after the rest: a reminder to change the spells that are prepared.

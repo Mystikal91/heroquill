@@ -115,6 +115,12 @@ describe("long rest", () => {
     expect(rested.deathSaves).toEqual({ successes: 0, failures: 0 });
   });
 
+  it("regains all of the hit dice in 2024", () => {
+    const used = { ...createPlayState(), hitDiceUsed: { d6: 2, d10: 6 } };
+    expect(longRest(used, { d6: 2, d10: 6 }, { allHitDice: true }).hitDiceUsed).toEqual({});
+    expect(longRest(used, { d6: 2, d10: 6 }).hitDiceUsed).toEqual({ d6: 2, d10: 2 });
+  });
+
   it("regains half the hit dice, at least one, largest first", () => {
     const used = { ...createPlayState(), hitDiceUsed: { d6: 2, d10: 2 } };
     // 4 dice in total: regain 2, taken from the d10 first.

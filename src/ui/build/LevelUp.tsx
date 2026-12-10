@@ -209,7 +209,11 @@ function Choose({ c }: { c: Content }) {
     const resourceful = s.traits.includes("srd52:trait/resourceful");
     updateCharacter((d) => {
       d.classes = next.classes;
-      if (rest) d.play = longRest(d.play, summary.hitDice, { grantsInspiration: resourceful });
+      if (rest)
+        d.play = longRest(d.play, summary.hitDice, {
+          grantsInspiration: resourceful,
+          allHitDice: d.ruleset === "srd52",
+        });
     });
     if (rest) addLog({ label: ui("play.longRestLog"), detail: ui("house.restOnLevelUp.log") });
     levelUpResult.value = summary;

@@ -3103,5 +3103,6 @@
   "transfer.report.kept": "{n} laissés tels quels.",
   "bar.tabCopy": "Ce personnage a aussi été modifié dans un autre onglet. Pour ne rien perdre, les modifications faites ici sont dans une copie : {name}.",
   "packs.incompleteAsk": "Certains fichiers n'ont pas pu être téléchargés. Sans eux, il manquerait du contenu au pack et vos personnages pourraient perdre ce qu'ils en utilisent. Mieux vaut réessayer plus tard.",
-  "packs.incompleteGo": "Continuer quand même"
+  "packs.incompleteGo": "Continuer quand même",
+  "play.restChipAllDice": "Tous les dés de vie"
 }
