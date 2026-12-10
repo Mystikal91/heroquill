@@ -77,6 +77,8 @@ export interface Combatant {
   legendary?: { max: number; used: number };
   /** Surprised: it takes no turn in the first round. */
   surprised?: boolean;
+  /** The hit points, temporary ones included, that the sheet of its player said last (the online table). */
+  sheetHp?: number;
   /** Delayed: it acts after those at the same initiative that have a lower rank (0 when absent). */
   rank?: number;
   /** The lair acting at its own place in the order (initiative 20): no hit points, no armor class. */
@@ -845,6 +847,8 @@ function readCombatant(raw: unknown): Combatant | undefined {
       Number.isFinite(r.rank) &&
       r.rank !== 0 && { rank: clamp(Math.trunc(r.rank), -99, 99) }),
     ...(r.lair === true && { lair: true }),
+    ...(typeof r.sheetHp === "number" &&
+      Number.isFinite(r.sheetHp) && { sheetHp: clamp(Math.trunc(r.sheetHp), 0, 2 * MAX_HP) }),
     notes: text(r.notes, "", 2000),
   };
 }

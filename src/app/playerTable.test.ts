@@ -95,6 +95,25 @@ describe("the player's side of the table", () => {
     expect(answers()).toEqual([{ t: "answer", id, accepted: false }]);
   });
 
+  it("sends again what went to a DM whose line was dead", async () => {
+    const id = await ask({ kind: "damage", amount: 4 });
+    await answer(true);
+    hear({ t: "dm", online: false });
+    hear({ t: "dm", online: true });
+    expect(answers().filter((m) => m.t === "answer" && m.id === id)).toHaveLength(2);
+  });
+
+  it("forgets an initiative that comes too late", () => {
+    hear({ t: "askInitiative" });
+    line.up = false;
+    answerInitiative();
+    line.up = true;
+    vi.useFakeTimers({ now: Date.now() + 120_000 });
+    welcome();
+    vi.useRealTimers();
+    expect(answers()).toEqual([]);
+  });
+
   it("keeps the initiative rolled while the line is down", () => {
     hear({ t: "askInitiative" });
     line.up = false;

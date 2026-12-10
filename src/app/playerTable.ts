@@ -70,11 +70,14 @@ const OUTBOX_KEY = "playerTableOutbox";
 /** More than this would be sent too fast for the room when the line comes back. */
 const MAX_OUTBOX = 12;
 /** An answer sent just before the line dropped may never have left: it is sent again for this long. */
-const RESEND_MS = 60_000;
+const RESEND_MS = 10 * 60_000;
+/** An initiative older than this is for a fight that went on without it. */
+const INITIATIVE_MS = 60_000;
 const MAX_RESEND = 4;
 
 /** The answers the DM has not had yet (the line was down, or the DM was away), oldest first. */
 let outbox: ClientMessage[] = [];
+let initiativeAt = 0;
 let outboxCode: string | undefined;
 let justSent: { msg: ClientMessage; at: number }[] = [];
 
@@ -113,20 +116,26 @@ function closeOutbox() {
 }
 
 /** Sends an answer to the DM now, or as soon as the line is up and the DM is there. */
-function toDm(msg: ClientMessage) {
+function toDm(msg: ClientMessage, receipt = false) {
   if (dmOnline.value && link?.send(msg)) {
     if (msg.t === "answer") justSent = [...justSent, { msg, at: Date.now() }].slice(-MAX_RESEND);
     return;
   }
   // One initiative only, the last.
   const others = msg.t === "initiative" ? outbox.filter((m) => m.t !== "initiative") : outbox;
-  keepOutbox([...others, msg].slice(-MAX_OUTBOX));
+  if (msg.t === "initiative") initiativeAt = Date.now();
+  // When there are too many the first ones go: the receipts of what was read, before any real answer.
+  keepOutbox((receipt ? [msg, ...others] : [...others, msg]).slice(-MAX_OUTBOX));
 }
 
 /** Sends what waits, once the DM can hear it. */
 function flushOutbox() {
   if (!dmOnline.value) return;
-  const waiting = outbox;
+  // Its answer to the DM may have gone to a line that was dead already; a second one is ignored there.
+  for (const { msg, at } of justSent) if (Date.now() - at < RESEND_MS) link?.send(msg);
+  const waiting = outbox.filter(
+    (m) => m.t !== "initiative" || Date.now() - initiativeAt < INITIATIVE_MS,
+  );
   keepOutbox([]);
   for (const msg of waiting) toDm(msg);
 }
@@ -303,7 +312,6 @@ function onMessage(saved: Saved, msg: ServerMessage) {
       lastCard = undefined;
       sendCard(true);
       watch();
-      for (const { msg: sent, at } of justSent) if (Date.now() - at < RESEND_MS) link?.send(sent);
       flushOutbox();
       break;
     case "dm":
@@ -559,7 +567,7 @@ function heard(id: string, text: string) {
 export function readDmMessages() {
   const unread = dmMessages.value.filter((m) => !m.read);
   if (unread.length === 0) return;
-  for (const m of unread) toDm({ t: "answer", id: m.id, accepted: true });
+  for (const m of unread) toDm({ t: "answer", id: m.id, accepted: true }, true);
   dmMessages.value = dmMessages.value.map((m) => (m.read ? m : { ...m, read: true }));
 }
 

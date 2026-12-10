@@ -53,7 +53,6 @@ let wanted: TrackerView | undefined;
 let sentView = "";
 let initiativeHandler: ((seat: string, value: number) => void) | undefined;
 let cardHandler: ((seat: string, card: PlayerCard) => void) | undefined;
-let seatHandler: ((seat: string, here: boolean) => void) | undefined;
 /** What to do when a player answers a proposal, by its id. */
 const answers = new Map<string, (accepted: boolean, result?: number) => void>();
 let owner: string | undefined;
@@ -92,9 +91,6 @@ function connect(campaignId: string, saved: SavedTable) {
     onState: (state, bye) => {
       if (owner !== campaignId) return;
       tableState.value = state;
-      // While the line is down nobody can be reached.
-      if (state !== "online")
-        for (const p of tableView.value.players) if (p.online) seatHandler?.(p.seat, false);
       if (state === "ended") {
         tableBye.value = bye;
         // A closed or lost table is not to be opened again by itself.
@@ -104,8 +100,6 @@ function connect(campaignId: string, saved: SavedTable) {
     onMessage: (msg) => {
       if (owner !== campaignId) return;
       tableView.value = reduceTable(tableView.value, msg, Date.now());
-      if (msg.t === "presence") seatHandler?.(msg.seat, msg.online);
-      if (msg.t === "welcome") for (const p of msg.players) seatHandler?.(p.seat, p.online);
       // The room keeps the last view, but a room that came back empty is told again.
       if (msg.t === "welcome") {
         sentView = "";
@@ -188,11 +182,6 @@ export function publishTracker(view: TrackerView) {
 /** What to do with a player's card: the DM page keeps its numbers for that character in step. */
 export function onCard(handler: (seat: string, card: PlayerCard) => void) {
   cardHandler = handler;
-}
-
-/** Who hears that a player came, or cannot be reached any more (before their card is heard). */
-export function onSeat(handler: (seat: string, here: boolean) => void) {
-  seatHandler = handler;
 }
 
 /** Whether a player is here now: a proposal only goes to someone who is. */

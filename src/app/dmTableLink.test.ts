@@ -27,6 +27,7 @@ vi.mock("../relay/client", () => ({
 }));
 
 import {
+  addPlayersToFight,
   campaign,
   changeHp,
   encounter,
@@ -135,7 +136,38 @@ describe("what the DM's screen sends to the players", () => {
       expect(proposals()).toEqual([]);
       hear({ t: "presence", seat: "p1", name: "Aria", online: true });
       hear({ t: "card", seat: "p1", card: CARD });
+      vi.advanceTimersByTime(5000);
       expect(proposals()).toMatchObject([{ kind: "damage", amount: 10 }]);
+      hear({ t: "card", seat: "p1", card: { ...CARD, hp: 20 } });
+      vi.advanceTimersByTime(5000);
+      expect(proposals()).toHaveLength(1);
+      expect(aria().hp).toBe(20);
+    });
+
+    it("are not asked of another character the player opened meanwhile, but of the one when it is back", () => {
+      hear({ t: "presence", seat: "p1", name: "Aria", online: false });
+      hit(10);
+      hear({ t: "presence", seat: "p1", name: "Aria", online: true });
+      hear({ t: "card", seat: "p1", card: CARD });
+      hear({ t: "card", seat: "p1", card: { ...CARD, name: "Borin" } });
+      vi.advanceTimersByTime(5000);
+      expect(proposals()).toEqual([]);
+      expect(aria().hp).toBe(20);
+      hear({ t: "card", seat: "p1", card: CARD });
+      vi.advanceTimersByTime(5000);
+      expect(proposals()).toMatchObject([{ kind: "damage", amount: 10 }]);
+    });
+
+    it("stay while others join the fight, and are not asked when the player wrote them down", async () => {
+      hear({ t: "presence", seat: "p1", name: "Aria", online: false });
+      hit(10);
+      await addPlayersToFight([]);
+      expect(aria().hp).toBe(20);
+      hear({ t: "presence", seat: "p1", name: "Aria", online: true });
+      hear({ t: "card", seat: "p1", card: { ...CARD, hp: 20 } });
+      vi.advanceTimersByTime(5000);
+      expect(proposals()).toEqual([]);
+      expect(readEncounter(encounter.value)?.combatants[0]?.sheetHp).toBe(20);
     });
 
     it("are asked after the line of the DM dropped", () => {
