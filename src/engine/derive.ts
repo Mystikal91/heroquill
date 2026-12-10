@@ -662,6 +662,10 @@ function deriveForm(
     proficiencyBonus,
   };
   const speedMods = appliedModifiers(lasting, "speed", state);
+  // Armor the character is not strong enough for slows them, but not a 2014 dwarf.
+  const { tooHeavy } = equipment.armorClass;
+  if (tooHeavy && !heldIds.has("heavy-armor-speed"))
+    speedMods.push({ target: "speed", value: -10, source: tooHeavy });
   const initiativeMods = appliedModifiers(sourced, "initiative", state);
   const hpMods = appliedModifiers(sourced, "hpPerLevel", state);
   const hpFlat = appliedModifiers(sourced, "hp", state);

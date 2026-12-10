@@ -45,6 +45,10 @@
         {
           "type": "trait",
           "id": "srd51:trait/tool-proficiency"
+        },
+        {
+          "type": "flag",
+          "id": "heavy-armor-speed"
         }
       ],
       "data": {

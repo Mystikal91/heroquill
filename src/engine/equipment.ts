@@ -73,6 +73,8 @@ export interface ArmorClassResult {
   stealthDisadvantage: boolean;
   /** Armor or a shield is worn without proficiency (2024: training): disadvantage on Strength and Dexterity rolls, no spells. */
   untrained: boolean;
+  /** The body armor (an item) the character is not strong enough for: it slows them by 10 feet. */
+  tooHeavy?: string;
   /** What the value is made of, for display. Sources are keys, not text. */
   parts: {
     source: "base" | "armor" | "dex" | "shield" | "feature";
@@ -246,6 +248,7 @@ function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
     overridden,
     stealthDisadvantage: armors.some((a) => a.armor.stealthDisadvantage),
     untrained: armors.some((a) => !isProficient(held, a.armor.proficiency)),
+    ...(body && abilities.str.score < body.armor.strengthMinimum && { tooHeavy: body.itemId }),
     parts,
   };
 }

@@ -313,7 +313,7 @@ function convertSpecies(raw: RawSource): Converted {
       effects.push({ type: "proficiency", category: "language", target: l.index });
     }
     if (r.language_options) effects.push(languageChoice(r.index, r.language_options));
-    effects.push(...traitRefs(r.traits));
+    effects.push(...traitRefs(r.traits), ...(FEATURE_EFFECTS[`species/${r.index}`] ?? []));
 
     entries.push({
       id: id("species", r.index),

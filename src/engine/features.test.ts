@@ -140,7 +140,7 @@ describe("speed", () => {
   it("adds 10 feet with Fast Movement unless heavy armor is worn", () => {
     expect(deriveSheet(make("barbarian", 5, {}), index).speed).toBe(40);
     expect(deriveSheet(make("barbarian", 4, {}), index).speed).toBe(30);
-    expect(deriveSheet(make("barbarian", 5, {}, ["plate-armor"]), index).speed).toBe(30);
+    expect(deriveSheet(make("barbarian", 5, { str: 15 }, ["plate-armor"]), index).speed).toBe(30);
     expect(deriveSheet(make("barbarian", 5, {}, ["chain-shirt"]), index).speed).toBe(40);
   });
 

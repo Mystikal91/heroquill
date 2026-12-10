@@ -144,6 +144,8 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   "feature/divine-intervention": uses("long", 1),
   "feature/dark-ones-own-luck": uses("short", 1),
   "feature/hurl-through-hell": uses("long", 1),
+  // The speed of a dwarf is not reduced by heavy armor.
+  "species/dwarf": [{ type: "flag", id: "heavy-armor-speed" }],
   "trait/breath-weapon": uses("short", 1),
   "trait/relentless-endurance": uses("long", 1),
   // A tiefling casts each of these once between long rests, without a slot.

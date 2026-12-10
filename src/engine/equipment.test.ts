@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { srd51Index as index } from "../test/srd51";
+import { bothIndex } from "../test/srd52";
 import { type Character, createCharacter } from "./character";
 import { deriveSheet } from "./derive";
 
@@ -62,6 +63,23 @@ describe("armor class", () => {
       ]),
     );
     expect(sheet.armorClass.value).toBe(16);
+  });
+
+  it("slows by 10 feet whoever is not strong enough for their armor, but not a 2014 dwarf", () => {
+    const speed = (ruleset: "srd51" | "srd52", species: string, str: number, armor: string) => {
+      const c = createCharacter(ruleset);
+      c.classes = [{ classId: `${ruleset}:class/fighter`, level: 1 }];
+      c.choices.species = `${ruleset}:species/${species}`;
+      c.abilityBase.str = str;
+      c.inventory = [{ itemId: `${ruleset}:item/${armor}`, quantity: 1, equipped: true }];
+      return deriveSheet(c, bothIndex).speed;
+    };
+    expect(speed("srd51", "elf", 12, "chain-mail")).toBe(20); // Strength 13
+    expect(speed("srd51", "elf", 13, "chain-mail")).toBe(30);
+    expect(speed("srd51", "elf", 8, "breastplate")).toBe(30);
+    expect(speed("srd51", "dwarf", 8, "plate-armor")).toBe(25);
+    expect(speed("srd52", "elf", 12, "chain-mail")).toBe(20);
+    expect(speed("srd52", "dwarf", 8, "plate-armor")).toBe(20);
   });
 
   it("lets a Free edit override win", () => {
