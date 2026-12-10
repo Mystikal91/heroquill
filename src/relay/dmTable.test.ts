@@ -52,7 +52,12 @@ describe("reduceTable", () => {
 
   it("removes a seat", () => {
     const t = reduceTable(emptyTable(), { t: "presence", seat: "p1", name: "A", online: true }, 0);
-    expect(withoutSeat(t, "p1").players).toEqual([]);
+    const without = withoutSeat(t, "p1");
+    expect(without.players).toEqual([]);
+    // The room says that who was sent away is no longer on line.
+    const gone = { t: "presence", seat: "p1", name: "A", online: false } as const;
+    expect(reduceTable(without, gone, 0).players).toEqual([]);
+    expect(reduceTable(without, { t: "card", seat: "p1", card }, 0).players).toEqual([]);
   });
 });
 
