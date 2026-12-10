@@ -23,6 +23,7 @@ vi.mock("../relay/client", () => ({
   },
 }));
 
+import { rollCheck } from "./play";
 import {
   answerInitiative,
   answerRequest,
@@ -125,6 +126,40 @@ describe("the player's side of the table", () => {
     const id = await ask({ kind: "damage", amount: 1 });
     await answer(true);
     expect(answers()).toEqual([{ t: "answer", id, accepted: true }]);
+  });
+
+  it("gives the seat back when the player leaves", () => {
+    leaveTable();
+    expect(line.sent).toEqual([{ t: "leave" }]);
+  });
+
+  it("sends the rolls made with the line down when it is back, but not old ones", () => {
+    const rolls = () =>
+      (line.sent as ClientMessage[]).flatMap((m) => (m.t === "roll" ? [m.roll.label] : []));
+    line.up = false;
+    rollCheck("Old", 1);
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now + 11 * 60_000);
+    rollCheck("New", 2);
+    expect(rolls()).toEqual([]);
+    line.up = true;
+    welcome();
+    clock.mockRestore();
+    expect(rolls()).toEqual(["New"]);
+    welcome();
+    expect(rolls()).toEqual(["New"]);
+  });
+
+  it("drops rolls before answers when too many wait", async () => {
+    const id = await ask({ kind: "damage", amount: 1 });
+    line.up = false;
+    await answer(true);
+    for (let i = 0; i < 20; i++) rollCheck(`R${i}`, 0);
+    line.up = true;
+    welcome();
+    expect(answers().some((m) => m.t === "answer" && m.id === id)).toBe(true);
+    const rolls = (line.sent as ClientMessage[]).filter((m) => m.t === "roll");
+    expect(rolls).toHaveLength(11);
   });
 
   it("waits for the DM to be there", async () => {

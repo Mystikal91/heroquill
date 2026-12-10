@@ -144,3 +144,13 @@ describe("the activity of the table", () => {
     expect(kinds).toEqual(["roll", "proposal", "message"]);
   });
 });
+
+describe("a player who leaves for good", () => {
+  it("goes out of the list, when one whose line dropped stays", () => {
+    const player = { seat: "p1", name: "Aria", online: true };
+    const table = { ...emptyTable(), players: [player] };
+    const off = { t: "presence" as const, seat: "p1", name: "Aria", online: false };
+    expect(reduceTable(table, off, 0).players).toEqual([{ ...player, online: false }]);
+    expect(reduceTable(table, { ...off, gone: true }, 0).players).toEqual([]);
+  });
+});

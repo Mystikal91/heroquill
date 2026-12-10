@@ -135,14 +135,22 @@ function hello(
       ? msg.seat
       : undefined;
   let seatId = rejoin;
+  let gone: string | undefined;
   let room = state;
   if (seatId === undefined) {
-    if (Object.keys(state.seats).length >= LIMITS.players) return bye(state, "full");
+    let seats = state.seats;
+    if (Object.keys(seats).length >= LIMITS.players) {
+      // A full table gives the newcomer the place of who has been away the longest (see `lastAway`).
+      gone = Object.keys(seats).find((s) => !env.online.seats.has(s));
+      if (gone === undefined) return bye(state, "full");
+      const { [gone]: _gone, ...rest } = seats;
+      seats = rest;
+    }
     seatId = `p${state.nextSeat}`;
     room = {
       ...state,
       nextSeat: state.nextSeat + 1,
-      seats: { ...state.seats, [seatId]: { token: env.newToken(), name } },
+      seats: { ...seats, [seatId]: { token: env.newToken(), name } },
     };
   }
   const seat = room.seats[seatId] as Seat;
@@ -166,6 +174,20 @@ function hello(
           dmOnline: env.online.dm,
         },
       },
+      ...(gone !== undefined
+        ? [
+            {
+              to: "dm" as const,
+              msg: {
+                t: "presence" as const,
+                seat: gone,
+                name: state.seats[gone]?.name ?? "",
+                online: false,
+                gone: true,
+              },
+            },
+          ]
+        : []),
       { to: "dm", msg: { t: "presence", seat: seatId, name: seat.name, online: true } },
       ...(seat.card
         ? [{ to: "dm" as const, msg: { t: "card" as const, seat: seatId, card: seat.card } }]
@@ -272,6 +294,21 @@ export function step(
   const seat = room.seats[who.seat];
   if (!seat) return bye(room, "kicked");
   switch (msg.t) {
+    case "leave": {
+      const { [who.seat]: _left, ...seats } = room.seats;
+      return {
+        state: { ...room, seats },
+        who,
+        out: [
+          {
+            to: "dm",
+            msg: { t: "presence", seat: who.seat, name: seat.name, online: false, gone: true },
+          },
+        ],
+        bye: "kicked",
+        dirty: true,
+      };
+    }
     case "card": {
       const same = JSON.stringify(seat.card) === JSON.stringify(msg.card);
       return {
@@ -331,6 +368,14 @@ export function step(
     default:
       return { state: room, who, out: [], dirty: false };
   }
+}
+
+/** The room after a player's socket went away: their seat is now the last of the list, so the absent are in order of absence. */
+export function lastAway(state: RoomState, who: Who | undefined): RoomState {
+  const seat = who?.role === "player" ? state.seats[who.seat] : undefined;
+  if (who?.role !== "player" || !seat) return state;
+  const { [who.seat]: _seat, ...rest } = state.seats;
+  return { ...state, seats: { ...rest, [who.seat]: seat } };
 }
 
 /** A socket went away: who hears of it. */

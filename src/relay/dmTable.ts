@@ -110,6 +110,7 @@ export function reduceTable(table: DmTable, msg: ServerMessage, now: number): Dm
         messages: table.messages,
       };
     case "presence":
+      if (msg.gone) return withoutSeat(table, msg.seat);
       // Someone who was sent away goes off line: the seat is not to be put back.
       if (!msg.online && !table.players.some((p) => p.seat === msg.seat)) return table;
       return {

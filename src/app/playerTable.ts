@@ -74,6 +74,9 @@ const RESEND_MS = 10 * 60_000;
 /** An initiative older than this is for a fight that went on without it. */
 const INITIATIVE_MS = 60_000;
 const MAX_RESEND = 4;
+/** A roll made this long before the DM can hear of it is no news any more. */
+const ROLL_MS = 10 * 60_000;
+const rolledAt = new WeakMap<ClientMessage, number>();
 
 /** The answers the DM has not had yet (the line was down, or the DM was away), oldest first. */
 let outbox: ClientMessage[] = [];
@@ -124,8 +127,10 @@ function toDm(msg: ClientMessage, receipt = false) {
   // One initiative only, the last.
   const others = msg.t === "initiative" ? outbox.filter((m) => m.t !== "initiative") : outbox;
   if (msg.t === "initiative") initiativeAt = Date.now();
-  // When there are too many the first ones go: the receipts of what was read, before any real answer.
-  keepOutbox((receipt ? [msg, ...others] : [...others, msg]).slice(-MAX_OUTBOX));
+  // When there are too many the first ones go: the oldest rolls, then the receipts of what was read, then answers.
+  const all = receipt ? [msg, ...others] : [...others, msg];
+  const rolls = all.filter((m) => m.t === "roll");
+  keepOutbox([...rolls, ...all.filter((m) => m.t !== "roll")].slice(-MAX_OUTBOX));
 }
 
 /** Sends what waits, once the DM can hear it. */
@@ -133,9 +138,10 @@ function flushOutbox() {
   if (!dmOnline.value) return;
   // Its answer to the DM may have gone to a line that was dead already; a second one is ignored there.
   for (const { msg, at } of justSent) if (Date.now() - at < RESEND_MS) link?.send(msg);
-  const waiting = outbox.filter(
-    (m) => m.t !== "initiative" || Date.now() - initiativeAt < INITIATIVE_MS,
-  );
+  const waiting = outbox.filter((m) => {
+    if (m.t === "initiative") return Date.now() - initiativeAt < INITIATIVE_MS;
+    return m.t !== "roll" || Date.now() - (rolledAt.get(m) ?? 0) < ROLL_MS;
+  });
   keepOutbox([]);
   for (const msg of waiting) toDm(msg);
 }
@@ -284,7 +290,7 @@ const pendingEdits = new Set<number>();
 let editTimer: ReturnType<typeof setTimeout> | undefined;
 
 function sendRoll(e: LogEntry, edited: boolean) {
-  link?.send({
+  const msg: ClientMessage = {
     t: "roll",
     roll: {
       label: edited ? `${e.label} (${ui("play.rollEdited")})` : e.label,
@@ -292,7 +298,10 @@ function sendRoll(e: LogEntry, edited: boolean) {
       ...(e.total !== undefined && { total: e.total }),
       ...(e.tone && { tone: e.tone }),
     },
-  });
+  };
+  rolledAt.set(msg, Date.now());
+  // With the line down, or the DM away, it waits with the answers.
+  toDm(msg);
 }
 
 /** The DM wrote the initiative meanwhile: there is nothing left to roll. */
@@ -410,8 +419,9 @@ function clearFight() {
   dropRequests();
 }
 
-/** Leaves the table: the seat is dropped here and the line closed (the DM sees the player go). */
+/** Leaves the table: the seat is given back and the line closed (the DM sees the player go). */
 export function leaveTable() {
+  link?.send({ t: "leave" });
   link?.close();
   link = undefined;
   stopWatching?.();

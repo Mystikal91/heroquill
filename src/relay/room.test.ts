@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ClientMessage, PlayerCard } from "./protocol";
 import { LIMITS } from "./protocol";
-import { type Env, type RoomState, type Who, isExpired, leave, step } from "./room";
+import { type Env, type RoomState, type Who, isExpired, lastAway, leave, step } from "./room";
 
 let counter = 0;
 const env = (over: Partial<Env> = {}): Env => ({
@@ -93,10 +93,43 @@ describe("opening a room and joining it", () => {
     expect((wrong.who as { seat: string }).seat).toBe("p2");
   });
 
+  it("gives the place of who is away the longest when the room is full", () => {
+    let state = opened();
+    for (let i = 0; i < LIMITS.players; i++) state = join(state, `P${i}`).state;
+    const all = Object.keys(state.seats);
+    const first = all[0] as string;
+    // The second is here, and the first went away after all the others: the third is the one away the longest.
+    for (const seat of [...all.slice(2), first]) state = lastAway(state, { role: "player", seat });
+    const online = { dm: true, seats: new Set([all[1] as string]) };
+    const s = step(state, undefined, playerHello({ name: "New" }), env({ online }));
+    expect(s.bye).toBeUndefined();
+    const seats = Object.keys(s.state?.seats ?? {});
+    expect(seats).toHaveLength(LIMITS.players);
+    expect(seats).toContain(first);
+    expect(seats).not.toContain(all[2]);
+    expect(s.out).toContainEqual({
+      to: "dm",
+      msg: { t: "presence", seat: all[2], name: "P2", online: false, gone: true },
+    });
+  });
+
+  it("frees the seat of a player who leaves", () => {
+    const { state, seat } = join(opened());
+    const s = step(state, { role: "player", seat }, { t: "leave" }, env());
+    expect(s.state?.seats).toEqual({});
+    expect(s.dirty).toBe(true);
+    expect(s.out).toEqual([
+      { to: "dm", msg: { t: "presence", seat, name: "Aria", online: false, gone: true } },
+    ]);
+    // The line that closes after it is no news.
+    expect(leave(s.state, { role: "player", seat })).toEqual([]);
+  });
+
   it("closes the door when the room is full", () => {
     let state = opened();
     for (let i = 0; i < LIMITS.players; i++) state = join(state, `P${i}`).state;
-    expect(step(state, undefined, playerHello(), env()).bye).toBe("full");
+    const online = { dm: true, seats: new Set(Object.keys(state.seats)) };
+    expect(step(state, undefined, playerHello(), env({ online })).bye).toBe("full");
   });
 
   it("replaces a DM who is already connected", () => {

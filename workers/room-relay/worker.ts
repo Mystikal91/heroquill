@@ -13,6 +13,7 @@ import {
   type Target,
   type Who,
   isExpired,
+  lastAway,
   leave,
   step,
 } from "../../src/relay/room";
@@ -209,6 +210,8 @@ export class Room extends DurableObject<Env> {
     if (a?.replaced) return;
     const state = await this.load();
     this.deliver(leave(state, a?.who), ws);
+    const next = state && lastAway(state, a?.who);
+    if (next !== state) await this.save(next);
   }
 
   async webSocketError(ws: WebSocket) {
