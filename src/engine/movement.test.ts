@@ -3,6 +3,7 @@ import type { Entry } from "../data/schema";
 import { srd51Index } from "../test/srd51";
 import { createCharacter } from "./character";
 import { deriveSheet } from "./derive";
+import { setExhaustion } from "./exhaustion";
 
 const item = (slug: string, effects: Entry["effects"]): Entry => ({
   id: `test:item/${slug}`,
@@ -103,5 +104,22 @@ describe("senses", () => {
       blindsight: 10,
     });
     expect(sheetOf("human", "goggles", "better-goggles").senses.darkvision).toBe(120);
+  });
+});
+
+describe("the speeds of a tired character (2014)", () => {
+  it("halves a given speed at level 2 of exhaustion and takes it away at level 5", () => {
+    const at = (level: number) => {
+      const c = createCharacter("srd51");
+      c.choices.species = "srd51:species/human";
+      c.classes = [{ classId: "srd51:class/fighter", level: 1 }];
+      c.inventory = [{ itemId: "test:item/swim-40", quantity: 1, equipped: true }];
+      c.play = setExhaustion(c.play, level);
+      return deriveSheet(c, index);
+    };
+    expect(at(1).movement.swim).toEqual({ feet: 40 });
+    expect(at(2).movement.swim).toEqual({ feet: 20 });
+    expect(at(5).speed).toBe(0);
+    expect(at(5).movement.swim).toEqual({ feet: 0 });
   });
 });

@@ -22,11 +22,13 @@ export function deriveMovement(
   speedBonus: number,
   /** What every speed is multiplied by (Haste doubles it). */
   factor = 1,
+  /** What is left of a speed that was given (the 2014 exhaustion halves it, then takes it away). */
+  tired: (feet: number) => number = (feet) => feet,
 ): Movement {
   const given: Partial<Record<MovementMode, number>> = {};
   for (const { effect } of sourced) {
     if (effect.type !== "movement" || !holds(effect.when, state)) continue;
-    const feet = effect.feet === "walk" ? walking : (effect.feet + speedBonus) * factor;
+    const feet = effect.feet === "walk" ? walking : tired((effect.feet + speedBonus) * factor);
     given[effect.mode] = Math.max(given[effect.mode] ?? 0, feet);
   }
   const half = Math.floor(walking / 2);

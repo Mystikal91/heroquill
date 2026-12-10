@@ -693,7 +693,11 @@ function deriveForm(
   const speed =
     plainSpeed === undefined ? undefined : exhaustedSpeed(tiredBy, exhaustion, plainSpeed);
   const movement =
-    speed === undefined ? {} : deriveMovement(lasting, state, speed, total(speedMods), speedFactor);
+    speed === undefined
+      ? {}
+      : deriveMovement(lasting, state, speed, total(speedMods), speedFactor, (feet) =>
+          exhaustedSpeed(tiredBy, exhaustion, feet),
+        );
   const senses = deriveSenses(sourced, state);
   // A feature of a class counts that class's levels; a trait of the species counts all of them.
   const hpBonus = hpMods.reduce((sum, m) => sum + m.value * levelOf(m.source), 0);
