@@ -176,6 +176,8 @@ export const PlainEffectSchema = v.variant("type", [
     atWill: v.optional(v.boolean()),
     /** For a `free` spell choice: the rest that gives the cast back (the long rest when absent). */
     rest: v.optional(v.picklist(["short", "long"])),
+    /** For a `spell` choice of a class that knows its spells: the picks are among the number its table gives. */
+    countsAsKnown: v.optional(v.boolean()),
     /**
      * A key of the class table (`classSpecific`): the number of picks is that value at the
      * class level, and `choose` is only a placeholder. Invocations and metamagic grow this way.

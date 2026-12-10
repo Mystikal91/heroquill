@@ -21,6 +21,8 @@ export interface PendingChoice {
   options: string[];
   /** A choice of spells to cast as rituals. */
   ritual?: boolean;
+  /** A choice of spells that are among those the class's table says it knows. */
+  countsAsKnown?: boolean;
   /** For a choice of features: what each option asks for, when it asks for something. */
   needs?: Record<string, OptionNeed>;
   /** Picks that are valid options, at most `choose` of them. */
@@ -308,6 +310,7 @@ function walkEffects(
       choose: choice.choose,
       ...(choice.value !== undefined && { value: choice.value }),
       ...(choice.ritual && { ritual: true }),
+      ...(choice.countsAsKnown && { countsAsKnown: true }),
       options,
       selected,
       remaining: choice.choose - selected.length,

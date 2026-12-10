@@ -92,6 +92,7 @@ const pickSpells = (
     free?: boolean;
     atWill?: boolean;
     rest?: "short" | "long";
+    countsAsKnown?: boolean;
   },
 ): Effect => ({ type: "choice", id, choose, grants: "spell", from: [], ...where });
 
@@ -263,9 +264,10 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
     pickSpells("signature", 2, { spellLevel: 3, spellClass: WIZARD, free: true, rest: "short" }),
   ],
   "feature/additional-magical-secrets": [pickSpells("secrets", 2, { spellUpTo: 3 })],
-  "feature/magical-secrets-1": [pickSpells("secrets", 2, { spellUpTo: 5 })],
-  "feature/magical-secrets-2": [pickSpells("secrets", 2, { spellUpTo: 7 })],
-  "feature/magical-secrets-3": [pickSpells("secrets", 2, { spellUpTo: 9 })],
+  // These are among the spells known of the Bard table; those of the College of Lore, above, are not.
+  "feature/magical-secrets-1": [pickSpells("secrets", 2, { spellUpTo: 5, countsAsKnown: true })],
+  "feature/magical-secrets-2": [pickSpells("secrets", 2, { spellUpTo: 7, countsAsKnown: true })],
+  "feature/magical-secrets-3": [pickSpells("secrets", 2, { spellUpTo: 9, countsAsKnown: true })],
   // Damage bonuses of spells.
   "feature/empowered-evocation": [
     { type: "spellDamage", plus: "int", school: "evocation", once: true },

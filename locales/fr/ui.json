@@ -3110,5 +3110,6 @@
   "packs.replaceAsk": "Tu as déjà « {name} » ici. Le fichier prend sa place, et ce que tu as changé depuis l’exportation est perdu.",
   "packs.replaceGo": "Remplacer",
   "bar.unsavedAsk": "Les derniers changements de {name} n’ont pas pu être enregistrés sur cet appareil. Si tu ouvres un autre personnage, ils sont perdus.",
-  "bar.unsavedGo": "Ouvrir quand même"
+  "bar.unsavedGo": "Ouvrir quand même",
+  "fx.f.countsAsKnown": "Compte parmi les sorts connus"
 }

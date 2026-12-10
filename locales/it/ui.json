@@ -3110,5 +3110,6 @@
   "packs.replaceAsk": "Hai già “{name}” qui. Il file ne prende il posto e le modifiche fatte dopo l’esportazione vanno perse.",
   "packs.replaceGo": "Sostituiscilo",
   "bar.unsavedAsk": "Le ultime modifiche a {name} non si sono potute salvare su questo dispositivo. Se apri un altro personaggio, vanno perse.",
-  "bar.unsavedGo": "Apri comunque"
+  "bar.unsavedGo": "Apri comunque",
+  "fx.f.countsAsKnown": "Conta fra gli incantesimi conosciuti"
 }

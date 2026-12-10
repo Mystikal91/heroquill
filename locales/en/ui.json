@@ -3110,5 +3110,6 @@
   "packs.replaceAsk": "You already have “{name}” here. The file takes its place, and what you changed since you exported it is lost.",
   "packs.replaceGo": "Replace it",
   "bar.unsavedAsk": "The last changes to {name} could not be saved on this device. If you open another character, they are lost.",
-  "bar.unsavedGo": "Open anyway"
+  "bar.unsavedGo": "Open anyway",
+  "fx.f.countsAsKnown": "Counts among the spells known"
 }

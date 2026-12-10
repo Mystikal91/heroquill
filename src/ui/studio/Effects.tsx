@@ -218,8 +218,8 @@ function EffectCard({
     if (type !== "choice") return true;
     const grants = String(values.grants);
     if (f.key === "value") return grants === "abilityBonus";
-    if (["spellLevel", "spellUpTo", "spellClass", "ritual", "free", "atWill"].includes(f.key))
-      return grants === "spell";
+    const ofSpells = ["spellLevel", "spellUpTo", "spellClass", "ritual", "free", "atWill"];
+    if ([...ofSpells, "countsAsKnown"].includes(f.key)) return grants === "spell";
     if (f.key === "rest") return grants === "spell" && values.free === true;
     return true;
   };

@@ -13,6 +13,20 @@ function caster(classId: string, level: number, abilities: Partial<Character["ab
 const spell = (slug: string) => `srd51:spell/${slug}`;
 const lists = (c: Character) => deriveSheet(c, index).spellcasting?.lists;
 
+describe("bard (Magical Secrets)", () => {
+  it("counts the secrets among the spells known, but not those of the College of Lore", () => {
+    const known = (level: number, lore = false) => {
+      const c = caster("bard", level);
+      const cl = c.classes[0];
+      if (cl && lore) cl.subclassId = "srd51:subclass/lore";
+      return lists(c)?.known?.allowed;
+    };
+    // The Bard table: 12 spells at level 9, 14 at 10, 18 at 14, 22 at 18; two secrets at 10, 14 and 18.
+    expect([known(9), known(10), known(14), known(18)]).toEqual([12, 12, 14, 16]);
+    expect([known(9, true), known(10, true)]).toEqual([12, 12]);
+  });
+});
+
 describe("wizard (spellbook)", () => {
   it("has a spellbook of 6 at level 1 plus 2 per level, and prepares INT mod + level", () => {
     const l1 = lists(caster("wizard", 1, { int: 16 }));

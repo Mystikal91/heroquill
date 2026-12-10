@@ -101,6 +101,8 @@ interface ClassesInput {
   abilities: Record<Ability, AbilityResult>;
   proficiencyBonus: number;
   sourced: readonly SourcedEffect[];
+  /** How many of the spells a class knows are picked in choices of its features. */
+  knownElsewhere: (classId: string) => number;
   rules: HouseRules;
   warnings: Warning[];
 }
@@ -209,6 +211,7 @@ export function deriveClasses(input: ClassesInput): ClassesResult {
           picks: character.spells[cl.classId],
           index,
           subclass: subEntry,
+          knownElsewhere: input.knownElsewhere(cl.classId),
           added: sourced.flatMap(({ effect }) =>
             effect.type === "spellList" &&
             (!effect.classes || effect.classes.some((c) => ownedBy(c, cl.classId)))

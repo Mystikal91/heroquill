@@ -532,6 +532,10 @@ function deriveForm(
     abilities,
     proficiencyBonus,
     sourced,
+    knownElsewhere: (classId) =>
+      choices
+        .filter((c) => c.countsAsKnown && ownedBy(ownerOf(c.source), classId))
+        .reduce((sum, c) => sum + c.choose, 0),
     rules,
     warnings,
   });

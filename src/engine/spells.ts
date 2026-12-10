@@ -63,6 +63,8 @@ interface Input {
   subclass: Entry | undefined;
   /** Schools the spells known are limited to (see `SpellPick.restriction`). */
   schools?: string[];
+  /** How many of the spells known are picked elsewhere (the bard's Magical Secrets). */
+  knownElsewhere?: number;
   /** Free spells of a school in the spellbook, from the `spellbookSchool` effects in force at this level. */
   bookSchools?: { school: string; count: number }[];
   warnings: Warning[];
@@ -246,7 +248,7 @@ export function deriveSpellLists(input: Input): SpellLists {
     const schools = input.schools ?? [];
     lists.known = resolvePick(
       free(picks?.known),
-      row?.spellsKnown ?? 0,
+      Math.max(0, (row?.spellsKnown ?? 0) - (input.knownElsewhere ?? 0)),
       free(leveled),
       classId,
       warnings,
