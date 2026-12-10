@@ -347,3 +347,34 @@ describe("a 2024 Wizard", () => {
     expect(options).toContain("skill:nature");
   });
 });
+
+describe("a feature that names only its subclass, with more than one class", () => {
+  const withTwo = (first: [string, number, string?], second: [string, number, string?]) => {
+    const c = make(...first);
+    c.classes.push(...make(...second).classes);
+    c.abilityBase = { str: 14, dex: 14, con: 14, int: 12, wis: 14, cha: 16 };
+    return c;
+  };
+
+  it("gives the hit points of Draconic Resilience for the sorcerer levels only", () => {
+    const plain = sheetOf(withTwo(["sorcerer", 3], ["fighter", 5])).hitPoints.max;
+    const draconic = sheetOf(withTwo(["sorcerer", 3, "draconic-sorcery"], ["fighter", 5])).hitPoints
+      .max;
+    expect(draconic - plain).toBe(3);
+  });
+
+  it("takes Channel Divinity from its own class (R13)", () => {
+    const pools = (c: Character) => {
+      const { spends } = sheetOf(c);
+      return [
+        spends["srd52:feature/life-domain-preserve-life"]?.resource,
+        spends["srd52:feature/oath-of-devotion-sacred-weapon"]?.resource,
+      ];
+    };
+    const cleric: [string, number, string] = ["cleric", 3, "life-domain"];
+    const paladin: [string, number, string] = ["paladin", 3, "oath-of-devotion"];
+    const own = ["channelDivinity:cleric", "channelDivinity:paladin"];
+    expect(pools(withTwo(cleric, paladin))).toEqual(own);
+    expect(pools(withTwo(paladin, cleric))).toEqual(own);
+  });
+});

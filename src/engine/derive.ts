@@ -336,14 +336,19 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
   const reached = reachedFeatures(index, classEntries);
   const forced = (key: string) => forcedNumber(character.overrides, key);
   /**
-   * The level that counts for what an entry gives: its class's, or the whole character's. A feature of the 2024 SRD
-   * names only its subclass: the class is the subclass's (Land's Aid grows with the Druid level, not the total).
+   * The class that gives an entry, if a class does. A feature of the 2024 SRD names only its subclass: the class is
+   * the subclass's (Land's Aid grows with the Druid level, not the total).
    */
-  const levelOf = (source: string) => {
+  const ownerOf = (source: string): unknown => {
     const data = index.get(source)?.data;
-    const owner =
+    return (
       data?.class ??
-      (typeof data?.subclass === "string" ? index.get(data.subclass)?.parent : undefined);
+      (typeof data?.subclass === "string" ? index.get(data.subclass)?.parent : undefined)
+    );
+  };
+  /** The level that counts for what an entry gives: its class's, or the whole character's. */
+  const levelOf = (source: string) => {
+    const owner = ownerOf(source);
     return owner
       ? (character.classes.find((cl) => ownedBy(owner, cl.classId))?.level ?? 0)
       : character.classes.reduce((sum, cl) => sum + cl.level, 0);
@@ -636,13 +641,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     speed === undefined ? {} : deriveMovement(sourced, state, speed, total(speedMods), speedFactor);
   const senses = deriveSenses(sourced, state);
   // A feature of a class counts that class's levels; a trait of the species counts all of them.
-  const hpBonus = hpMods.reduce((sum, m) => {
-    const owner = index.get(m.source)?.data.class;
-    const levels = owner
-      ? (character.classes.find((cl) => ownedBy(owner, cl.classId))?.level ?? 0)
-      : level;
-    return sum + m.value * levels;
-  }, 0);
+  const hpBonus = hpMods.reduce((sum, m) => sum + m.value * levelOf(m.source), 0);
 
   const bonuses = shownBonuses(equipment, [
     ...speedMods,
@@ -665,7 +664,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
         .filter((cl) => cl.classId.split("/")[1] === slug)
         .reduce((sum, cl) => sum + cl.level, 0),
     tableValue: (source: string, key: string) => {
-      const owner = index.get(source)?.data.class;
+      const owner = ownerOf(source);
       const cl = character.classes.find((c) => ownedBy(owner, c.classId));
       const entry = cl && index.get(cl.classId);
       if (!cl || !entry) return 0;
@@ -729,7 +728,7 @@ function deriveForm(character: Character, index: PackIndex, rules: HouseRules): 
     featureValues: deriveFeatureValues(sourced, valueState),
     attunement: { used: attuned, max: attunementMax },
     spends: deriveSpends(sourced, resources, (entry) => {
-      const owner = index.get(entry)?.data.class;
+      const owner = ownerOf(entry);
       return character.classes.find((cl) => ownedBy(owner, cl.classId))?.classId;
     }),
     ...(spellcasting && { spellcasting }),
