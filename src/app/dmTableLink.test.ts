@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import "fake-indexeddb/auto";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { characterCombatant, manualCombatant } from "../engine/encounter";
 import type { LinkOptions } from "../relay/client";
 import type { ClientMessage } from "../relay/protocol";
@@ -42,6 +42,10 @@ const sentOn = (n: number) => (lines[n]?.sent ?? []) as ClientMessage[];
 
 describe("what the DM's screen sends to the players", () => {
   let first = "";
+  const settings = onlineSettings.value;
+  afterEach(() => {
+    onlineSettings.value = settings;
+  });
 
   beforeAll(async () => {
     await loadDm();
@@ -78,13 +82,12 @@ describe("what the DM's screen sends to the players", () => {
   });
 
   it("keeps the name of a hidden creature out of the damage", () => {
-    const before = onlineSettings.value;
-    onlineSettings.value = { ...before, hideNames: true };
+    onlineSettings.value = { ...settings, hideNames: true };
     rollFlowDamage({ dice: "1d6+3", type: "cold" }, (d) => d);
     const asked = sentOn(0).filter((m) => m.t === "propose");
     expect(asked).toHaveLength(1);
     expect(JSON.stringify(asked)).not.toContain("Lich");
-    onlineSettings.value = before;
+    onlineSettings.value = settings;
     rollFlowDamage({ dice: "1d6+3", type: "cold" }, (d) => d);
     expect(JSON.stringify(sentOn(0))).toContain('"from":"Lich"');
   });
