@@ -66,6 +66,7 @@ export function deriveUses(
       recovery: ResourceRecovery;
       pool: boolean;
       min: number;
+      shortRegain?: number | undefined;
       /** A reserve shared by name: the entries that add to it. */
       reserve?: string;
     }
@@ -106,6 +107,7 @@ export function deriveUses(
     const acc = found.get(source) ?? { sum: 0, recovery: effect.recharge, pool: false, min: 0 };
     found.set(source, acc);
     acc.recovery = effect.recharge;
+    acc.shortRegain = effect.shortRegain ?? acc.shortRegain;
     if (effect.pool) acc.pool = true;
     if (effect.min !== undefined) acc.min = Math.max(acc.min, effect.min);
     const value = termNumber(effect.term, state, source);
@@ -124,6 +126,8 @@ export function deriveUses(
       entry: source,
       max,
       recovery: acc.recovery,
+      // What a short rest gives back of what comes back whole on a long one.
+      ...(acc.recovery === "long" && acc.shortRegain && { shortRegain: acc.shortRegain }),
       ...(acc.pool && { pool: true }),
     });
   }

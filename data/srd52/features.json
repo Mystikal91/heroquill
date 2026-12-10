@@ -808,20 +808,23 @@
         {
           "type": "uses",
           "term": 2,
-          "recharge": "short",
-          "minLevel": 1
+          "recharge": "long",
+          "minLevel": 1,
+          "shortRegain": 1
         },
         {
           "type": "uses",
           "term": 3,
-          "recharge": "short",
-          "minLevel": 4
+          "recharge": "long",
+          "minLevel": 4,
+          "shortRegain": 1
         },
         {
           "type": "uses",
           "term": 4,
-          "recharge": "short",
-          "minLevel": 10
+          "recharge": "long",
+          "minLevel": 10,
+          "shortRegain": 1
         },
         {
           "type": "selfHeal",

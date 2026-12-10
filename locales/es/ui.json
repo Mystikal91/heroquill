@@ -3104,5 +3104,6 @@
   "bar.tabCopy": "Este personaje también se modificó en otra pestaña. Para no perder nada, los cambios hechos aquí están en una copia: {name}.",
   "packs.incompleteAsk": "Algunos archivos no se descargaron. Sin ellos al paquete le faltaría contenido y tus personajes podrían perder lo que usan de él. Es mejor intentarlo más tarde.",
   "packs.incompleteGo": "Continuar de todos modos",
-  "play.restChipAllDice": "Todos los dados de golpe"
+  "play.restChipAllDice": "Todos los dados de golpe",
+  "fx.f.shortRegain": "Vuelven tras un descanso corto"
 }

@@ -823,7 +823,8 @@ them.
 { "type": "uses", "term": { "table": "Rages" }, "recharge": "long" }
 ```
 
-`term` is the number, `recharge` is `short` or `long`. A feature with `pool: true` is counted in
+`term` is the number, `recharge` is `short` or `long`; with `long`, `shortRegain` is how many uses a
+short rest gives back too (the 2024 Second Wind: `1`). A feature with `pool: true` is counted in
 points (a counter) instead of marks. The terms of one entry add up, except that those with a
 `minLevel` replace one another (the last one reached counts). A feature whose total is 0 gives
 nothing.
@@ -1860,7 +1861,7 @@ A die lower than `value` counts as `value` on a check (Reliable Talent: `on` is 
 
 #### `uses`
 
-How many times a feature can be used between rests, ticked off in Play. `term` is the number: a plain number, or `{ "mod": ability }`, `{ "of": "level" }`, `{ "classLevel": slug }`, `{ "table": column }`. The terms of one entry add up; those with a `minLevel` replace one another. `recharge` is `short` or `long`. `pool: true` counts it as a number (points) instead of marks. `min` is the least the total can be. `reserve` adds the points to a named reserve declared by the pack, which every source with that name shares.
+How many times a feature can be used between rests, ticked off in Play. `term` is the number: a plain number, or `{ "mod": ability }`, `{ "of": "level" }`, `{ "classLevel": slug }`, `{ "table": column }`. The terms of one entry add up; those with a `minLevel` replace one another. `recharge` is `short` or `long`. `pool: true` counts it as a number (points) instead of marks. `min` is the least the total can be. With `recharge: "long"`, `shortRegain` is how many uses a short rest gives back too (not for a `reserve`). `reserve` adds the points to a named reserve declared by the pack, which every source with that name shares.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1870,6 +1871,7 @@ How many times a feature can be used between rests, ticked off in Play. `term` i
 | `pool` | boolean | no |  |
 | `reserve` | text (picked: reserve) | no |  |
 | `min` | number | no |  |
+| `shortRegain` | number (integer, min 1) | no |  |
 
 #### `spends`
 

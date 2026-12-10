@@ -31,12 +31,12 @@ const SKILLS = [
 ];
 
 export const FEATURE_EFFECTS: Record<string, Effect[]> = {
-  // Two uses at level 1, three at 4, four at 10 (the Fighter Features table).
+  // Two uses at level 1, three at 4, four at 10 (the Fighter Features table): a short rest gives back one.
   // Using it heals 1d10 plus the Fighter level.
   "fighter-second-wind": [
-    { type: "uses", term: 2, recharge: "short", minLevel: 1 },
-    { type: "uses", term: 3, recharge: "short", minLevel: 4 },
-    { type: "uses", term: 4, recharge: "short", minLevel: 10 },
+    { type: "uses", term: 2, recharge: "long", shortRegain: 1, minLevel: 1 },
+    { type: "uses", term: 3, recharge: "long", shortRegain: 1, minLevel: 4 },
+    { type: "uses", term: 4, recharge: "long", shortRegain: 1, minLevel: 10 },
     { type: "selfHeal", dice: "1d10", perLevel: 1 },
   ],
   // After a failed ability check: add 1d10 by using up one use of Second Wind (not spent if the check still fails).

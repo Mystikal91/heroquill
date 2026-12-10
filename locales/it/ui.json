@@ -3104,5 +3104,6 @@
   "bar.tabCopy": "Questo personaggio è stato modificato anche in un'altra scheda del browser. Per non perdere nulla, le modifiche fatte qui sono in una copia: {name}.",
   "packs.incompleteAsk": "Alcuni file non sono stati scaricati. Senza di essi al pacchetto mancherebbero dei contenuti, e i tuoi personaggi potrebbero perdere ciò che ne usano. È meglio riprovare più tardi.",
   "packs.incompleteGo": "Continua comunque",
-  "play.restChipAllDice": "Tutti i Dadi Vita"
+  "play.restChipAllDice": "Tutti i Dadi Vita",
+  "fx.f.shortRegain": "Tornano al riposo breve"
 }

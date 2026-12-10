@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Entry } from "../data/schema";
 import { backgroundFeatAsEffect } from "../storage/packFormat";
 import { bothIndex } from "../test/srd52";
-import { createCharacter } from "./character";
+import { createCharacter, createPlayState } from "./character";
 import { deriveSheet } from "./derive";
+import { longRest, resourceLeft, setResourceUsed, shortRest } from "./play";
 
 const STYLE = "srd52:feature/fighter-fighting-style/fighting-style";
 const SECOND_STYLE = "srd52:subclass/champion"; // the Champion's own feature is below
@@ -148,6 +149,20 @@ describe("a 2024 Fighter", () => {
     expect(deriveSheet(fighter(18), bothIndex).choices.some((c) => c.key === BOON)).toBe(false);
     const boon = deriveSheet(fighter(19), bothIndex).choices.find((c) => c.key === BOON);
     expect(boon?.options.length).toBe(7);
+  });
+
+  it("gets one use of Second Wind back on a short rest, all of them on a long one", () => {
+    const wind = usesOf(5, "fighter-second-wind");
+    expect(wind).toMatchObject({ max: 3, recovery: "long", shortRegain: 1 });
+    const id = wind?.id as string;
+    const spent = setResourceUsed(createPlayState(), id, 3, 3);
+    const rested = shortRest(spent, "none", [], [{ id, count: wind?.shortRegain ?? 0 }]);
+    expect(resourceLeft(rested, id, 3)).toBe(1);
+    expect(resourceLeft(longRest(rested, {}), id, 3)).toBe(3);
+    // Action Surge still comes back whole on a short rest.
+    const surge = usesOf(5, "fighter-action-surge");
+    expect(surge?.recovery).toBe("short");
+    expect(surge?.shortRegain).toBeUndefined();
   });
 
   it("counts Second Wind, Action Surge and Indomitable by level", () => {

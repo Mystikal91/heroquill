@@ -476,6 +476,8 @@ export const PlainEffectSchema = v.variant("type", [
     reserve: v.optional(v.string()),
     /** The total is at least this many (a bonus of Charisma that cannot go below 1). */
     min: v.optional(v.number()),
+    /** With `recharge: "long"`, how many uses a short rest gives back too (the 2024 Second Wind: one); not for a reserve. */
+    shortRegain: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1))),
   }),
   /**
    * A feature that takes points from a pool the class gives (ki, Channel Divinity, sorcery points,

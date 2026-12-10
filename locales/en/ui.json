@@ -3104,5 +3104,6 @@
   "bar.tabCopy": "This character was also changed in another tab. So that nothing is lost, the changes made here are in a copy: {name}.",
   "packs.incompleteAsk": "Some files did not download. Without them the pack would miss content, and your characters may lose what they use from it. It is better to try again later.",
   "packs.incompleteGo": "Go on anyway",
-  "play.restChipAllDice": "All the hit dice"
+  "play.restChipAllDice": "All the hit dice",
+  "fx.f.shortRegain": "Back on a short rest"
 }
