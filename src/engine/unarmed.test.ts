@@ -146,6 +146,20 @@ describe("the weapons of a monk", () => {
     expect(sword?.damage?.dice).toBe("1d8");
   });
 
+  it("are like anyone's in armor or with a shield, and so is the unarmed strike", () => {
+    for (const worn of ["leather-armor", "shield"]) {
+      const c = armed(make("monk", 17, { dex: 16, str: 10 }), "quarterstaff", worn);
+      expect(attack(c, "quarterstaff"), worn).toMatchObject({
+        ability: "str",
+        damage: { dice: "1d6", bonus: 0 },
+        twoHandedDamage: { dice: "1d8", bonus: 0 },
+      });
+      const strike = unarmed(c);
+      expect(strike, worn).toMatchObject({ ability: "str", damage: { dice: "1", bonus: 0 } });
+      expect(strike?.bonusAction).toBeUndefined();
+    }
+  });
+
   it("do not change for a weapon that is not a monk weapon, or for another class", () => {
     const long = attack(armed(make("monk", 17, { dex: 16, str: 10 }), "longsword"), "longsword");
     expect(long?.ability).toBe("str");

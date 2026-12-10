@@ -300,10 +300,15 @@ function heavyPenalty(
   return ctx.size === "small" || ctx.size === "tiny" ? "small" : undefined;
 }
 
+/** The die of martial arts while they work: in both editions not in armor and not with a shield. */
+const martialArtsIn = (ctx: Context, armor: ArmorState) =>
+  armor.wearing || armor.shield ? undefined : ctx.martialArts;
+
 function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
   const { character, index, abilities, held, proficiencyBonus } = ctx;
   const attacks: AttackResult[] = [];
   const knowsMagicWeapon = knowsSpell(ctx, MAGIC_WEAPON_SPELL);
+  const martialArts = martialArtsIn(ctx, armor);
   // The kinds of weapon (items) whose mastery property the character can use (2024).
   const masteries = new Set(
     ctx.sourced.flatMap(({ effect }) => (effect.type === "weaponMastery" ? [effect.item] : [])),
@@ -334,7 +339,7 @@ function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
     // A monk's weapons (the shortsword and the simple melee weapons without two hands or heavy)
     // use the better of Strength and Dexterity, and the die of martial arts when it is bigger.
     const monkWeapon =
-      ctx.martialArts !== undefined &&
+      martialArts !== undefined &&
       weapon.kind === "melee" &&
       (weapon.properties.some((p) => p.endsWith("/monk")) ||
         // 2024: Simple melee weapons and the Martial melee weapons that have the Light property.
@@ -342,12 +347,10 @@ function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
           (weapon.category === "simple" || weapon.properties.some((p) => p.endsWith("/light")))));
     if (monkWeapon && abilities.dex.modifier > abilities[ability].modifier) ability = "dex";
     const baseDamage =
-      weapon.damage && monkWeapon && ctx.martialArts
-        ? withMartialArts(weapon.damage, ctx.martialArts)
-        : weapon.damage;
+      weapon.damage && monkWeapon ? withMartialArts(weapon.damage, martialArts) : weapon.damage;
     const baseTwoHanded =
-      weapon.twoHandedDamage && monkWeapon && ctx.martialArts
-        ? withMartialArts(weapon.twoHandedDamage, ctx.martialArts)
+      weapon.twoHandedDamage && monkWeapon
+        ? withMartialArts(weapon.twoHandedDamage, martialArts)
         : weapon.twoHandedDamage;
     const proficient = isProficient(held, weapon.proficiency);
     const enchanted = item.enchantment ? index.get(item.enchantment) : undefined;
@@ -502,17 +505,19 @@ const KI_EMPOWERED = /\/ki-empowered-strikes$/;
 /**
  * The unarmed strike: Strength (a monk takes Dexterity when it is better), the proficiency bonus,
  * and 1 + the modifier of bludgeoning damage. The monk's martial arts die takes the place of the 1,
- * and a d4 does for the feat Tavern Brawler. A monk can make it as a bonus action as well.
+ * and a d4 does for the feat Tavern Brawler. A monk can make it as a bonus action as well. None of this
+ * in armor or with a shield.
  */
 function deriveUnarmed(ctx: Context, armor: ArmorState): AttackResult {
   const { abilities, proficiencyBonus } = ctx;
-  const monk = ctx.martialArts !== undefined;
+  const martialArts = martialArtsIn(ctx, armor);
+  const monk = martialArts !== undefined;
   const ability: Ability = monk && abilities.dex.modifier > abilities.str.modifier ? "dex" : "str";
   const modifier = abilities[ability].modifier;
   const brawler = ctx.featIds.some((id) => TAVERN_BRAWLER.test(id));
   // Dice that can stand in for the 1, the biggest wins: martial arts, a natural weapon, Tavern Brawler.
   const dice = [
-    ...(ctx.martialArts ? [{ dice: ctx.martialArts, type: "bludgeoning" }] : []),
+    ...(martialArts ? [{ dice: martialArts, type: "bludgeoning" }] : []),
     ...ctx.sourced.flatMap(({ effect }) =>
       effect.type === "unarmedStrike" ? [{ dice: effect.dice, type: effect.damageType }] : [],
     ),
