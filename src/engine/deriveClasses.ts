@@ -1,5 +1,5 @@
 import { classData, subclassData } from "../data/progression";
-import type { Ability, Entry } from "../data/schema";
+import type { Ability, Effect, Entry } from "../data/schema";
 import type { Character } from "./character";
 import type { SourcedEffect } from "./choices";
 import type { AbilityResult, PackIndex, SpellcastingResult } from "./derive";
@@ -37,13 +37,24 @@ function sizeChoices(feature: Entry, table: Record<string, unknown> | undefined)
   return { ...feature, effects };
 }
 
+/** An effect without the choices it offers, also those behind a requirement. */
+function withoutChoices(effects: readonly Effect[]): Effect[] {
+  return effects.flatMap((e): Effect[] => {
+    if (e.type === "choice") return [];
+    if (e.type === "when") return [{ ...e, effects: withoutChoices(e.effects) }];
+    return [e];
+  });
+}
+
 /**
  * The features the classes and their subclasses have reached: they add their effects and offer their choices (a
  * fighting style) like species and background do. A choice whose size grows with the class (invocations,
- * metamagic) takes its size from the class table.
+ * metamagic) takes its size from the class table. A table that names the same feature again at a later level (the
+ * 2024 Expertise and Metamagic) does not offer its choices twice.
  */
 export function reachedFeatures(index: PackIndex, classEntries: readonly ClassEntry[]): Entry[] {
   const reached: Entry[] = [];
+  const offered = new Set<string>();
   for (const { cl, entry } of classEntries) {
     if (!entry) continue;
     const ids: string[] = [];
@@ -55,7 +66,10 @@ export function reachedFeatures(index: PackIndex, classEntries: readonly ClassEn
     const row = classData(entry).levels.find((l) => l.level === cl.level);
     for (const id of ids) {
       const feature = index.get(id);
-      if (feature) reached.push(sizeChoices(feature, row?.classSpecific));
+      if (!feature) continue;
+      const sized = sizeChoices(feature, row?.classSpecific);
+      reached.push(offered.has(id) ? { ...sized, effects: withoutChoices(sized.effects) } : sized);
+      if (sized.effects.length === feature.effects.length) offered.add(id);
     }
   }
   return reached;

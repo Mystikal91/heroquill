@@ -40,6 +40,29 @@ describe("Jack of All Trades", () => {
   });
 });
 
+describe("a feature the class table names again at a later level", () => {
+  it("offers its choices once: Expertise and Metamagic", () => {
+    const keys = (slug: string, level: number) =>
+      sheetOf(make(slug, level))
+        .choices.map((p) => p.key)
+        .filter((key) => /expertise|metamagic/.test(key));
+    expect(keys("rogue", 1)).toEqual(["srd52:feature/rogue-expertise/expertise"]);
+    expect(keys("rogue", 6)).toEqual([
+      "srd52:feature/rogue-expertise/expertise",
+      "srd52:feature/rogue-expertise/expertise-2",
+    ]);
+    expect(keys("bard", 9)).toEqual([
+      "srd52:feature/bard-expertise/expertise",
+      "srd52:feature/bard-expertise/expertise-2",
+    ]);
+    expect(keys("sorcerer", 17)).toEqual([
+      "srd52:feature/sorcerer-metamagic/option",
+      "srd52:feature/sorcerer-metamagic/option-10",
+      "srd52:feature/sorcerer-metamagic/option-17",
+    ]);
+  });
+});
+
 describe("the six 2024 casters, level by level", () => {
   it("derive a sheet at every level with the cantrips, slots and prepared spells of their table", () => {
     for (const slug of CASTERS) {
