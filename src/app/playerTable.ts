@@ -295,6 +295,12 @@ function sendRoll(e: LogEntry, edited: boolean) {
   });
 }
 
+/** The DM wrote the initiative meanwhile: there is nothing left to roll. */
+function givenInitiative(view: TrackerView) {
+  if (view.order.some((c) => c.seat === mySeat.value && c.initiative !== undefined))
+    initiativeAsked.value = false;
+}
+
 function onMessage(saved: Saved, msg: ServerMessage) {
   switch (msg.t) {
     case "welcome":
@@ -308,6 +314,7 @@ function onMessage(saved: Saved, msg: ServerMessage) {
       mySeat.value = msg.seat;
       dmOnline.value = msg.dmOnline;
       trackerView.value = msg.tracker;
+      if (msg.tracker) givenInitiative(msg.tracker);
       lastCard = undefined;
       sendCard(true);
       watch();
@@ -319,6 +326,7 @@ function onMessage(saved: Saved, msg: ServerMessage) {
       break;
     case "tracker":
       trackerView.value = msg.view;
+      givenInitiative(msg.view);
       break;
     case "askInitiative":
       initiativeAsked.value = true;

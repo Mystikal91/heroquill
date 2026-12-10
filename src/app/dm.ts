@@ -1405,6 +1405,8 @@ export function offerParty() {
 /** The seats the DM is waiting on for an initiative, while the fight is held back to hear them. */
 export const initiativeWait = signal<string[] | undefined>(undefined);
 let waitTimer: ReturnType<typeof setTimeout> | undefined;
+/** The fight each player was asked the initiative for. */
+const askedFor = new Map<string, string>();
 /** The fight that is being held back. */
 let waitFor: string | undefined;
 /** How long the start waits for the players' initiative before going on without it. */
@@ -1437,6 +1439,8 @@ function beginFight() {
   if (!e || seats.length === 0) return startNow();
   // The players at the table are asked by themselves; the fight starts when they have all answered, or after a while.
   askInitiative(seats);
+  askedFor.clear();
+  for (const seat of seats) askedFor.set(seat, e.id);
   initiativeWait.value = seats;
   waitFor = e.id;
   clearTimeout(waitTimer);
@@ -1453,8 +1457,12 @@ onInitiative((seat, value) => {
     ([, s]) => s === seat,
   )?.[0];
   if (!id) return;
-  editCombatant(id, (c) => ({ ...c, initiative: value }));
   const wait = initiativeWait.value;
+  const awaited = wait?.includes(seat) && waitFor === e.id;
+  // After the wait it only fills a place still empty: the DM may have written it, and the fight goes on with that.
+  const empty = e.combatants.find((c) => c.id === id)?.initiative === undefined;
+  if (!awaited && !(empty && askedFor.get(seat) === e.id)) return;
+  editCombatant(id, (c) => ({ ...c, initiative: value }));
   if (!wait?.includes(seat) || waitFor !== e.id) return;
   const rest = wait.filter((s) => s !== seat);
   if (rest.length === 0) startNow();

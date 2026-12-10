@@ -34,13 +34,18 @@ import {
   areaPicks,
   campaign,
   changeHp,
+  closePartyPrompt,
+  editCombatant,
   encounter,
   giveEffect,
+  initiativeWait,
   loadDm,
   newCampaign,
   rollFlow,
   rollFlowDamage,
   selectCampaign,
+  startFight,
+  startNow,
   updateEncounter,
 } from "./dm";
 import { onlineSettings } from "./dmSettings";
@@ -286,6 +291,39 @@ describe("what the DM's screen sends to the players", () => {
     await new Promise((r) => setTimeout(r, 20));
     expect(await saved()).toBeDefined();
     dmLine().options.onState("online");
+  });
+
+  describe("the initiative of a player", () => {
+    const start = () => {
+      hear({ t: "presence", seat: "p1", name: "Aria", online: true });
+      updateEncounter((e) => ({
+        ...e,
+        round: 0,
+        turn: undefined,
+        combatants: e.combatants.map((c) => ({ ...c, initiative: undefined })),
+      }));
+      onlineSettings.value = { ...settings, askInitiative: true };
+      startFight();
+      closePartyPrompt();
+      expect(initiativeWait.value).toEqual(["p1"]);
+    };
+    const say = (value: number) => hear({ t: "initiative", seat: "p1", value });
+
+    it("counts while it is awaited, and later only where the DM wrote none", () => {
+      start();
+      say(9);
+      expect(aria().initiative).toBe(9);
+      expect(encounter.value?.round).toBe(1);
+      start();
+      startNow();
+      editCombatant(aria().id, (c) => ({ ...c, initiative: 14 }));
+      say(20);
+      expect(aria().initiative).toBe(14);
+      editCombatant(aria().id, (c) => ({ ...c, initiative: undefined }));
+      say(20);
+      expect(aria().initiative).toBe(20);
+    });
+    //T21
   });
 
   it("does not show the fight of another campaign to the players of this one", async () => {

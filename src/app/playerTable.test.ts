@@ -144,6 +144,15 @@ describe("the player's side of the table", () => {
     expect(answers().filter((m) => m.t === "answer" && m.id === id)).toHaveLength(2);
   });
 
+  it("is not asked for an initiative that the DM wrote meanwhile", () => {
+    hear({ t: "askInitiative" });
+    const aria = { id: "a", name: "Aria", seat: "p1" };
+    hear({ t: "tracker", view: { round: 1, turn: "a", order: [aria] } });
+    expect(initiativeAsked.value).toBe(true);
+    hear({ t: "tracker", view: { round: 1, turn: "a", order: [{ ...aria, initiative: 14 }] } });
+    expect(initiativeAsked.value).toBe(false);
+  });
+
   it("forgets an initiative that comes too late", () => {
     hear({ t: "askInitiative" });
     line.up = false;
