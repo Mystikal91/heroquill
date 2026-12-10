@@ -115,6 +115,24 @@ describe("half casters, by edition", () => {
     expect(slotsOf("srd51", one)).toEqual([3]);
   });
 
+  it("add up their levels before halving them, as the book says of the two classes together", () => {
+    const both = (level: number): [string, number][] => [
+      ["paladin", level],
+      ["ranger", level],
+    ];
+    // 2024: half of 10 is caster level 5 (each on its own, rounded up, would be 6).
+    expect(slotsOf("srd52", both(5))).toEqual([4, 3, 2]);
+    // 2014: half of 6 is caster level 3 (each on its own, rounded down, would be 2).
+    expect(slotsOf("srd51", both(3))).toEqual([4, 2]);
+    // The third casters (Eldritch Knight, Arcane Trickster): a third of 9.
+    expect(
+      casterLevel([
+        { kind: "third", level: 4, ownSlots: [] },
+        { kind: "third", level: 5, ownSlots: [] },
+      ]),
+    ).toBe(3);
+  });
+
   it("keep their own table when they are the only casting class (2024)", () => {
     expect(
       slotsOf("srd52", [

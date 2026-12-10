@@ -78,14 +78,19 @@ export interface SlotPools {
 
 const NO_SLOTS = Array.from({ length: 9 }, () => 0);
 
-/** Combined caster level: full caster levels plus half of the half casters' (rounded down in 2014, up in 2024). */
+/**
+ * Combined caster level: full caster levels plus half of the half casters' (rounded down in 2014, up in 2024) and a
+ * third of the third casters'. The book counts the levels of the classes of a kind together, and rounds once.
+ */
 export function casterLevel(casters: CasterInput[]): number {
-  return casters.reduce((sum, c) => {
-    if (c.kind === "full") return sum + c.level;
-    if (c.kind === "half") return sum + (c.roundUp ? Math.ceil : Math.floor)(c.level / 2);
-    if (c.kind === "third") return sum + Math.floor(c.level / 3);
-    return sum;
-  }, 0);
+  const levels = (which: (c: CasterInput) => boolean) =>
+    casters.filter(which).reduce((sum, c) => sum + c.level, 0);
+  return (
+    levels((c) => c.kind === "full") +
+    Math.floor(levels((c) => c.kind === "half" && !c.roundUp) / 2) +
+    Math.ceil(levels((c) => c.kind === "half" && c.roundUp === true) / 2) +
+    Math.floor(levels((c) => c.kind === "third") / 3)
+  );
 }
 
 /**
