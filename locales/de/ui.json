@@ -3111,5 +3111,8 @@
   "packs.replaceGo": "Ersetzen",
   "bar.unsavedAsk": "Die letzten Änderungen an {name} konnten auf diesem Gerät nicht gespeichert werden. Wenn du einen anderen Charakter öffnest, gehen sie verloren.",
   "bar.unsavedGo": "Trotzdem öffnen",
-  "fx.f.countsAsKnown": "Zählt zu den bekannten Zaubern"
+  "fx.f.countsAsKnown": "Zählt zu den bekannten Zaubern",
+  "dm.area.doneOthers": "Flächenschaden an {n} verteilt. Die Spieler am Tisch nehmen ihren auf dem eigenen Bogen.",
+  "dm.table.closeFailed": "Der Tisch konnte nicht geschlossen werden, weil die Verbindung unterbrochen ist. Versuch es noch einmal, wenn sie wieder da ist.",
+  "dm.table.reconnect": "Neu verbinden"
 }

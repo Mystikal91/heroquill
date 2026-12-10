@@ -26,6 +26,7 @@ vi.mock("../relay/client", () => ({
   },
 }));
 
+import { dbGet } from "../storage/db";
 import {
   addPlayersToFight,
   campaign,
@@ -118,7 +119,10 @@ describe("what the DM's screen sends to the players", () => {
       dmLine().sent.length = 0;
       vi.useFakeTimers();
     });
-    afterEach(() => void vi.useRealTimers());
+    afterEach(() => {
+      vi.advanceTimersByTime(1000);
+      vi.useRealTimers();
+    });
 
     it("are asked of a player who comes back, for what the DM took off meanwhile", () => {
       hear({ t: "presence", seat: "p1", name: "Aria", online: false });
@@ -230,6 +234,34 @@ describe("what the DM's screen sends to the players", () => {
     hear({ t: "card", seat: "p1", card: { ...CARD, name: "Borin", hp: 3, maxHp: 8, ac: 10 } });
     expect(aria()).toMatchObject({ hp: 30, maxHp: 30, ac: 15 });
     hear({ t: "card", seat: "p1", card: CARD });
+  });
+
+  it("sends a run of changes to the fight as few messages, the last included", async () => {
+    await new Promise((r) => setTimeout(r, 800));
+    vi.useFakeTimers();
+    dmLine().sent.length = 0;
+
+    for (let n = 1; n <= 30; n++)
+      updateEncounter((e) => ({
+        ...e,
+        combatants: e.combatants.map((c) =>
+          c.name.startsWith("Lich") ? { ...c, name: `Lich ${n}` } : c,
+        ),
+      }));
+    vi.advanceTimersByTime(1000);
+    const views = dmLine().sent.filter((m) => m.t === "tracker");
+    expect(views).toHaveLength(2);
+    expect(JSON.stringify(views[1])).toContain("Lich 30");
+
+    vi.useRealTimers();
+  });
+
+  it("keeps the way back to the room unless the room is gone", async () => {
+    const saved = () => dbGet("meta", `table:${first}`);
+    dmLine().options.onState("ended", "too-fast");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(await saved()).toBeDefined();
+    dmLine().options.onState("online");
   });
 
   it("does not show the fight of another campaign to the players of this one", async () => {

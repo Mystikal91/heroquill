@@ -3111,5 +3111,8 @@
   "packs.replaceGo": "Remplacer",
   "bar.unsavedAsk": "Les derniers changements de {name} n’ont pas pu être enregistrés sur cet appareil. Si tu ouvres un autre personnage, ils sont perdus.",
   "bar.unsavedGo": "Ouvrir quand même",
-  "fx.f.countsAsKnown": "Compte parmi les sorts connus"
+  "fx.f.countsAsKnown": "Compte parmi les sorts connus",
+  "dm.area.doneOthers": "Dégâts de zone infligés à {n}. Les joueurs à la table prennent les leurs sur leur propre fiche.",
+  "dm.table.closeFailed": "La table n’a pas pu être fermée, car la connexion est coupée. Réessaie quand elle sera revenue.",
+  "dm.table.reconnect": "Se reconnecter"
 }

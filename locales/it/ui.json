@@ -3111,5 +3111,8 @@
   "packs.replaceGo": "Sostituiscilo",
   "bar.unsavedAsk": "Le ultime modifiche a {name} non si sono potute salvare su questo dispositivo. Se apri un altro personaggio, vanno perse.",
   "bar.unsavedGo": "Apri comunque",
-  "fx.f.countsAsKnown": "Conta fra gli incantesimi conosciuti"
+  "fx.f.countsAsKnown": "Conta fra gli incantesimi conosciuti",
+  "dm.area.doneOthers": "Danno ad area inflitto a {n}. I giocatori al tavolo prendono il loro sulla propria scheda.",
+  "dm.table.closeFailed": "Non è stato possibile chiudere il tavolo, perché la connessione è caduta. Riprova quando torna.",
+  "dm.table.reconnect": "Ricollegati"
 }

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PING_TIMEOUT_MS, RETRY_DELAYS_MS, type SocketLike, connectRelay } from "./client";
+import {
+  MAX_REFUSALS,
+  PING_TIMEOUT_MS,
+  RETRY_DELAYS_MS,
+  type SocketLike,
+  connectRelay,
+} from "./client";
 import { CLOSE_CODES, type ClientMessage, type ServerMessage } from "./protocol";
 
 class Fake implements SocketLike {
@@ -64,6 +70,19 @@ describe("connectRelay", () => {
     expect(states).toEqual(["connecting", "online"]);
     expect(heard).toHaveLength(1);
     expect(link.send({ t: "ping" })).toBe(true);
+  });
+
+  it("tries again a line shut for going too fast, but not for ever", () => {
+    start();
+    for (let n = 0; n <= MAX_REFUSALS; n++) {
+      const s = sockets.at(-1);
+      s?.open();
+      s?.hear(welcome);
+      s?.close(CLOSE_CODES["too-fast"]);
+      vi.advanceTimersByTime(RETRY_DELAYS_MS[0] ?? 0);
+    }
+    expect(states.filter((s) => s === "online")).toHaveLength(MAX_REFUSALS + 1);
+    expect(states.at(-1)).toBe("ended:too-fast");
   });
 
   it("does not send while the line is not open", () => {

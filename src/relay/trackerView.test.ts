@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Combatant, createEncounter, startCombat } from "../engine/encounter";
-import { bandOf, matchSeats, trackerViewOf } from "./trackerView";
+import { bandOf, fitView, matchSeats, trackerViewOf } from "./trackerView";
 
 const c = (over: Partial<Combatant>): Combatant => ({
   id: "x",
@@ -93,5 +93,28 @@ describe("trackerViewOf", () => {
     const order = trackerViewOf(e, players, { order: true });
     expect(order.order).toEqual([{ id: "p", name: "Aria", seat: "p1" }]);
     expect(order.turn).toBe("p");
+  });
+});
+
+describe("a view too long for a message", () => {
+  const order = Array.from({ length: 60 }, (_, n) => ({
+    id: `${n}`.padStart(36, "0"),
+    name: `${n} ${"x".repeat(70)}`,
+    initiative: 60 - n,
+    band: "bloodied" as const,
+  }));
+  const environment = Array.from({ length: 10 }, () => ({ name: "y".repeat(80), rounds: 10 }));
+  const view = { round: 1, turn: order[59]?.id ?? "", order, environment };
+
+  it("is cut to fit, with the creature whose turn it is", () => {
+    const small = fitView(view);
+    expect(JSON.stringify({ t: "tracker", view: small }).length).toBeLessThanOrEqual(8192);
+    expect(small.order.some((c) => c.id === view.turn)).toBe(true);
+    expect(small.order.length).toBeGreaterThan(50);
+  });
+
+  it("is left alone when it fits", () => {
+    const few = { ...view, order: order.slice(0, 10) };
+    expect(fitView(few)).toBe(few);
   });
 });

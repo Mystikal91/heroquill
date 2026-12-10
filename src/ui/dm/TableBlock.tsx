@@ -9,6 +9,7 @@ import {
   openTable,
   propose,
   readMessages,
+  reconnectTable,
   seatOpen,
   tableBye,
   tableCode,
@@ -25,7 +26,7 @@ import {
   type TablePlayer,
   tableActivity,
 } from "../../relay/dmTable";
-import { ABILITY_KEYS, type AbilityKey } from "../../relay/protocol";
+import { ABILITY_KEYS, type AbilityKey, isFinal } from "../../relay/protocol";
 
 const STATE_TEXT = {
   connecting: "dm.table.state.connecting",
@@ -547,7 +548,16 @@ export function TableDrawer() {
           <div class="tbl-intro">
             {state === "ended" && code && <p>{endedText()}</p>}
             <p class="muted">{ui("dm.table.intro")}</p>
-            <button type="button" class="primary" onClick={() => void openTable(camp.id)}>
+            {code && !isFinal(tableBye.value) && (
+              <button type="button" class="primary" onClick={() => void reconnectTable(camp.id)}>
+                {ui("dm.table.reconnect")}
+              </button>
+            )}
+            <button
+              type="button"
+              class={code && !isFinal(tableBye.value) ? "secondary" : "primary"}
+              onClick={() => void openTable(camp.id)}
+            >
               {code ? ui("dm.table.openAgain") : ui("dm.table.open")}
             </button>
           </div>

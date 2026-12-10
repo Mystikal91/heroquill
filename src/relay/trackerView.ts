@@ -49,6 +49,37 @@ export interface Hiding {
   names?: string;
 }
 
+/**
+ * The view cut to what one message can hold (a fight of many creatures with long names): first the names get
+ * shorter, then the initiatives and the states go, and last the creatures that come after the ones who fit.
+ */
+export function fitView(view: TrackerView, max: number = LIMITS.messageBytes): TrackerView {
+  const fits = (v: TrackerView) => JSON.stringify({ t: "tracker", view: v }).length <= max;
+  if (fits(view)) return view;
+  // The number at the end is what tells one goblin from another.
+  const cut = (text: string, length: number) => {
+    if (text.length <= length) return text;
+    const number = / \d+$/.exec(text)?.[0].slice(0, 6) ?? "";
+    return `${text.slice(0, length - 1 - number.length)}…${number}`;
+  };
+  const shorter = (length: number): TrackerView => ({
+    ...view,
+    order: view.order.map((c) => ({ ...c, name: cut(c.name, length) })),
+    ...(view.environment && {
+      environment: view.environment.map((x) => ({ ...x, name: cut(x.name, length) })),
+    }),
+  });
+  for (const length of [40, 24, 16]) if (fits(shorter(length))) return shorter(length);
+  let small = shorter(16);
+  small = { ...small, order: small.order.map(({ initiative: _i, band: _b, ...c }) => c) };
+  // Whose turn it is stays, whatever its place.
+  while (!fits(small) && small.order.length > 1) {
+    const last = small.order.map((c) => c.id !== view.turn).lastIndexOf(true);
+    small = { ...small, order: small.order.filter((_, i) => i !== last) };
+  }
+  return small;
+}
+
 /** The view of a fight: nothing until it starts. */
 export function trackerViewOf(
   encounter: Encounter,

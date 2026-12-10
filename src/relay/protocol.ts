@@ -125,6 +125,15 @@ export type ByeReason =
   | "too-fast"
   | "replaced";
 
+/** The reasons that leave nothing to come back to: the room is gone, or it has no place for who asks. */
+export const isFinal = (reason: ByeReason | undefined): boolean =>
+  reason === "closed" ||
+  reason === "no-room" ||
+  reason === "expired" ||
+  reason === "kicked" ||
+  reason === "bad-secret" ||
+  reason === "full";
+
 export type ClientMessage =
   | { t: "hello"; v: number; role: "dm"; secret: string }
   | { t: "hello"; v: number; role: "player"; name: string; seat?: string; token?: string }

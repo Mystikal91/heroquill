@@ -3111,5 +3111,8 @@
   "packs.replaceGo": "Reemplazarlo",
   "bar.unsavedAsk": "Los últimos cambios de {name} no se pudieron guardar en este dispositivo. Si abres otro personaje, se pierden.",
   "bar.unsavedGo": "Abrir de todos modos",
-  "fx.f.countsAsKnown": "Cuenta entre los conjuros conocidos"
+  "fx.f.countsAsKnown": "Cuenta entre los conjuros conocidos",
+  "dm.area.doneOthers": "Daño de área infligido a {n}. Los jugadores en la mesa reciben el suyo en su propia hoja.",
+  "dm.table.closeFailed": "No se pudo cerrar la mesa porque se ha cortado la conexión. Inténtalo de nuevo cuando vuelva.",
+  "dm.table.reconnect": "Reconectar"
 }

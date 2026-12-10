@@ -3111,5 +3111,8 @@
   "packs.replaceGo": "Replace it",
   "bar.unsavedAsk": "The last changes to {name} could not be saved on this device. If you open another character, they are lost.",
   "bar.unsavedGo": "Open anyway",
-  "fx.f.countsAsKnown": "Counts among the spells known"
+  "fx.f.countsAsKnown": "Counts among the spells known",
+  "dm.area.doneOthers": "Area damage dealt to {n}. The players at the table take theirs on their own sheet.",
+  "dm.table.closeFailed": "The table could not be closed, because the line is down. Try again when it is back.",
+  "dm.table.reconnect": "Reconnect"
 }

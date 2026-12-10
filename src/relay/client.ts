@@ -6,7 +6,8 @@ import { type ByeReason, type ClientMessage, type ServerMessage, byeFromCode } f
  * the caller gives it the hello to say each time it connects, and gets every message the room sends.
  *
  * `connecting` first time, `online` after the room's welcome, `retrying` while it waits to try again,
- * `ended` when the room turned us away for good (a wrong secret, the room closed, a kick...): no retry then.
+ * `ended` when the room turned us away for good (a wrong secret, the room closed, a kick...): no retry then. A line
+ * shut for going too fast or for a message the room could not read is tried again, a few times.
  */
 export type LinkState = "connecting" | "online" | "retrying" | "ended";
 
@@ -41,6 +42,11 @@ export interface RelayLink {
 
 /** Seconds to wait before each new try; the last one repeats. */
 export const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 15000];
+/** Why the room can shut a line that is worth opening again: what was sent was wrong, not who sent it. */
+const PASSING: readonly ByeReason[] = ["too-fast", "bad-message"];
+/** How many times in a row such a line is opened again, and after how long without one the count starts over. */
+export const MAX_REFUSALS = 5;
+const REFUSALS_MS = 60_000;
 /** How long a ping may go unanswered before the line is taken as dead. */
 export const PING_TIMEOUT_MS = 6000;
 
@@ -49,6 +55,8 @@ export function connectRelay(options: LinkOptions): RelayLink {
   let ws: SocketLike | undefined;
   let state: LinkState = "connecting";
   let tries = 0;
+  let refusals = 0;
+  let refusedAt = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let beat: ReturnType<typeof setInterval> | undefined;
   let deadline: ReturnType<typeof setTimeout> | undefined;
@@ -137,6 +145,15 @@ export function connectRelay(options: LinkOptions): RelayLink {
       ws = undefined;
       clearTimers();
       const bye = byeFromCode(e.code);
+      if (bye && PASSING.includes(bye) && !stopped) {
+        if (Date.now() - refusedAt > REFUSALS_MS) refusals = 0;
+        refusedAt = Date.now();
+        refusals += 1;
+        if (refusals <= MAX_REFUSALS) {
+          later();
+          return;
+        }
+      }
       if (bye) {
         stopped = true;
         set("ended", bye);

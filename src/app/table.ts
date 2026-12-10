@@ -9,7 +9,9 @@ import {
   type PlayerCard,
   type Proposal,
   type TrackerView,
+  isFinal,
 } from "../relay/protocol";
+import { fitView } from "../relay/trackerView";
 import { dbDelete, dbGet, dbPut } from "../storage/db";
 
 /**
@@ -67,6 +69,8 @@ function stop() {
   tableView.value = emptyTable();
   sentView = "";
   wanted = undefined;
+  clearTimeout(publishing);
+  publishing = undefined;
 }
 
 function touch(campaignId: string, saved: SavedTable) {
@@ -93,8 +97,8 @@ function connect(campaignId: string, saved: SavedTable) {
       tableState.value = state;
       if (state === "ended") {
         tableBye.value = bye;
-        // A closed or lost table is not to be opened again by itself.
-        if (bye !== "replaced") void dbDelete("meta", key(campaignId));
+        // A closed or lost table is not to be opened again by itself; one that can still be there is.
+        if (isFinal(bye)) void dbDelete("meta", key(campaignId));
       }
     },
     onMessage: (msg) => {
@@ -119,11 +123,23 @@ function connect(campaignId: string, saved: SavedTable) {
   });
 }
 
+/** Goes up with every change of table, so that one still on its way gives up. */
+let switches = 0;
+
+/** Goes back to a table whose line was shut, when the room can still be there. */
+export async function reconnectTable(campaignId: string) {
+  stop();
+  await switchTable(campaignId);
+}
+
 /** Called when a campaign opens: leaves the table of the one before and takes up this one's, if it has one. */
 export async function switchTable(campaignId: string) {
   if (owner === campaignId) return;
   stop();
+  const turn = ++switches;
   const saved = await dbGet<SavedTable>("meta", key(campaignId));
+  // Another campaign was opened, or a table, while this one was looked for.
+  if (turn !== switches) return;
   if (!saved || Date.now() - saved.touched > LIFETIME_MS) {
     if (saved) void dbDelete("meta", key(campaignId));
     return;
@@ -134,6 +150,7 @@ export async function switchTable(campaignId: string) {
 /** Opens a table for the campaign with a new code. */
 export async function openTable(campaignId: string) {
   stop();
+  switches += 1;
   const saved: SavedTable = { code: newCode(), secret: newSecret(), touched: Date.now() };
   lastSaved = saved.touched;
   await dbPut("meta", saved, key(campaignId));
@@ -174,9 +191,22 @@ export const tableOnline = () => link?.state() === "online";
  */
 export function publishTracker(view: TrackerView) {
   wanted = view;
+  // A run of changes (a key held down on a name) is one message now and one at the end: the room shuts a fast line.
+  if (publishing === undefined) sendTracker();
+}
+
+/** How long after a view is sent the next one waits. */
+const PUBLISH_MS = 250;
+let publishing: ReturnType<typeof setTimeout> | undefined;
+
+function sendTracker() {
+  publishing = undefined;
+  if (!wanted || !link) return;
+  const view = fitView(wanted);
   const text = JSON.stringify(view);
-  if (text === sentView || !link) return;
-  if (link.send({ t: "tracker", view })) sentView = text;
+  if (text === sentView || !link.send({ t: "tracker", view })) return;
+  sentView = text;
+  publishing = setTimeout(sendTracker, PUBLISH_MS);
 }
 
 /** What to do with a player's card: the DM page keeps its numbers for that character in step. */
