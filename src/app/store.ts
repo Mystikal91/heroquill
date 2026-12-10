@@ -34,6 +34,7 @@ import {
 import { sameContent } from "../storage/sameContent";
 import { decodeShare, isShareHash } from "../storage/share";
 import { parseBackup, parseImportFile } from "../storage/transfer";
+import { askConfirm } from "./confirm";
 import { editionsIn } from "./edition";
 import { refreshEncounterCount } from "./encounterCount";
 import { EXAMPLE_ID, buildExample } from "./example";
@@ -231,13 +232,30 @@ export function offerCharacterUndo(label: string, undo: () => void) {
   });
 }
 
-/** Makes `next` the open character, saving the previous one first if it has unsaved edits. */
-async function switchTo(next: Character) {
-  if (saveTimer !== undefined) await saveNow();
+/** Saves the open character before another is opened. False when it could not be and the person stays with it. */
+async function mayLeave(): Promise<boolean> {
+  if (saveTimer !== undefined || saveStatus.value === "failed") await saveNow();
+  const open = character.value;
+  if (saveStatus.value !== "failed" || open === settled || gone.has(open.id) || isBlank(open))
+    return true;
+  return askConfirm({
+    title: ui("bar.unsavedAsk", { name: open.name || ui("sheet.unnamed") }),
+    confirm: ui("bar.unsavedGo"),
+    cancel: ui("confirm.cancel"),
+  });
+}
+
+/**
+ * Makes `next` the open character, saving the previous one first if it has unsaved edits. False when it stays the
+ * open one, because it could not be saved.
+ */
+async function switchTo(next: Character): Promise<boolean> {
+  if (!(await mayLeave())) return false;
   gone.delete(next.id);
   character.value = withRulesFlag(next);
   importFailed.value = false;
   await saveNow();
+  return true;
 }
 
 /**
@@ -311,8 +329,7 @@ export async function importFromLink(): Promise<void> {
   const hash = location.hash;
   history.replaceState(null, "", `${location.pathname}${location.search}`);
   try {
-    await switchTo(await decodeShare(hash));
-    shareNotice.value = "imported";
+    if (await switchTo(await decodeShare(hash))) shareNotice.value = "imported";
   } catch (error) {
     if (!(error instanceof CharacterParseError))
       console.error("Opening a shared link failed", error);
@@ -341,7 +358,7 @@ export function setRules(ruleset: Character["ruleset"]) {
 export async function startNewCharacter(): Promise<void> {
   // A blank one that is open is the new character already.
   if (!(isBlank(character.value) && rulesToChoose(character.value)))
-    await switchTo(createNewCharacter());
+    if (!(await switchTo(createNewCharacter()))) return;
   showView("build");
 }
 
@@ -363,8 +380,8 @@ export async function openExample(): Promise<void> {
     await refreshList();
   }
   if (known) await openCharacter(EXAMPLE_ID);
-  else
-    await switchTo(
+  else if (
+    !(await switchTo(
       buildExample(loaded.index, {
         personalityTraits: ui("example.personality"),
         ideals: ui("example.ideals"),
@@ -372,14 +389,17 @@ export async function openExample(): Promise<void> {
         flaws: ui("example.flaws"),
         appearance: ui("example.appearance"),
       }),
-    );
-  showView("sheet");
+    ))
+  )
+    return;
+  // Still the one that could not be saved, when the person stays with it.
+  if (character.value.id === EXAMPLE_ID) showView("sheet");
 }
 
 export async function openCharacter(id: string) {
   if (id === character.value.id) return;
   tabCopy.value = undefined;
-  if (saveTimer !== undefined) await saveNow();
+  if (!(await mayLeave())) return;
   const loaded = await loadToEdit(id);
   unreadableCharacter.value = undefined;
   if (!loaded) {
@@ -393,14 +413,14 @@ export async function openCharacter(id: string) {
   await setCurrentId(id).catch(() => undefined);
 }
 
-export function duplicateCharacter() {
+export async function duplicateCharacter(): Promise<void> {
   const original = character.value;
   const copy = {
     ...structuredClone(original),
     id: uuid(),
     name: ui("bar.copyName", { name: original.name || ui("sheet.unnamed") }),
   };
-  return switchTo(copy);
+  await switchTo(copy);
 }
 
 export async function deleteCurrentCharacter() {
@@ -425,7 +445,10 @@ export async function deleteCurrentCharacter() {
   }, UNDO_MS);
   const next = characters.value[0];
   const loaded = next ? await loadToEdit(next.id) : undefined;
-  if (!loaded) return switchTo(createNewCharacter());
+  if (!loaded) {
+    await switchTo(createNewCharacter());
+    return;
+  }
   show(loaded);
   importFailed.value = false;
   await setCurrentId(loaded.character.id).catch(() => undefined);
@@ -563,8 +586,9 @@ export async function importText(text: string): Promise<"transfer" | "done" | "f
       return "done";
     }
     const parsed = parseImportFile(text);
-    await switchTo(parsed.character);
+    const opened = await switchTo(parsed.character);
     importFailed.value = false;
+    if (!opened) return "done";
     // The packs that came with it are put with the ones here (a module loaded now: it uses this one).
     if (parsed.packs.length > 0) {
       const { addCarriedPacks } = await import("./carry");

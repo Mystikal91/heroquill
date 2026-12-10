@@ -68,7 +68,12 @@ export function CharacterBar() {
         <select
           id="character-select"
           value={current.id}
-          onChange={(e) => void openCharacter(e.currentTarget.value)}
+          onChange={async (e) => {
+            const select = e.currentTarget;
+            await openCharacter(select.value);
+            // The one that stayed open, when it could not be saved: nothing else would draw the menu again.
+            select.value = character.value.id;
+          }}
         >
           {options.map((s) => (
             <option key={s.id} value={s.id}>
