@@ -228,9 +228,7 @@ function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
     parts.push({ source: "feature", value: floor.value - calculated, feature: floor.source });
   for (const m of appliedModifiers(sourced, "ac", {
     armor: state,
-    levelOf: ctx.levelOf,
-    abilityModifier: (a) => abilities[a].modifier,
-    proficiencyBonus: ctx.proficiencyBonus,
+    ...bonusState(ctx),
   }))
     parts.push({ source: "feature", value: m.value, feature: m.source });
 
@@ -252,6 +250,13 @@ function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
     parts,
   };
 }
+
+/** What a bonus reads of the character: the level it counts, the ability modifiers and the proficiency bonus. */
+const bonusState = (ctx: Context) => ({
+  levelOf: ctx.levelOf,
+  abilityModifier: (a: Ability) => ctx.abilities[a].modifier,
+  proficiencyBonus: ctx.proficiencyBonus,
+});
 
 /**
  * Shillelagh works on a club or a quarterstaff, and on a copy of one a person made (`data.copyOf`
@@ -420,7 +425,7 @@ function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
       });
     const grip = (twoHanded: boolean) => ({
       armor,
-      levelOf: ctx.levelOf,
+      ...bonusState(ctx),
       weapon: { kind: weapon.kind, twoHanded, held: heldWeapons },
     });
     const alwaysTwoHanded = weapon.properties.some((p) => p.endsWith("/two-handed"));
@@ -538,7 +543,7 @@ function deriveUnarmed(ctx: Context, armor: ArmorState): AttackResult {
   );
   const grip = {
     armor,
-    levelOf: ctx.levelOf,
+    ...bonusState(ctx),
     weapon: { kind: "melee" as const, twoHanded: false, held: 0 },
   };
   const toHit = appliedModifiers(ctx.sourced, "attack", grip);
