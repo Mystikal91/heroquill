@@ -74,7 +74,10 @@ const settle = (
 ): DmTable => ({
   ...table,
   proposals: table.proposals.map((p) =>
-    p.id === id ? { ...p, status, answeredAt: now, ...(result !== undefined && { result }) } : p,
+    // An answer can come twice (sent again after the line dropped): the first one counts.
+    p.id === id && p.status === "waiting"
+      ? { ...p, status, answeredAt: now, ...(result !== undefined && { result }) }
+      : p,
   ),
 });
 
@@ -114,7 +117,12 @@ export function reduceTable(table: DmTable, msg: ServerMessage, now: number): Dm
     case "card":
       return {
         ...table,
-        players: upsert(table.players, msg.seat, (p) => ({ ...p, card: msg.card })),
+        // The player may have opened another character: the seat is theirs now.
+        players: upsert(table.players, msg.seat, (p) => ({
+          ...p,
+          name: msg.card.name || p.name,
+          card: msg.card,
+        })),
       };
     case "initiative":
       return {

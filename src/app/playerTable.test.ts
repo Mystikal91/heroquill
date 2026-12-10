@@ -1,0 +1,158 @@
+// @vitest-environment happy-dom
+import "fake-indexeddb/auto";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { loadContent } from "../content/browser";
+import { createCharacter } from "../engine/character";
+import { currentHp } from "../engine/play";
+import type { LinkOptions } from "../relay/client";
+import type { ClientMessage, Proposal, ServerMessage } from "../relay/protocol";
+
+const line = vi.hoisted(() => ({ options: undefined as unknown, sent: [] as unknown[], up: true }));
+
+vi.mock("../relay/client", () => ({
+  connectRelay: (options: unknown) => {
+    line.options = options;
+    return {
+      send: (msg: unknown) => {
+        if (line.up) line.sent.push(msg);
+        return line.up;
+      },
+      close: () => undefined,
+      state: () => (line.up ? "online" : "retrying"),
+    };
+  },
+}));
+
+import {
+  answerInitiative,
+  answerRequest,
+  joinTable,
+  leaveTable,
+  tableRequest,
+} from "./playerTable";
+import { character, content, sheet } from "./store";
+
+const hear = (msg: ServerMessage) => (line.options as LinkOptions).onMessage(msg);
+const welcome = (dmOnline = true) =>
+  hear({ t: "welcome", v: 1, role: "player", seat: "p1", token: "t", players: [], dmOnline });
+const answers = () =>
+  (line.sent as ClientMessage[]).filter((m) => m.t === "answer" || m.t === "initiative");
+const soon = () => new Promise((r) => setTimeout(r, 0));
+
+let n = 0;
+async function ask(proposal: Proposal): Promise<string> {
+  const id = `q${++n}`;
+  hear({ t: "proposal", id, proposal });
+  await soon();
+  expect(tableRequest.value).toBeDefined();
+  return id;
+}
+async function answer(yes: boolean) {
+  answerRequest(yes);
+  await soon();
+  // A roll stays on the screen with its total.
+  if (tableRequest.value?.outcome) answerRequest(true);
+  await soon();
+}
+
+describe("the player's side of the table", () => {
+  beforeAll(async () => {
+    content.value = await loadContent(["en"]);
+  });
+
+  beforeEach(() => {
+    leaveTable();
+    localStorage.clear();
+    const c = createCharacter("srd52");
+    c.name = "Aria";
+    c.classes = [{ classId: "srd52:class/fighter", level: 5 }];
+    character.value = c;
+    line.up = true;
+    joinTable("ABCDEF");
+    welcome();
+    line.sent.length = 0;
+  });
+
+  it("sends an answer given with the line down when it is back, once", async () => {
+    const id = await ask({ kind: "damage", amount: 4 });
+    line.up = false;
+    await answer(true);
+    expect(answers()).toEqual([]);
+    line.up = true;
+    welcome();
+    welcome();
+    expect(answers().filter((m) => m.t === "answer" && m.id === id).length).toBeGreaterThan(0);
+    const max = sheet.value?.hitPoints.max ?? 0;
+    expect(currentHp(character.value.play, max)).toBe(max - 4);
+  });
+
+  it("waits for the DM to be there", async () => {
+    const id = await ask({ kind: "damage", amount: 4 });
+    hear({ t: "dm", online: false });
+    await answer(false);
+    expect(answers()).toEqual([]);
+    hear({ t: "dm", online: true });
+    expect(answers()).toEqual([{ t: "answer", id, accepted: false }]);
+  });
+
+  it("keeps the initiative rolled while the line is down", () => {
+    hear({ t: "askInitiative" });
+    line.up = false;
+    answerInitiative();
+    line.up = true;
+    welcome();
+    expect(answers()).toMatchObject([{ t: "initiative" }]);
+  });
+
+  it("keeps the answers for a table joined again, and drops them for another", async () => {
+    const id = await ask({ kind: "damage", amount: 1 });
+    line.up = false;
+    await answer(true);
+    expect(localStorage.getItem("playerTableOutbox")).toContain(id);
+    joinTable("GHJKMN");
+    line.up = true;
+    welcome();
+    expect(answers()).toEqual([]);
+    expect(localStorage.getItem("playerTableOutbox")).toBeNull();
+  });
+
+  it("makes a check the DM of the other edition asks for", async () => {
+    const id = await ask({
+      kind: "roll",
+      test: "check",
+      ability: "dex",
+      skill: "srd51:skill/stealth",
+    });
+    expect(tableRequest.value?.bonus).toBeDefined();
+    await answer(true);
+    expect(answers()).toMatchObject([
+      { t: "answer", id, accepted: true, result: expect.any(Number) },
+    ]);
+  });
+
+  it("does not say yes to a check it cannot make", async () => {
+    const id = await ask({ kind: "roll", test: "check", ability: "dex", skill: "hb:skill/none" });
+    await answer(true);
+    expect(answers()).toEqual([{ t: "answer", id, accepted: false }]);
+  });
+
+  it("takes the condition of its own edition", async () => {
+    await ask({ kind: "condition", condition: "srd51:condition/prone", rounds: 2 });
+    await answer(true);
+    expect(character.value.play.conditions).toEqual(["srd52:condition/prone"]);
+    expect(character.value.play.rounds).toEqual({ "srd52:condition/prone": 2 });
+    await ask({ kind: "condition", condition: "srd51:condition/exhaustion" });
+    await answer(true);
+    expect(character.value.play.exhaustion).toBe(1);
+  });
+
+  it("does not put on one character what was asked of another", async () => {
+    const id = await ask({ kind: "damage", amount: 4 });
+    const other = createCharacter("srd52");
+    other.classes = [{ classId: "srd52:class/wizard", level: 5 }];
+    character.value = other;
+    await answer(true);
+    expect(answers()).toEqual([{ t: "answer", id, accepted: false }]);
+    expect(character.value.play).toEqual(other.play);
+  });
+});

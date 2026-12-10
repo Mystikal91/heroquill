@@ -72,6 +72,22 @@ export function spellFor2024(id: string, index: { has(id: string): boolean }): s
   return twin && index.has(twin) ? twin : id;
 }
 
+/** `value` with every id of the other SRD inside it turned into the same entry of this edition, when it has one. */
+export function inEdition<T>(value: T, ruleset: string, index: { has(id: string): boolean }): T {
+  if (typeof value === "string") {
+    const edition = srdEditionOf(value);
+    if (!edition || edition === ruleset) return value;
+    const twin = `${ruleset}${value.slice(edition.length)}`;
+    return (index.has(twin) ? twin : value) as T;
+  }
+  if (Array.isArray(value)) return value.map((x) => inEdition(x, ruleset, index)) as T;
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([k, x]) => [k, inEdition(x, ruleset, index)]),
+    ) as T;
+  return value;
+}
+
 /** `value` with every 2014 spell id inside it (an effect, a list of ids) turned into the 2024 spell. */
 export function localizeSpells<T>(value: T, index: { has(id: string): boolean }): T {
   if (typeof value === "string") return spellFor2024(value, index) as T;

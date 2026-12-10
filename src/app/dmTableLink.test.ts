@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 import "fake-indexeddb/auto";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { characterCombatant, manualCombatant } from "../engine/encounter";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { combatantNumbers } from "../engine/combatantNumbers";
+import { characterCombatant, hurt, manualCombatant, readEncounter } from "../engine/encounter";
 import type { LinkOptions } from "../relay/client";
-import type { ClientMessage } from "../relay/protocol";
+import type { ClientMessage, PlayerCard, ServerMessage } from "../relay/protocol";
 
 /** Every line opened to the relay, with what was sent on it. */
 const lines = vi.hoisted(() => [] as { options: unknown; sent: unknown[]; open: boolean }[]);
@@ -27,7 +28,9 @@ vi.mock("../relay/client", () => ({
 
 import {
   campaign,
+  changeHp,
   encounter,
+  giveEffect,
   loadDm,
   newCampaign,
   rollFlow,
@@ -37,6 +40,20 @@ import {
 } from "./dm";
 import { onlineSettings } from "./dmSettings";
 import { openTable } from "./table";
+import { takeUndo } from "./undo";
+
+const dmLine = () =>
+  lines[lines.length - 1] as { options: LinkOptions; sent: ClientMessage[]; open: boolean };
+const hear = (msg: ServerMessage) => dmLine().options.onMessage(msg);
+const CARD: PlayerCard = { name: "Aria", hp: 30, maxHp: 30, tempHp: 0, ac: 15, conditions: [] };
+const aria = () => {
+  const c = encounter.value?.combatants.find((x) => x.name === "Aria");
+  if (!c) throw new Error("not in the fight");
+  return c;
+};
+const hit = (n: number) => changeHp(aria().id, (c) => hurt(c, n));
+const proposals = () =>
+  dmLine().sent.flatMap((m) => (m.t === "propose" ? [{ ...m.proposal, id: m.id }] : []));
 
 const sentOn = (n: number) => (lines[n]?.sent ?? []) as ClientMessage[];
 
@@ -90,6 +107,97 @@ describe("what the DM's screen sends to the players", () => {
     onlineSettings.value = settings;
     rollFlowDamage({ dice: "1d6+3", type: "cold" }, (d) => d);
     expect(JSON.stringify(sentOn(0))).toContain('"from":"Lich"');
+  });
+
+  describe("the hit points of a player", () => {
+    beforeEach(() => {
+      dmLine().sent.length = 0;
+      hear({ t: "presence", seat: "p1", name: "Aria", online: true });
+      hear({ t: "card", seat: "p1", card: CARD });
+      dmLine().sent.length = 0;
+      vi.useFakeTimers();
+    });
+    afterEach(() => void vi.useRealTimers());
+
+    it("are asked of a player who comes back, for what the DM took off meanwhile", () => {
+      hear({ t: "presence", seat: "p1", name: "Aria", online: false });
+      hit(10);
+      vi.advanceTimersByTime(5000);
+      // The DM's line drops and comes back: the old card of who is away changes nothing.
+      hear({
+        t: "welcome",
+        v: 1,
+        role: "dm",
+        players: [{ seat: "p1", name: "Aria", online: false, card: CARD }],
+        dmOnline: true,
+      });
+      expect(aria().hp).toBe(20);
+      expect(proposals()).toEqual([]);
+      hear({ t: "presence", seat: "p1", name: "Aria", online: true });
+      hear({ t: "card", seat: "p1", card: CARD });
+      expect(proposals()).toMatchObject([{ kind: "damage", amount: 10 }]);
+    });
+
+    it("are asked after the line of the DM dropped", () => {
+      hit(1);
+      dmLine().open = false;
+      dmLine().options.onState("retrying");
+      hit(3);
+      vi.advanceTimersByTime(5000);
+      dmLine().open = true;
+      dmLine().options.onState("online");
+      hear({
+        t: "welcome",
+        v: 1,
+        role: "dm",
+        players: [{ seat: "p1", name: "Aria", online: true, card: CARD }],
+        dmOnline: true,
+      });
+      vi.advanceTimersByTime(5000);
+      expect(proposals()).toMatchObject([{ kind: "damage", amount: 4 }]);
+      expect(aria().hp).toBe(30);
+    });
+
+    it("are asked of a player who is here, a run of steps as one, whatever card comes meanwhile", () => {
+      hit(5);
+      hear({ t: "card", seat: "p1", card: { ...CARD, conditions: ["Prone"] } });
+      hit(1);
+      expect(proposals()).toEqual([]);
+      vi.advanceTimersByTime(2000);
+      expect(proposals()).toMatchObject([{ kind: "damage", amount: 6 }]);
+      expect(aria().hp).toBe(30);
+    });
+
+    it("are not asked when the DM takes the change back", async () => {
+      hit(5);
+      await takeUndo();
+      vi.advanceTimersByTime(5000);
+      expect(proposals()).toEqual([]);
+      expect(aria().hp).toBe(30);
+    });
+  });
+
+  it("counts an effect the player accepted once", () => {
+    hear({ t: "presence", seat: "p1", name: "Aria", online: true });
+    hear({ t: "card", seat: "p1", card: CARD });
+    dmLine().sent.length = 0;
+    giveEffect(aria().id, {
+      name: "Shield of Faith",
+      effects: [{ type: "modifier", target: "ac", value: 2 }],
+    });
+    const id = proposals()[0]?.id ?? "";
+    hear({ t: "answer", seat: "p1", id, accepted: true });
+    hear({ t: "card", seat: "p1", card: { ...CARD, ac: 17 } });
+    expect(aria().effects).toHaveLength(1);
+    expect(combatantNumbers(aria()).ac).toBe(17);
+    expect(readEncounter(encounter.value)?.combatants[0]?.effects[0]?.onSheet).toBe(true);
+    hear({ t: "card", seat: "p1", card: CARD });
+  });
+
+  it("does not give the numbers of one character to another of the same player", () => {
+    hear({ t: "card", seat: "p1", card: { ...CARD, name: "Borin", hp: 3, maxHp: 8, ac: 10 } });
+    expect(aria()).toMatchObject({ hp: 30, maxHp: 30, ac: 15 });
+    hear({ t: "card", seat: "p1", card: CARD });
   });
 
   it("does not show the fight of another campaign to the players of this one", async () => {

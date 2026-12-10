@@ -49,6 +49,14 @@ export function combatantNumbers(c: Combatant): CombatantNumbers {
   for (const tracked of c.effects) {
     for (const effect of tracked.effects ?? []) {
       const source = tracked.name;
+      // The card of the player brings the armor class, the speed and the hit points with it in already.
+      if (
+        tracked.onSheet &&
+        (effect.type === "armorClassFloor" ||
+          effect.type === "speedMultiplier" ||
+          (effect.type === "modifier" && ["ac", "speed", "hp"].includes(effect.target)))
+      )
+        continue;
       if (effect.type === "modifier" && isSimple(effect)) {
         const list =
           effect.target === "ac"

@@ -1,6 +1,7 @@
 import { computed, effect, signal } from "@preact/signals";
 import * as v from "valibot";
 import { EffectSchema } from "../data/schema";
+import { exhaustionLevel, isExhaustionCondition, setExhaustion } from "../engine/exhaustion";
 import {
   addProposedEffect,
   currentHp,
@@ -8,6 +9,7 @@ import {
   setRounds,
   toggleCondition,
 } from "../engine/play";
+import { inEdition, offeredIn } from "../engine/rulesets";
 import { beastPool } from "../engine/wildShape";
 import { ui } from "../i18n/ui";
 import { roomUrl } from "../relay/address";
@@ -16,6 +18,7 @@ import { makeCard, sameCard } from "../relay/playerCard";
 import {
   type ByeReason,
   CODE_LENGTH,
+  type ClientMessage,
   type PlayerCard,
   type Proposal,
   type ServerMessage,
@@ -60,6 +63,73 @@ const write = (saved: Saved | undefined) => {
     // Without storage the table works until the page is closed.
   }
 };
+
+// ---- Answers that could not be sent yet ----
+
+const OUTBOX_KEY = "playerTableOutbox";
+/** More than this would be sent too fast for the room when the line comes back. */
+const MAX_OUTBOX = 12;
+/** An answer sent just before the line dropped may never have left: it is sent again for this long. */
+const RESEND_MS = 60_000;
+const MAX_RESEND = 4;
+
+/** The answers the DM has not had yet (the line was down, or the DM was away), oldest first. */
+let outbox: ClientMessage[] = [];
+let outboxCode: string | undefined;
+let justSent: { msg: ClientMessage; at: number }[] = [];
+
+function keepOutbox(next: ClientMessage[]) {
+  outbox = next;
+  try {
+    // An initiative is for the moment it was asked: it is not worth keeping for another day.
+    const lasting = next.filter((m) => m.t === "answer");
+    if (lasting.length > 0)
+      localStorage.setItem(OUTBOX_KEY, JSON.stringify({ code: outboxCode, messages: lasting }));
+    else localStorage.removeItem(OUTBOX_KEY);
+  } catch {
+    // Without storage they wait until the page is closed.
+  }
+}
+
+/** The answers that wait for this table; the ones for another are dropped. */
+function openOutbox(code: string) {
+  if (outboxCode === code) return;
+  outboxCode = code;
+  justSent = [];
+  let kept: ClientMessage[] = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(OUTBOX_KEY) ?? "null");
+    if (raw?.code === code && Array.isArray(raw.messages)) kept = raw.messages;
+  } catch {
+    // Nothing that can be read was kept.
+  }
+  keepOutbox(kept);
+}
+
+function closeOutbox() {
+  outboxCode = undefined;
+  justSent = [];
+  keepOutbox([]);
+}
+
+/** Sends an answer to the DM now, or as soon as the line is up and the DM is there. */
+function toDm(msg: ClientMessage) {
+  if (dmOnline.value && link?.send(msg)) {
+    if (msg.t === "answer") justSent = [...justSent, { msg, at: Date.now() }].slice(-MAX_RESEND);
+    return;
+  }
+  // One initiative only, the last.
+  const others = msg.t === "initiative" ? outbox.filter((m) => m.t !== "initiative") : outbox;
+  keepOutbox([...others, msg].slice(-MAX_OUTBOX));
+}
+
+/** Sends what waits, once the DM can hear it. */
+function flushOutbox() {
+  if (!dmOnline.value) return;
+  const waiting = outbox;
+  keepOutbox([]);
+  for (const msg of waiting) toDm(msg);
+}
 
 /** The code of the table this device is at, if any. */
 export const joinedCode = signal<string | undefined>(read()?.code);
@@ -233,18 +303,24 @@ function onMessage(saved: Saved, msg: ServerMessage) {
       lastCard = undefined;
       sendCard(true);
       watch();
+      for (const { msg: sent, at } of justSent) if (Date.now() - at < RESEND_MS) link?.send(sent);
+      flushOutbox();
       break;
     case "dm":
       dmOnline.value = msg.online;
+      flushOutbox();
       break;
     case "tracker":
       trackerView.value = msg.view;
       break;
     case "askInitiative":
       initiativeAsked.value = true;
+      // One that still waits answers an ask that is over.
+      keepOutbox(outbox.filter((m) => m.t !== "initiative"));
       break;
     case "proposal":
-      if (queue.length < MAX_QUEUE) queue.push({ id: msg.id, proposal: msg.proposal });
+      if (queue.length < MAX_QUEUE)
+        queue.push({ id: msg.id, proposal: msg.proposal, owner: character.peek().id });
       void drain();
       break;
     default:
@@ -260,6 +336,7 @@ function connect(saved: Saved) {
   playerState.value = "connecting";
   dmOnline.value = false;
   joinedCode.value = saved.code;
+  openOutbox(saved.code);
   link = connectRelay({
     url: roomUrl(saved.code),
     hello: () => ({
@@ -276,6 +353,7 @@ function connect(saved: Saved) {
         stopWatching?.();
         stopWatching = undefined;
         write(undefined);
+        if (bye !== "replaced") closeOutbox();
       }
     },
     onMessage: (msg) => onMessage(saved, msg),
@@ -310,6 +388,7 @@ export function leaveTable() {
   clearTimeout(timer);
   clearTimeout(editTimer);
   write(undefined);
+  closeOutbox();
   joinedCode.value = undefined;
   trackerView.value = undefined;
   initiativeAsked.value = false;
@@ -326,7 +405,7 @@ export function answerInitiative() {
   const s = sheet.value;
   if (!s) return;
   const roll = rollCheck(ui("play.initiative"), s.initiative, undefined, undefined, "check", "dex");
-  link?.send({ t: "initiative", value: roll.total });
+  toDm({ t: "initiative", value: roll.total });
   initiativeAsked.value = false;
 }
 
@@ -346,7 +425,8 @@ export interface TableRequest {
 
 export const tableRequest = signal<TableRequest | undefined>(undefined);
 
-const queue: { id: string; proposal: Proposal }[] = [];
+/** `owner`: the character it was asked of. */
+const queue: { id: string; proposal: Proposal; owner: string }[] = [];
 let asking = false;
 /** More than this at once is a flood, not a game: the rest are dropped. */
 const MAX_QUEUE = 20;
@@ -429,7 +509,10 @@ function apply(p: Proposal) {
   else if (p.kind === "condition") {
     // A condition this device has is the rules' own, with its rounds; one it does not have (a homebrew the DM owns)
     // becomes an effect with its name, which the Active effects panel shows and the rounds end.
-    if (content.value?.index.has(p.condition))
+    const entry = content.value?.index.get(p.condition);
+    if (entry && isExhaustionCondition(p.condition))
+      changePlay((play) => setExhaustion(play, exhaustionLevel(play) + 1));
+    else if (entry && offeredIn(entry, character.value.ruleset))
       changePlay((play) =>
         play.conditions.includes(p.condition)
           ? play
@@ -476,7 +559,7 @@ function heard(id: string, text: string) {
 export function readDmMessages() {
   const unread = dmMessages.value.filter((m) => !m.read);
   if (unread.length === 0) return;
-  for (const m of unread) link?.send({ t: "answer", id: m.id, accepted: true });
+  for (const m of unread) toDm({ t: "answer", id: m.id, accepted: true });
   dmMessages.value = dmMessages.value.map((m) => (m.read ? m : { ...m, read: true }));
 }
 
@@ -489,7 +572,12 @@ async function drain() {
   asking = true;
   try {
     for (let next = queue.shift(); next; next = queue.shift()) {
-      const { id, proposal } = next;
+      const { id, owner } = next;
+      const index = content.value?.index;
+      // The DM may play the other edition: the same skill and the same condition have another id there.
+      const proposal = index
+        ? inEdition(next.proposal, character.value.ruleset, index)
+        : next.proposal;
       if (proposal.kind === "say") {
         heard(id, proposal.text);
         continue;
@@ -502,14 +590,19 @@ async function drain() {
         what: whatOf(proposal),
         ...(bonus !== undefined && { bonus }),
       };
-      const yes = await new Promise<boolean>((resolve) => {
+      const said = await new Promise<boolean>((resolve) => {
         settle = resolve;
         tableRequest.value = request;
       });
+      // Asked of one character and answered with another open: it is not theirs to take.
+      let yes = said && character.value.id === owner;
       let result: number | undefined;
-      if (yes && proposal.kind === "roll") result = rollAsked(proposal);
-      else if (yes) apply(proposal);
-      link?.send({ t: "answer", id, accepted: yes, ...(result !== undefined && { result }) });
+      if (yes && proposal.kind === "roll") {
+        result = rollAsked(proposal);
+        // Nothing could be rolled: the DM is not to wait for a total.
+        yes = result !== undefined;
+      } else if (yes) apply(proposal);
+      toDm({ t: "answer", id, accepted: yes, ...(result !== undefined && { result }) });
       if (yes && proposal.kind === "roll" && result !== undefined) {
         const success = proposal.dc === undefined ? undefined : result >= proposal.dc;
         await new Promise<boolean>((resolve) => {

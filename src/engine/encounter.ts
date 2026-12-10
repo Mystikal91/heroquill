@@ -26,6 +26,8 @@ export interface TrackedEffect {
   effects?: Effect[];
   /** An effect of the lair or of what is around, and what it does when the lair acts. */
   environment?: EnvironmentRule;
+  /** A player accepted it on their own sheet: the numbers the sheet sends already count it. */
+  onSheet?: boolean;
 }
 
 export interface EnvironmentRule {
@@ -664,6 +666,7 @@ export function addEffect(c: Combatant, effect: Omit<TrackedEffect, "id">): Comb
     ...(rounds !== undefined && { rounds }),
     ...(effect.concentration && { concentration: true }),
     ...(rules.length > 0 && { effects: rules }),
+    ...(effect.onSheet && { onSheet: true }),
     ...(effect.environment && {
       environment: { ...effect.environment, ...(rounds !== undefined && { total: rounds }) },
     }),
@@ -771,6 +774,7 @@ export function readTrackedEffect(raw: unknown): TrackedEffect | undefined {
     ...(x.concentration === true && { concentration: true }),
     ...(rules.length > 0 && { effects: rules }),
     ...(environment && { environment }),
+    ...(x.onSheet === true && { onSheet: true }),
   };
 }
 

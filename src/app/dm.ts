@@ -85,6 +85,7 @@ import {
   askInitiative,
   onCard,
   onInitiative,
+  onSeat,
   propose,
   publishTracker,
   seatOnline,
@@ -92,7 +93,7 @@ import {
   tableOnline,
   tableView,
 } from "./table";
-import { type UndoOffer, offerUndo, undoOffer } from "./undo";
+import { type UndoOffer, dismissUndo, offerUndo, undoOffer } from "./undo";
 
 /** All the encounters, the one changed last first (the open one is `encounter`). */
 export const encounters = signal<Encounter[]>([]);
@@ -277,10 +278,92 @@ export function changeHp(id: string, change: (c: Combatant) => Combatant) {
       from: shown(start.hp, start.tempHp),
       to: shown(after.hp, after.tempHp),
     }),
-    () => editCombatant(id, (c) => ({ ...c, hp: start.hp, tempHp: start.tempHp })),
+    () => {
+      dropHit(id);
+      editCombatant(id, (c) => ({ ...c, hp: start.hp, tempHp: start.tempHp }));
+    },
   );
+  noteHit(id, total(before) - total(after));
   hpAnchor = { offer: undoOffer.value, id, hp: start.hp, tempHp: start.tempHp };
 }
+
+// ---- Damage the DM writes on a player ----
+// The hit points of a player are the ones of their sheet, which their device sends: a change written here alone
+// would be gone with the next card. So the damage is asked of them, as the damage of an area is.
+
+const total = (c: Pick<Combatant, "hp" | "tempHp">) => c.hp + c.tempHp;
+
+/** How long the DM has to finish a run of quick steps before the player is asked. */
+const HIT_WAIT_MS = 1_500;
+const hits = new Map<string, { amount: number; timer: ReturnType<typeof setTimeout> }>();
+
+function dropHit(id: string) {
+  clearTimeout(hits.get(id)?.timer);
+  hits.delete(id);
+}
+
+const askDamage = (seat: string, name: string, amount: number) =>
+  propose(seat, { kind: "damage", amount }, ui("dm.prop.damage", { name, amount }));
+
+/** Counts damage (or healing, negative) written on a creature; a player at the table is asked to take it. */
+function noteHit(id: string, amount: number) {
+  const before = hits.get(id)?.amount ?? 0;
+  dropHit(id);
+  const e = encounter.value;
+  const c = e?.combatants.find((x) => x.id === id);
+  if (!e || !c || !onlineSeatOf(e, c)) return;
+  hits.set(id, { amount: before + amount, timer: setTimeout(() => sendHit(id), HIT_WAIT_MS) });
+}
+
+function sendHit(id: string) {
+  const amount = hits.get(id)?.amount ?? 0;
+  dropHit(id);
+  const e = encounter.value;
+  const c = e?.combatants.find((x) => x.id === id);
+  const seat = e && c && onlineSeatOf(e, c);
+  if (!c || !seat || amount <= 0 || !askDamage(seat, c.name, amount)) return;
+  // It is the player's to take now: nothing is left to undo here, and the sheet says the hit points.
+  if (hpAnchor?.id === id && undoOffer.value === hpAnchor.offer) dismissUndo();
+  const card = tableView.value.players.find((p) => p.seat === seat)?.card;
+  if (card) applyCard(seat, card);
+}
+
+/** The hit points of the characters whose player is away, as they were when the player left. */
+const leftWith = new Map<string, number>();
+
+const combatantOf = (seat: string): Combatant | undefined => {
+  const e = encounter.value;
+  if (!e) return undefined;
+  const id = [...matchSeats(e.combatants, tableView.value.players)].find(
+    ([, s]) => s === seat,
+  )?.[0];
+  return e.combatants.find((c) => c.id === id);
+};
+
+/** Remembers the hit points of the characters in the fight whose player is not here. */
+function noteAway() {
+  for (const p of tableView.value.players) {
+    const c = combatantOf(p.seat);
+    if (!c) continue;
+    if (seatOnline(p.seat)) leftWith.delete(c.id);
+    else if (!leftWith.has(c.id)) leftWith.set(c.id, total(c));
+  }
+}
+
+onSeat((seat, here) => {
+  const c = combatantOf(seat);
+  if (!c) return;
+  if (!here) {
+    // With what was about to be asked of them, and now cannot be.
+    if (!leftWith.has(c.id)) leftWith.set(c.id, total(c) + (hits.get(c.id)?.amount ?? 0));
+    dropHit(c.id);
+    return;
+  }
+  const then = leftWith.get(c.id);
+  leftWith.delete(c.id);
+  // What the DM took off meanwhile: the card that follows still has the hit points of before.
+  if (then !== undefined && then > total(c)) askDamage(seat, c.name, then - total(c));
+});
 
 /** The same fight from the start (see `resetFight`); it can be taken back for a few seconds. */
 export function resetCurrentFight() {
@@ -299,6 +382,7 @@ export async function selectEncounter(id: string) {
   encounter.value = next;
   infoFor.value = undefined;
   turnHistory.length = 0;
+  noteAway();
   await setCurrentEncounterId(id);
 }
 
@@ -429,7 +513,7 @@ export function giveEffect(id: string, effect: Omit<TrackedEffect, "id">) {
     },
     ui("dm.prop.effect", { name: c.name, effect: effect.name }),
     (accepted) => {
-      if (accepted) editCombatant(id, (x) => addEffect(x, effect));
+      if (accepted) editCombatant(id, (x) => addEffect(x, { ...effect, onSheet: true }));
     },
   );
 }
@@ -1329,6 +1413,7 @@ export async function addPlayersToFight(ids: readonly string[]) {
   });
   for (const m of party) logAdded(m.name, 1);
   applyAllCards();
+  noteAway();
   partyPrompt.value = false;
   if (startAfterParty.value) beginFight();
 }
