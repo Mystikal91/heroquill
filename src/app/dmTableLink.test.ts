@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import "fake-indexeddb/auto";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { combatantNumbers } from "../engine/combatantNumbers";
 import { characterCombatant, hurt, manualCombatant, readEncounter } from "../engine/encounter";
@@ -28,6 +29,7 @@ vi.mock("../relay/client", () => ({
 
 import { dbGet } from "../storage/db";
 import {
+  DEFAULT_NAMES,
   addPlayersToFight,
   advanceTurn,
   applyArea,
@@ -35,6 +37,7 @@ import {
   areaPicks,
   campaign,
   changeHp,
+  changePlayer,
   closePartyPrompt,
   editCombatant,
   encounter,
@@ -45,6 +48,7 @@ import {
   newCampaign,
   newEncounter,
   previousTurn,
+  removePlayer,
   rollFlow,
   rollFlowDamage,
   selectCampaign,
@@ -422,6 +426,62 @@ describe("what the DM's screen sends to the players", () => {
       expect(aria().conditions).toEqual(["poisoned"]);
       expect(aria().rounds).toEqual({ poisoned: 8 });
       expect(aria().effects).toEqual([]);
+    });
+  });
+
+  describe("the party and the players who come to the table", () => {
+    const names = () => campaign.value?.party.map((m) => m.name) ?? [];
+    const come = (seat: string, name: string) => {
+      hear({ t: "presence", seat, name, online: true });
+      hear({ t: "card", seat, card: { ...CARD, name } });
+    };
+
+    it("follows a name while it is written, in the party and in the fight", async () => {
+      come("p7", "Ul");
+      const id = campaign.value?.party.find((m) => m.name === "Ul")?.id ?? "";
+      await addPlayersToFight([id]);
+      come("p7", "Ulric");
+      expect(names()).toContain("Ulric");
+      expect(names()).not.toContain("Ul");
+      expect(encounter.value?.combatants.map((c) => c.name)).toContain("Ulric");
+      // Another character is another player.
+      come("p7", "Zed");
+      expect(names()).toEqual(expect.arrayContaining(["Ulric", "Zed"]));
+    });
+
+    it("does not bring back a player the DM took out", () => {
+      come("p8", "Cael");
+      const id = campaign.value?.party.find((m) => m.name === "Cael")?.id ?? "";
+      removePlayer(id);
+      come("p8", "Cael");
+      hear({ t: "card", seat: "p8", card: { ...CARD, name: "Cael", hp: 3 } });
+      expect(names()).not.toContain("Cael");
+      // Another name is another matter, and going back to the first is not.
+      come("p8", "Caelum");
+      expect(names()).toContain("Caelum");
+      come("p8", "Cael");
+      expect(names()).not.toContain("Cael");
+    });
+
+    it("makes nobody of a character without a name, in any language", () => {
+      for (const lang of ["en", "it", "fr", "de", "es"]) {
+        const file = readFileSync(`locales/${lang}/ui.json`, "utf8");
+        const name = JSON.parse(file)["table.defaultName"] as string;
+        expect(DEFAULT_NAMES).toContain(name.toLocaleLowerCase());
+        come("p10", name);
+        expect(names()).not.toContain(name);
+      }
+      come("p10", "Finn");
+      expect(names()).toContain("Finn");
+    });
+
+    it("leaves alone the name the DM gave", () => {
+      come("p9", "Dara");
+      const id = campaign.value?.party.find((m) => m.name === "Dara")?.id ?? "";
+      changePlayer(id, (m) => ({ ...m, name: "Dara the Bold" }));
+      come("p9", "Dara");
+      expect(names()).toContain("Dara the Bold");
+      expect(names()).not.toContain("Dara");
     });
   });
 

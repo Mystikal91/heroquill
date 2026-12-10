@@ -89,6 +89,7 @@ import {
   publishTracker,
   seatOnline,
   switchTable,
+  tableCode,
   tableOnline,
   tableState,
   tableView,
@@ -1510,6 +1511,52 @@ onInitiative((seat, value) => {
   else initiativeWait.value = rest;
 });
 
+/** The player of the party each seat of a table is, so that a name being typed or a player taken out is known again. */
+interface SeatMember {
+  /** The id in the party, which may be gone from it: the DM took the player out. */
+  member: string;
+  /** The name on the last card, in lower case. */
+  name: string;
+  /** The player was put in the party by their card, so a name still being written changes there too. */
+  made: boolean;
+  /** Names (in lower case) of who the DM took out of the party: their cards do not bring them back. */
+  out?: string[];
+}
+
+/** The names of a character that has none yet, in every language: they say nothing of who the player is. */
+export const DEFAULT_NAMES = ["player", "giocatore", "joueur", "spieler", "jugador"];
+
+/** How many tables are remembered (the last ones). */
+const MAX_TABLES = 5;
+const SEATS_KEY = "dmSeatMembers";
+
+/** The seats of each table, the last table first. */
+function seatTables(): { code: string; seats: Record<string, SeatMember> }[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SEATS_KEY) ?? "null");
+    if (Array.isArray(raw))
+      return raw.filter((t) => t?.code && t.seats && typeof t.seats === "object");
+  } catch {
+    // Nothing that can be read was kept.
+  }
+  return [];
+}
+
+const seatMembers = (): Record<string, SeatMember> =>
+  seatTables().find((t) => t.code === tableCode.peek())?.seats ?? {};
+
+function keepSeatMember(seat: string, entry: SeatMember) {
+  const code = tableCode.peek();
+  if (!code) return;
+  try {
+    const table = { code, seats: { ...seatMembers(), [seat]: entry } };
+    const others = seatTables().filter((t) => t.code !== code);
+    localStorage.setItem(SEATS_KEY, JSON.stringify([table, ...others].slice(0, MAX_TABLES)));
+  } catch {
+    // Without storage the name alone says who a player is.
+  }
+}
+
 /**
  * A player who comes to the table and is not in the party yet takes a place there, made from their own card (the
  * same name means the same player). The fight that starts afterwards asks about the party as usual and finds them.
@@ -1519,19 +1566,44 @@ function ensureInParty(seat: string, card: PlayerCard) {
   const key = card.name.trim().toLocaleLowerCase();
   // Only someone who is here: a seat left behind by a player who went away makes nobody.
   if (!camp || !key || !tableView.value.players.some((p) => p.seat === seat && p.online)) return;
-  if (camp.party.some((m) => m.name.trim().toLocaleLowerCase() === key)) return;
-  updateCampaign((c) =>
-    addMember(
-      c,
-      newMember({
-        name: card.name.trim(),
-        maxHp: card.maxHp,
-        ac: card.ac,
-        ...(card.speed !== undefined && { speed: card.speed }),
-        initiativeBonus: card.initiativeBonus ?? 0,
-      }),
-    ),
-  );
+  if (DEFAULT_NAMES.includes(key)) return;
+  const nameOf = (m: { name: string }) => m.name.trim().toLocaleLowerCase();
+  const before = seatMembers()[seat];
+  if (before?.name === key) return;
+  const known = before && camp.party.find((m) => m.id === before.member);
+  const out = [...new Set([...(before?.out ?? []), ...(before && !known ? [before.name] : [])])];
+  const keep = (entry: SeatMember) =>
+    keepSeatMember(seat, { ...entry, ...(out.length > 0 && { out }) });
+  const same = camp.party.find((m) => nameOf(m) === key);
+  if (same) {
+    keep({ member: same.id, name: key, made: same.id === before?.member && before.made });
+    return;
+  }
+  if (before && out.includes(key)) {
+    keep({ ...before, name: key });
+    return;
+  }
+  // The name is being written (one is the start of the other): the same player, not another one.
+  const writing = before && (key.startsWith(before.name) || before.name.startsWith(key));
+  if (writing && known && before.made && nameOf(known) === before.name) {
+    keep({ ...before, name: key });
+    const name = card.name.trim();
+    changePlayer(known.id, (m) => ({ ...m, name }));
+    for (const c of encounter.value?.combatants ?? [])
+      if (c.kind === "character" && c.source === known.id && nameOf(c) === before.name)
+        editCombatant(c.id, (x) => ({ ...x, name }));
+    return;
+  }
+  const made = newMember({
+    name: card.name.trim(),
+    maxHp: card.maxHp,
+    ac: card.ac,
+    ...(card.speed !== undefined && { speed: card.speed }),
+    initiativeBonus: card.initiativeBonus ?? 0,
+  });
+  updateCampaign((c) => addMember(c, made));
+  if (campaign.value?.party.some((m) => m.id === made.id))
+    keep({ member: made.id, name: key, made: true });
 }
 
 // What a player's card says of their character's numbers goes into the order, so the DM sees them as they are.
