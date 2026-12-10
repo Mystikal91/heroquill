@@ -359,6 +359,7 @@ function connect(saved: Saved) {
         playerBye.value = bye;
         stopWatching?.();
         stopWatching = undefined;
+        clearFight();
         // The seat is kept when it can still be taken up again; another tab may be the one that has it now.
         if (isFinal(bye)) {
           // Another tab can be at another table: its seat and its answers are not this one's.
@@ -393,6 +394,14 @@ export function resumeTable() {
   if (saved) connect(saved);
 }
 
+/** The fight and what the DM asked leave the screen: there is no table to answer to. */
+function clearFight() {
+  trackerView.value = undefined;
+  initiativeAsked.value = false;
+  dmOnline.value = false;
+  dropRequests();
+}
+
 /** Leaves the table: the seat is dropped here and the line closed (the DM sees the player go). */
 export function leaveTable() {
   link?.close();
@@ -404,14 +413,11 @@ export function leaveTable() {
   write(undefined);
   closeOutbox();
   joinedCode.value = undefined;
-  trackerView.value = undefined;
-  initiativeAsked.value = false;
+  clearFight();
   playerBye.value = undefined;
-  dmOnline.value = false;
   mySeat.value = undefined;
   sentMessages.value = [];
   dmMessages.value = [];
-  tableRequest.value = undefined;
 }
 
 /** The DM asked for the initiative: roll it as the quick strip does and send the total. */
@@ -446,6 +452,16 @@ let asking = false;
 const MAX_QUEUE = 20;
 /** The answer the card of the request waits for. */
 let settle: ((yes: boolean) => void) | undefined;
+
+/** Goes up when the requests are dropped: one that was on the screen then has no answer to give. */
+let dropped = 0;
+
+function dropRequests() {
+  queue.length = 0;
+  dropped += 1;
+  tableRequest.value = undefined;
+  answerRequest(false);
+}
 
 const abilityName = (ability: string) => content.value?.name(`srd51:ability/${ability}`) ?? ability;
 
@@ -604,10 +620,12 @@ async function drain() {
         what: whatOf(proposal),
         ...(bonus !== undefined && { bonus }),
       };
+      const asked = dropped;
       const said = await new Promise<boolean>((resolve) => {
         settle = resolve;
         tableRequest.value = request;
       });
+      if (dropped !== asked) continue;
       // Asked of one character and answered with another open: it is not theirs to take.
       let yes = said && character.value.id === owner;
       let result: number | undefined;
@@ -626,6 +644,7 @@ async function drain() {
             outcome: { total: result, ...(success !== undefined && { success }) },
           };
         });
+        if (dropped !== asked) continue;
       }
       tableRequest.value = undefined;
     }

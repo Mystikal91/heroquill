@@ -26,9 +26,12 @@ vi.mock("../relay/client", () => ({
 import {
   answerInitiative,
   answerRequest,
+  initiativeAsked,
   joinTable,
   leaveTable,
+  myTurn,
   tableRequest,
+  trackerView,
 } from "./playerTable";
 import { character, content, sheet } from "./store";
 
@@ -99,6 +102,29 @@ describe("the player's side of the table", () => {
     welcome();
     end("closed");
     expect(seat()).toBeUndefined();
+  });
+
+  it("clears the fight and what was asked when the table is closed, and hears the next table", async () => {
+    hear({
+      t: "tracker",
+      view: { round: 2, turn: "a", order: [{ id: "a", name: "Aria", seat: "p1" }] },
+    });
+    hear({ t: "askInitiative" });
+    await ask({ kind: "damage", amount: 4 });
+    (line.options as LinkOptions).onState("ended", "closed");
+    await soon();
+    expect([trackerView.value, myTurn.value, initiativeAsked.value]).toEqual([
+      undefined,
+      false,
+      false,
+    ]);
+    expect(tableRequest.value).toBeUndefined();
+    expect(answers()).toEqual([]);
+    joinTable("GHJKMN");
+    welcome();
+    const id = await ask({ kind: "damage", amount: 1 });
+    await answer(true);
+    expect(answers()).toEqual([{ t: "answer", id, accepted: true }]);
   });
 
   it("waits for the DM to be there", async () => {
