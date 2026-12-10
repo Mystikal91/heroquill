@@ -66,6 +66,12 @@ export const ClassDataSchema = v.object({
     ),
     /** `category:target` proficiencies gained when multiclassing into this class. */
     proficiencies: v.array(v.string()),
+    /** Proficiencies to choose when multiclassing into this class (a skill of the ranger's list). */
+    proficiencyChoices: v.fallback(
+      v.optional(v.array(v.object({ choose: v.number(), from: v.array(v.string()) }))),
+      // The Studio lets anything be written here: what cannot be read offers nothing.
+      undefined,
+    ),
   }),
   levels: v.array(LevelRowSchema),
 });

@@ -220,3 +220,60 @@ describe("multiclass prerequisites", () => {
     ).toEqual([]);
   });
 });
+
+describe("what a second class lets choose", () => {
+  it("offers nothing when a homebrew class writes it wrong", () => {
+    const bard = bothIndex.get("srd51:class/bard") as Entry;
+    const data = bard.data as { multiclassing: object };
+    const wrong = {
+      ...bard,
+      id: "hb:class/bard",
+      data: { ...data, multiclassing: { ...data.multiclassing, proficiencyChoices: ["skill"] } },
+    };
+    const c = createCharacter("srd51");
+    c.classes = ["srd51:class/fighter", wrong.id].map((classId) => ({ classId, level: 1 }));
+    const sheet = deriveSheet(c, new Map([...bothIndex, [wrong.id, wrong]]));
+    expect(sheet.choices.filter((x) => x.source === wrong.id)).toEqual([]);
+  });
+
+  const choicesOf = (ruleset: "srd51" | "srd52", first: string, second?: string) => {
+    const c = createCharacter(ruleset);
+    c.classes = [first, ...(second ? [second] : [])].map((slug) => ({
+      classId: `${ruleset}:class/${slug}`,
+      level: 1,
+    }));
+    return c;
+  };
+  for (const ruleset of ["srd51", "srd52"] as const) {
+    it(`offers a skill to a fighter who becomes a ranger or a rogue (${ruleset})`, () => {
+      for (const slug of ["ranger", "rogue"]) {
+        const c = choicesOf(ruleset, "fighter", slug);
+        const key = `${ruleset}:class/${slug}/multiclass-1`;
+        const choice = deriveSheet(c, bothIndex).choices.find((x) => x.key === key);
+        expect(choice?.choose).toBe(1);
+        expect(choice?.options).toContain("skill:stealth");
+        c.selections[key] = ["skill:stealth"];
+        expect(deriveSheet(c, bothIndex).proficiencies.skill).toContain("stealth");
+      }
+    });
+
+    it(`offers a skill and an instrument to a fighter who becomes a bard (${ruleset})`, () => {
+      const made = deriveSheet(choicesOf(ruleset, "fighter", "bard"), bothIndex).choices.filter(
+        (x) => x.source === `${ruleset}:class/bard`,
+      );
+      expect(made.map((x) => [x.id, x.choose])).toEqual([
+        ["multiclass-1", 1],
+        ["multiclass-2", 1],
+      ]);
+      expect(made[0]?.options).toHaveLength(18);
+      expect(made[1]?.options).toContain("tool:lute");
+    });
+
+    it(`offers nothing more to who starts as a ranger or becomes a wizard (${ruleset})`, () => {
+      for (const c of [choicesOf(ruleset, "ranger"), choicesOf(ruleset, "fighter", "wizard")])
+        expect(
+          deriveSheet(c, bothIndex).choices.filter((x) => x.id.startsWith("multiclass")),
+        ).toEqual([]);
+    });
+  }
+});

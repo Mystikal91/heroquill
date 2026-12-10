@@ -323,6 +323,24 @@ export function deriveSheet(
   return withFeatureSettings(sheet, character.featureSettings, index);
 }
 
+/** The proficiencies a class lets choose to who takes it as a second one, as an entry with only those choices. */
+function multiclassChoices(entry: Entry | undefined): Entry[] {
+  const offered = entry ? classData(entry).multiclassing.proficiencyChoices : undefined;
+  if (!entry || !offered || offered.length === 0) return [];
+  return [
+    {
+      ...entry,
+      effects: offered.map(({ choose, from }, i) => ({
+        type: "choice",
+        id: `multiclass-${i + 1}`,
+        choose,
+        grants: "proficiency",
+        from,
+      })),
+    },
+  ];
+}
+
 function deriveForm(
   character: Character,
   index: PackIndex,
@@ -418,6 +436,7 @@ function deriveForm(
       ...activeSpells,
       ...customEntries,
       ...(starting?.entry ? [starting.entry] : []),
+      ...others.flatMap(({ entry }) => multiclassChoices(entry)),
       ...reached,
     ],
     {

@@ -215,6 +215,23 @@ function proficiencyChoice(table: Map<string, string>, choiceId: string, set: Ra
   return { type: "choice", id: choiceId, choose: set.choose, grants: "proficiency", from };
 }
 
+/** The classes of the book that give a skill to who multiclasses into them; the Bard a musical instrument too. */
+const MULTICLASS_SKILL = new Set(["bard", "ranger", "rogue"]);
+
+/**
+ * What a class lets choose to who multiclasses into it: the source does not say it, so it is one pick of each list
+ * the class chooses from at level 1 (the skills, then the Bard's instruments), as the book has it.
+ */
+function multiclassChoices(table: Map<string, string>, c: Raw) {
+  if (!MULTICLASS_SKILL.has(c.index)) return {};
+  return {
+    proficiencyChoices: ((c.proficiency_choices ?? []) as Raw[]).flatMap((set) => {
+      const effect = proficiencyChoice(table, "", set);
+      return effect.type === "choice" ? [{ choose: 1, from: effect.from }] : [];
+    }),
+  };
+}
+
 function convertAbilities(raw: RawSource): Converted {
   const entries: Entry[] = [];
   const strings: Strings = {};
@@ -890,6 +907,7 @@ function convertClasses(
           proficiencies: (c.multi_classing.proficiencies as Raw[]).map(
             (p) => table.get(p.index) ?? p.index,
           ),
+          ...multiclassChoices(table, c),
         },
         ...(c.spellcasting && {
           spellcasting: {

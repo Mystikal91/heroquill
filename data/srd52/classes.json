@@ -439,6 +439,46 @@
           ],
           "proficiencies": [
             "armor:light-armor"
+          ],
+          "proficiencyChoices": [
+            {
+              "choose": 1,
+              "from": [
+                "skill:acrobatics",
+                "skill:animal-handling",
+                "skill:arcana",
+                "skill:athletics",
+                "skill:deception",
+                "skill:history",
+                "skill:insight",
+                "skill:intimidation",
+                "skill:investigation",
+                "skill:medicine",
+                "skill:nature",
+                "skill:perception",
+                "skill:performance",
+                "skill:persuasion",
+                "skill:religion",
+                "skill:sleight-of-hand",
+                "skill:stealth",
+                "skill:survival"
+              ]
+            },
+            {
+              "choose": 1,
+              "from": [
+                "tool:bagpipes",
+                "tool:drum",
+                "tool:dulcimer",
+                "tool:flute",
+                "tool:lute",
+                "tool:lyre",
+                "tool:horn",
+                "tool:pan-flute",
+                "tool:shawm",
+                "tool:viol"
+              ]
+            }
           ]
         },
         "spellcasting": {
@@ -3581,6 +3621,21 @@
             "armor:medium-armor",
             "armor:shields",
             "weapon:martial-weapons"
+          ],
+          "proficiencyChoices": [
+            {
+              "choose": 1,
+              "from": [
+                "skill:animal-handling",
+                "skill:athletics",
+                "skill:insight",
+                "skill:investigation",
+                "skill:nature",
+                "skill:perception",
+                "skill:stealth",
+                "skill:survival"
+              ]
+            }
           ]
         },
         "spellcasting": {
@@ -4177,6 +4232,23 @@
           "proficiencies": [
             "armor:light-armor",
             "tool:tool-thieves-tools"
+          ],
+          "proficiencyChoices": [
+            {
+              "choose": 1,
+              "from": [
+                "skill:acrobatics",
+                "skill:athletics",
+                "skill:deception",
+                "skill:insight",
+                "skill:intimidation",
+                "skill:investigation",
+                "skill:perception",
+                "skill:persuasion",
+                "skill:sleight-of-hand",
+                "skill:stealth"
+              ]
+            }
           ]
         },
         "levels": [
