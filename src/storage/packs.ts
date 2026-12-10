@@ -251,6 +251,39 @@ export function withoutRestricted(record: UserPackRecord): UserPackRecord {
 }
 
 /**
+ * A pack read from a file of one that is already here, with the entries the file leaves out because they may not be
+ * shared (`withoutRestricted`): they are still here, so the file does not say they were deleted.
+ */
+export function withRestrictedOf(file: UserPackRecord, here: UserPackRecord): UserPackRecord {
+  const has = new Set(file.pack.entries.map((e) => e.id));
+  const back = restrictedIds(here).filter((id) => !has.has(id));
+  if (back.length === 0) return file;
+  const of = (texts: Record<string, string> | undefined) =>
+    Object.entries(texts ?? {}).filter(([key]) => back.some((id) => key.startsWith(`${id}.`)));
+  const translations = { ...file.translations };
+  for (const [lang, texts] of Object.entries(here.translations ?? {})) {
+    const kept = of(texts);
+    if (kept.length > 0)
+      translations[lang] = { ...translations[lang], ...Object.fromEntries(kept) };
+  }
+  return {
+    ...file,
+    strings: { ...file.strings, ...Object.fromEntries(of(here.strings)) },
+    pack: {
+      ...file.pack,
+      entries: [...file.pack.entries, ...here.pack.entries.filter((e) => back.includes(e.id))],
+    },
+    ...(Object.keys(translations).length > 0 && { translations }),
+    provenance: {
+      ...file.provenance,
+      ...Object.fromEntries(
+        Object.entries(here.provenance ?? {}).filter(([id]) => back.includes(id)),
+      ),
+    },
+  };
+}
+
+/**
  * The text of a pack file. Only homebrew packs may be exported, and the entries copied from
  * imported content are left out (`restrictedIds` tells which, so the person can be told).
  */

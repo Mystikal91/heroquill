@@ -16,6 +16,7 @@ import {
   parsePackFile,
   saveUserPack,
   serializePack,
+  withRestrictedOf,
 } from "../storage/packs";
 import { noteExport } from "./backup";
 import { askConfirm } from "./confirm";
@@ -83,16 +84,26 @@ export async function removeUserPack(id: string): Promise<void> {
   userPacks.value = userPacks.value.filter((p) => p.id !== id);
 }
 
-/** Adds the pack in a file the user chose (a pack made by this app's export). */
+/** Adds the pack in a file the user chose (a pack made by this app's export), asking before it replaces one here. */
 export async function importPackFile(file: File): Promise<void> {
   packError.value = undefined;
   try {
     const record = parsePackFile(await file.text());
-    if (userPacks.value.some((p) => p.id === record.id && p.origin === "personal")) {
+    const here = userPacks.value.find((p) => p.id === record.id);
+    if (here?.origin === "personal") {
       packError.value = "exists";
       return;
     }
-    await replaceUserPack(record);
+    if (
+      here &&
+      !(await askConfirm({
+        title: ui("packs.replaceAsk", { name: here.name }),
+        confirm: ui("packs.replaceGo"),
+        cancel: ui("confirm.cancel"),
+      }))
+    )
+      return;
+    await replaceUserPack(here ? withRestrictedOf(record, here) : record);
   } catch (error) {
     if (!(error instanceof PackParseError)) console.error("Adding a pack failed", error);
     packError.value = "invalid";

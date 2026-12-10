@@ -3106,5 +3106,9 @@
   "packs.incompleteGo": "Continua comunque",
   "play.restChipAllDice": "Tutti i Dadi Vita",
   "fx.f.shortRegain": "Tornano al riposo breve",
-  "fx.f.skillsOnly": "Solo prove con un’abilità"
+  "fx.f.skillsOnly": "Solo prove con un’abilità",
+  "packs.replaceAsk": "Hai già “{name}” qui. Il file ne prende il posto e le modifiche fatte dopo l’esportazione vanno perse.",
+  "packs.replaceGo": "Sostituiscilo",
+  "bar.unsavedAsk": "Le ultime modifiche a {name} non si sono potute salvare su questo dispositivo. Se apri un altro personaggio, vanno perse.",
+  "bar.unsavedGo": "Apri comunque"
 }

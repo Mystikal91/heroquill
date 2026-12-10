@@ -3106,5 +3106,9 @@
   "packs.incompleteGo": "Go on anyway",
   "play.restChipAllDice": "All the hit dice",
   "fx.f.shortRegain": "Back on a short rest",
-  "fx.f.skillsOnly": "Only checks with a skill"
+  "fx.f.skillsOnly": "Only checks with a skill",
+  "packs.replaceAsk": "You already have “{name}” here. The file takes its place, and what you changed since you exported it is lost.",
+  "packs.replaceGo": "Replace it",
+  "bar.unsavedAsk": "The last changes to {name} could not be saved on this device. If you open another character, they are lost.",
+  "bar.unsavedGo": "Open anyway"
 }

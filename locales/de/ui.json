@@ -3106,5 +3106,9 @@
   "packs.incompleteGo": "Trotzdem fortfahren",
   "play.restChipAllDice": "Alle Trefferwürfel",
   "fx.f.shortRegain": "Zurück nach kurzer Rast",
-  "fx.f.skillsOnly": "Nur Proben mit einer Fertigkeit"
+  "fx.f.skillsOnly": "Nur Proben mit einer Fertigkeit",
+  "packs.replaceAsk": "Du hast „{name}“ hier schon. Die Datei ersetzt es, und was du seit dem Export geändert hast, geht verloren.",
+  "packs.replaceGo": "Ersetzen",
+  "bar.unsavedAsk": "Die letzten Änderungen an {name} konnten auf diesem Gerät nicht gespeichert werden. Wenn du einen anderen Charakter öffnest, gehen sie verloren.",
+  "bar.unsavedGo": "Trotzdem öffnen"
 }

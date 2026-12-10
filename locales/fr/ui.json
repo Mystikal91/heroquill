@@ -3106,5 +3106,9 @@
   "packs.incompleteGo": "Continuer quand même",
   "play.restChipAllDice": "Tous les dés de vie",
   "fx.f.shortRegain": "Récupérés au repos court",
-  "fx.f.skillsOnly": "Seulement les tests avec une compétence"
+  "fx.f.skillsOnly": "Seulement les tests avec une compétence",
+  "packs.replaceAsk": "Tu as déjà « {name} » ici. Le fichier prend sa place, et ce que tu as changé depuis l’exportation est perdu.",
+  "packs.replaceGo": "Remplacer",
+  "bar.unsavedAsk": "Les derniers changements de {name} n’ont pas pu être enregistrés sur cet appareil. Si tu ouvres un autre personnage, ils sont perdus.",
+  "bar.unsavedGo": "Ouvrir quand même"
 }

@@ -3106,5 +3106,9 @@
   "packs.incompleteGo": "Continuar de todos modos",
   "play.restChipAllDice": "Todos los dados de golpe",
   "fx.f.shortRegain": "Vuelven tras un descanso corto",
-  "fx.f.skillsOnly": "Solo pruebas con una habilidad"
+  "fx.f.skillsOnly": "Solo pruebas con una habilidad",
+  "packs.replaceAsk": "Ya tienes «{name}» aquí. El archivo ocupa su lugar y se pierde lo que cambiaste después de exportarlo.",
+  "packs.replaceGo": "Reemplazarlo",
+  "bar.unsavedAsk": "Los últimos cambios de {name} no se pudieron guardar en este dispositivo. Si abres otro personaje, se pierden.",
+  "bar.unsavedGo": "Abrir de todos modos"
 }
