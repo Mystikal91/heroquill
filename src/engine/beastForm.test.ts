@@ -36,6 +36,22 @@ describe("a druid in the shape of a beast", () => {
     expect(own.abilities.str.score).toBe(8);
   });
 
+  it("keeps their own scores for what multiclassing asks", () => {
+    const warned = (form: "own" | "beast", str: number) => {
+      const c = druid();
+      c.classes.push({ classId: "srd51:class/barbarian", level: 1 });
+      c.abilityBase.str = str;
+      // A brown bear: Strength 19. A cat: Strength 3.
+      if (form === "beast")
+        c.play = assumeBeast(c.play, `srd51:monster/${str < 13 ? "brown-bear" : "cat"}`, 11);
+      return deriveSheet(c, srd51Index).warnings.some((w) => w.code === "multiclassPrerequisite");
+    };
+    expect(warned("own", 8)).toBe(true);
+    expect(warned("beast", 8)).toBe(true);
+    expect(warned("own", 14)).toBe(false);
+    expect(warned("beast", 14)).toBe(false);
+  });
+
   it("keeps their own mind and level", () => {
     expect(wolf.abilities.wis.score).toBe(own.abilities.wis.score);
     expect(wolf.abilities.int.score).toBe(own.abilities.int.score);

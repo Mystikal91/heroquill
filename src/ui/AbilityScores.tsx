@@ -1,4 +1,4 @@
-import { character, content, sheet, updateCharacter } from "../app/store";
+import { character, content, printSheet, sheet, updateCharacter } from "../app/store";
 import { ABILITIES, type Ability } from "../data/schema";
 import {
   applyAbilityMethod,
@@ -194,7 +194,9 @@ function FeatPicker() {
   const s = sheet.value;
   const ct = content.value;
   if (!s || !ct) return null;
-  const scores = Object.fromEntries(Object.entries(s.abilities).map(([id, a]) => [id, a.score]));
+  // The character's own scores, not those of the beast a druid is at the moment.
+  const own = (printSheet.value ?? s).abilities;
+  const scores = Object.fromEntries(Object.entries(own).map(([id, a]) => [id, a.score]));
   const state = { level: s.level, held: new Set(s.held), scores };
   // A feat that asks for something the character lacks stays in the list, greyed, with what it asks.
   // The 2024 rules give "the Ability Score Improvement feat or another feat for which you qualify": a general feat

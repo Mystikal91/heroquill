@@ -149,7 +149,9 @@ function Choose({ c }: { c: Content }) {
   const ch = character.value;
   const s = sheet.value;
   const rules = houseRules.value;
-  const options = s ? levelUpOptions(ch, c.index, s, rules) : [];
+  // A new class asks for the character's own scores, not those of the beast a druid is at the moment.
+  const own = printSheet.value;
+  const options = own ? levelUpOptions(ch, c.index, own, rules) : [];
   const [classId, setClassId] = useState(options[0]?.classId ?? "");
   const [rolled, setRolled] = useState<number | undefined>();
   const [mode, setMode] = useState<"average" | "roll">("average");
@@ -174,7 +176,7 @@ function Choose({ c }: { c: Content }) {
   if (!selected || !entry) return null;
   const hitDie = classData(entry).hitDie;
   // The character's own Constitution, also in the shape of a beast.
-  const conMod = (printSheet.value ?? s).abilities.con.modifier;
+  const conMod = (own ?? s).abilities.con.modifier;
   const average = averageHp(hitDie);
   const hp: HpChoice =
     mode === "roll" && rolled !== undefined ? { type: "roll", value: rolled } : { type: "average" };

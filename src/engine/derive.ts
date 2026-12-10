@@ -312,6 +312,9 @@ export function deriveSheet(
         // The druid's own hit points and hit dice: the beast's Constitution does not count in them. In 2024 the druid
         // keeps them; in 2014 they wait under those of the beast.
         hitPoints: own.hitPoints,
+        // What classes, feats and options ask of the scores is asked of the druid's own too.
+        warnings: own.warnings,
+        choices: own.choices,
       }
     : own;
   return withFeatureSettings(sheet, character.featureSettings, index);
