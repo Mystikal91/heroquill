@@ -169,6 +169,21 @@ describe("turns and rounds", () => {
     expect(empty.round).toBeGreaterThanOrEqual(0);
   });
 
+  it("begins the next round when the last in the order is taken out on its turn", () => {
+    let e = startCombat(fight(make("a", 20), make("b", 10)));
+    e = nextTurn(e).encounter;
+    const next = removeCombatant(e, e.turn ?? "");
+    expect([activeCombatant(next)?.name, next.round]).toEqual(["a", 2]);
+    // Who is left was surprised (it acts in the second round), or is down: the turn is still somebody's.
+    const left = (b: Combatant) => {
+      const f = startCombat(fight(make("a", 20), b));
+      const out = removeCombatant(f, f.turn ?? "");
+      return [activeCombatant(out)?.name, out.round];
+    };
+    expect(left({ ...make("b", 10), surprised: true })).toEqual(["b", 2]);
+    expect(left({ ...make("b", 10), hp: 0 })).toEqual(["b", 1]);
+  });
+
   it("round of a lone creature advances each turn", () => {
     let e = startCombat(fight(make("solo", 10)));
     e = nextTurn(e).encounter;

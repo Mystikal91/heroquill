@@ -552,21 +552,30 @@ export function removeFromFight(id: string) {
   if (!before || !gone) return;
   const index = before.combatants.indexOf(gone);
   updateEncounter((e) => removeCombatant(e, id));
+  const left = encounter.value;
   if (infoFor.value === id) infoFor.value = undefined;
   if (areaPicks.value[id]) {
     const { [id]: _gone, ...rest } = areaPicks.value;
     areaPicks.value = rest;
   }
   if (environmentFlow.value?.lairId === id) leaveArea();
-  offerUndo(ui("dm.removedCombatant", { name: gone.name }), () => putBack(gone, index));
+  offerUndo(ui("dm.removedCombatant", { name: gone.name }), () =>
+    putBack(gone, index, before, left),
+  );
 }
 
-function putBack(gone: Combatant, index: number) {
+/** The turn and the round come back too, if the fight has not gone on since. */
+function putBack(gone: Combatant, index: number, before: Encounter, left: Encounter | undefined) {
   updateEncounter((e) => {
     if (e.combatants.some((c) => c.id === gone.id)) return e;
     const list = [...e.combatants];
     list.splice(Math.min(index, list.length), 0, gone);
-    return { ...e, combatants: list };
+    const still = e.id === left?.id && e.turn === left.turn && e.round === left.round;
+    return {
+      ...e,
+      combatants: list,
+      ...(still && before.turn === gone.id && { turn: before.turn, round: before.round }),
+    };
   });
 }
 

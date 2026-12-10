@@ -296,9 +296,25 @@ export function addCombatants(encounter: Encounter, added: readonly Combatant[])
   return touch({ ...encounter, combatants: [...encounter.combatants, ...added.slice(0, room)] });
 }
 
-/** Takes a combatant out; if it had the turn, the turn passes to the next one. */
+/** Whose turn it is, and in which round, when the creature that had it is taken out. */
+function turnWithout(encounter: Encounter, id: string): { id: string; round: number } | undefined {
+  const order = initiativeOrder(encounter.combatants);
+  const start = order.findIndex((c) => c.id === id);
+  const later = [...order.slice(start + 1), ...order.slice(0, start)].map((c, n) => ({
+    c,
+    round: Math.min(MAX_ROUNDS, encounter.round + (start + 1 + n >= order.length ? 1 : 0)),
+  }));
+  // One surprised in this round acts in the next; with only creatures that are down, the first of them.
+  const next = later.find((x) => canAct(x.c, x.round));
+  const second = later.find((x) => canAct(x.c, encounter.round + 1));
+  if (next) return { id: next.c.id, round: next.round };
+  if (second) return { id: second.c.id, round: Math.min(MAX_ROUNDS, encounter.round + 1) };
+  return later[0] && { id: later[0].c.id, round: later[0].round };
+}
+
+/** Takes a combatant out; if it had the turn, the turn passes to the next one (of the next round, after the last). */
 export function removeCombatant(encounter: Encounter, id: string): Encounter {
-  const next = encounter.turn === id ? turnAfter(encounter, id, encounter.round).next : undefined;
+  const after = encounter.turn === id ? turnWithout(encounter, id) : undefined;
   const combatants = encounter.combatants.filter((c) => c.id !== id);
   const stillOn = isStarted(encounter) && combatants.length > 0;
   return touch({
@@ -306,7 +322,7 @@ export function removeCombatant(encounter: Encounter, id: string): Encounter {
     combatants,
     ...(encounter.turn === id
       ? stillOn
-        ? { turn: next?.id }
+        ? { turn: after?.id, ...(after && { round: after.round }) }
         : { turn: undefined, round: combatants.length > 0 ? encounter.round : 0 }
       : {}),
   });
