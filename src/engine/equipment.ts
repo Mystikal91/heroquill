@@ -256,10 +256,17 @@ export const takesShillelagh = (
   return /\/(club|quarterstaff)$/.test(typeof base === "string" ? base : itemId);
 };
 
-/** A d4 or d6 becomes a d8; anything bigger stays. */
-function shillelaghDice(dice: string): string {
-  const m = dice.match(/^1d(\d+)$/);
-  return m && Number(m[1]) < 8 ? "1d8" : dice;
+/**
+ * The damage of a weapon with Shillelagh on it: a d8, which in 2024 grows with the character's level as a cantrip
+ * does. A bigger die of the weapon's own stays.
+ */
+function withShillelagh(damage: DamageResultLike, character: Character): DamageResultLike {
+  const level = character.classes.reduce((sum, cl) => sum + cl.level, 0);
+  const grown = character.ruleset === "srd52" ? level : 1;
+  const dice = grown >= 17 ? "2d6" : grown >= 11 ? "1d12" : grown >= 5 ? "1d10" : "1d8";
+  // Dice written in another way (`1d6+1d4`) are left alone.
+  const own = averageOf(damage.dice);
+  return own > 0 && averageOf(dice) > own ? { ...damage, dice } : damage;
 }
 
 /** The spell that gives a weapon a bonus for an hour, which the character casts on a weapon in Play. */
@@ -383,7 +390,7 @@ function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
       for (const a of ctx.spellAbilities) {
         if (abilities[a].modifier > abilities[ability].modifier) {
           ability = a;
-          abilityFrom = "srd51:spell/shillelagh";
+          abilityFrom = `${character.ruleset}:spell/shillelagh`;
         }
       }
     }
@@ -440,13 +447,13 @@ function deriveAttacks(ctx: Context, armor: ArmorState): AttackResult[] {
         modifier + enhancement + sacredBonus + (proficient ? proficiencyBonus : 0) + total(toHit),
       proficient,
       ...(baseDamage && {
-        damage: withBonus(
-          shillelagh ? { ...baseDamage, dice: shillelaghDice(baseDamage.dice) } : baseDamage,
-          oneHand,
-        ),
+        damage: withBonus(shillelagh ? withShillelagh(baseDamage, character) : baseDamage, oneHand),
       }),
       ...(baseTwoHanded && {
-        twoHandedDamage: withBonus(baseTwoHanded, twoHands),
+        twoHandedDamage: withBonus(
+          shillelagh ? withShillelagh(baseTwoHanded, character) : baseTwoHanded,
+          twoHands,
+        ),
       }),
       properties: weapon.properties,
       range: weapon.range,

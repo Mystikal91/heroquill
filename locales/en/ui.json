@@ -1520,7 +1520,7 @@
   "warning.optionSpell": "{option} needs the spell {spell}.",
   "spells.atWill": "At will",
   "play.shillelagh": "Shillelagh",
-  "play.shillelaghHint": "The cantrip Shillelagh is on this weapon: it is magical, uses your spellcasting ability for attack and damage, and its damage die is a d8. A rest ends it.",
+  "play.shillelaghHint": "The cantrip Shillelagh is on this weapon: it is magical, uses your spellcasting ability for attack and damage, and its damage die is a d8 (in the 2024 rules it grows at levels 5, 11 and 17). A rest ends it.",
   "choice.needScore": "{ability} {n}",
   "play.magicWeapon": "Magic weapon",
   "play.magicWeaponBonus": "Magic weapon +{n}",

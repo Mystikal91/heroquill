@@ -1520,7 +1520,7 @@
   "warning.optionSpell": "{option} richiede l’incantesimo {spell}.",
   "spells.atWill": "A volontà",
   "play.shillelagh": "Randello incantato",
-  "play.shillelaghHint": "Il trucchetto Randello incantato è su quest’arma: è magica, usa la tua caratteristica da incantatore per attacco e danni e il suo dado dei danni è un d8. Un riposo lo termina.",
+  "play.shillelaghHint": "Il trucchetto Randello incantato è su quest’arma: è magica, usa la tua caratteristica da incantatore per attacco e danni e il suo dado dei danni è un d8 (nelle regole 2024 cresce ai livelli 5, 11 e 17). Un riposo lo termina.",
   "choice.needScore": "{ability} {n}",
   "play.magicWeapon": "Arma magica",
   "play.magicWeaponBonus": "Arma magica +{n}",

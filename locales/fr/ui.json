@@ -1520,7 +1520,7 @@
   "warning.optionSpell": "{option} demande le sort {spell}.",
   "spells.atWill": "À volonté",
   "play.shillelagh": "Crosse des druides",
-  "play.shillelaghHint": "Le sort mineur Crosse des druides est sur cette arme : elle est magique, utilise ta caractéristique d’incantation pour l’attaque et les dégâts, et son dé de dégâts est un d8. Un repos y met fin.",
+  "play.shillelaghHint": "Le sort mineur Crosse des druides est sur cette arme : elle est magique, utilise ta caractéristique d’incantation pour l’attaque et les dégâts, et son dé de dégâts est un d8 (avec les règles 2024, il augmente aux niveaux 5, 11 et 17). Un repos y met fin.",
   "choice.needScore": "{ability} {n}",
   "play.magicWeapon": "Arme magique",
   "play.magicWeaponBonus": "Arme magique +{n}",
