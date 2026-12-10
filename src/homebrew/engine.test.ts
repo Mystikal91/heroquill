@@ -5,6 +5,7 @@ import type { Entry } from "../data/schema";
 import { createCharacter } from "../engine/character";
 import { deriveSheet } from "../engine/derive";
 import { srd51Index } from "../test/srd51";
+import { bothIndex } from "../test/srd52";
 import { startEntry } from "./blanks";
 import {
   type ClassCasting,
@@ -156,6 +157,30 @@ describe("spellcasting of a class", () => {
     expect(readClassCasting({ spellcasting: half.spellcasting, levels: half.levels }).kind).toBe(
       "half",
     );
+  });
+
+  it("reads the 2024 paladin as a half caster, and keeps the slots of its level 1", () => {
+    const paladin = bothIndex.get("srd52:class/paladin")?.data as Record<string, unknown>;
+    const now = readClassCasting(paladin);
+    expect(now.kind).toBe("half");
+    const { spellcasting, levels } = applyClassCasting(paladin, { ...now, ability: "wis" });
+    type Rows = { spellSlots?: number[]; spellsKnown?: number }[];
+    const table = (rows: unknown) => (rows as Rows).map((r) => [r.spellSlots, r.spellsKnown]);
+    expect(table(levels)).toEqual(table(paladin.levels));
+    // The number of prepared spells is still the table's.
+    expect(spellcasting).toEqual({ ...(paladin.spellcasting as object), ability: "wis" });
+    expect(readClassCasting({ ...paladin, spellcasting, levels }).kind).toBe("half");
+    // The 2014 one starts at level 2, and a full caster made a half caster does too.
+    const old = srd51Index.get("srd51:class/paladin")?.data as Record<string, unknown>;
+    expect(applyClassCasting(old, readClassCasting(old)).spellcasting?.startsAtLevel).toBe(2);
+    const cleric = bothIndex.get("srd52:class/cleric")?.data as Record<string, unknown>;
+    expect(readClassCasting(cleric).kind).toBe("full");
+    const halved = applyClassCasting(cleric, { ...readClassCasting(cleric), kind: "half" });
+    expect(halved.spellcasting).toMatchObject({
+      startsAtLevel: 2,
+      preparation: { type: "prepared", levelDivisor: 2 },
+    });
+    expect((halved.levels as { spellsKnown?: number }[])[4]?.spellsKnown).toBeUndefined();
   });
 
   it("makes Pact Magic slots of one growing level, and half casters start at 2", () => {

@@ -19,7 +19,7 @@ export function casterKind(classId: string, data: ClassData): CasterKind | undef
  * level is a quarter of it (rounded up) and for a full caster half of it. The level it starts at tells them apart only
  * in 2014: the 2024 paladin and ranger, and the Artificer, cast from level 1.
  */
-function isHalfCaster(data: ClassData): boolean {
+export function isHalfCaster(data: Pick<ClassData, "spellcasting" | "levels">): boolean {
   const last = data.levels
     .filter((l) => l.spellSlots?.some((n) => n > 0))
     .reduce<ClassData["levels"][number] | undefined>(

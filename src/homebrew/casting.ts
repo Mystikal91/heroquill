@@ -1,4 +1,4 @@
-import { MULTICLASS_SLOTS } from "../engine/multiclass";
+import { MULTICLASS_SLOTS, isHalfCaster } from "../engine/multiclass";
 
 /**
  * Spellcasting for a class or a subclass made from a few choices: how it casts, with what, and how
@@ -30,11 +30,13 @@ export function thirdSlots(level: number): number[] {
   return [...row, ...ZERO_SLOTS].slice(0, 9);
 }
 
-/** Slots of a class on the standard tables: full casters, half casters, or Pact Magic. */
-export function slotsFor(kind: "full" | "half" | "pact", level: number): number[] {
+/** Slots of a class on the standard tables: full casters, half casters (that start at `startsAt`), or Pact Magic. */
+export function slotsFor(kind: "full" | "half" | "pact", level: number, startsAt = 2): number[] {
   if (kind === "full") return MULTICLASS_SLOTS[level - 1] ?? ZERO_SLOTS;
   if (kind === "half")
-    return level < 2 ? ZERO_SLOTS : (MULTICLASS_SLOTS[Math.ceil(level / 2) - 1] ?? ZERO_SLOTS);
+    return level < startsAt
+      ? ZERO_SLOTS
+      : (MULTICLASS_SLOTS[Math.ceil(level / 2) - 1] ?? ZERO_SLOTS);
   const count = level === 1 ? 1 : level <= 10 ? 2 : level <= 16 ? 3 : 4;
   const spellLevel = Math.min(5, Math.ceil(level / 2));
   return ZERO_SLOTS.map((_, i) => (i === spellLevel - 1 ? count : 0));
@@ -85,7 +87,7 @@ export function readClassCasting(data: Record<string, unknown>): ClassCasting {
         ? "points"
         : c.pact
           ? "pact"
-          : (c.startsAtLevel ?? 1) > 1
+          : isHalfCaster(data as Parameters<typeof isHalfCaster>[0])
             ? "half"
             : "full",
     // What only a class that casts with points has.
@@ -108,12 +110,29 @@ export function applyClassCasting(
   data: Record<string, unknown>,
   casting: ClassCasting,
 ): { spellcasting: Record<string, unknown> | undefined; levels: Row[] } {
-  const rows = ((data.levels as Row[] | undefined) ?? []).map(bare);
+  const written = (data.levels as Row[] | undefined) ?? [];
   const none = casting.kind === "none";
   const points = casting.kind === "points";
   const kind = casting.kind === "none" || casting.kind === "points" ? "full" : casting.kind;
-  const startsAt = kind === "half" ? 2 : 1;
+  // A half caster that casts from level 1 (a copy of a 2024 paladin or ranger) goes on doing it.
+  const before = data.spellcasting as
+    | { startsAtLevel?: number; preparation?: { type?: string; fromTable?: boolean } }
+    | undefined;
+  const kindBefore = readClassCasting(data).kind;
+  const fromFirst = before?.startsAtLevel === 1 && kindBefore === "half";
+  const startsAt = kind === "half" && !fromFirst ? 2 : 1;
   const cantrips = Math.max(0, Math.min(9, Math.trunc(casting.cantrips)));
+  // The 2024 classes have the number of prepared spells in their table: it stays while the way of casting does.
+  const table =
+    before?.preparation?.fromTable &&
+    before.preparation.type === casting.preparation &&
+    kindBefore === casting.kind
+      ? before.preparation
+      : undefined;
+  const rows = written.map((row) => ({
+    ...bare(row),
+    ...(table && row.spellsKnown !== undefined && { spellsKnown: row.spellsKnown }),
+  }));
   const levels = rows.map((row) => {
     if (none || row.level < startsAt) return row;
     return {
@@ -128,7 +147,7 @@ export function applyClassCasting(
             : Math.min(kind === "pact" ? 15 : 20, row.level + 1),
       }),
       // A class that casts with points has no slots, and keeps the values of the columns it has.
-      ...(points ? {} : { spellSlots: slotsFor(kind, row.level) }),
+      ...(points ? {} : { spellSlots: slotsFor(kind, row.level, startsAt) }),
     };
   });
   const spellcasting = none
@@ -147,11 +166,12 @@ export function applyClassCasting(
           ...(casting.limit && { limit: casting.limit }),
         }),
         preparation:
-          casting.preparation === "known"
+          table ??
+          (casting.preparation === "known"
             ? { type: "known" }
             : casting.preparation === "spellbook"
               ? { type: "spellbook", initial: 6, perLevel: 2 }
-              : { type: "prepared", levelDivisor: kind === "half" ? 2 : 1 },
+              : { type: "prepared", levelDivisor: kind === "half" ? 2 : 1 }),
       };
   return { spellcasting, levels };
 }
