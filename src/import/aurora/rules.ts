@@ -4,6 +4,7 @@ import { mapGrant } from "./ruleGrants";
 import {
   type MappedRules,
   type Rule,
+  brokenRules,
   readRules,
   requirementsMet,
   selectMatches,
@@ -67,7 +68,10 @@ function ruleKindOf(ctx: Context, source: Source, rule: Rule): RuleKind {
 export function mapRules(ctx: Context, source: Source, options: MapOptions): MappedRules {
   const mapped: MappedRules = { effects: [], grants: [], offers: [], unsupported: 0 };
   let choiceCount = 0;
-  const nextChoiceId = () => `${options.idPrefix}-${++choiceCount}`;
+  let extraCount = 0;
+  // A choice that older imports did not make has a count of its own (`extra`), so the others keep their numbers.
+  const nextChoiceId = (extra?: "extra") =>
+    extra ? `${options.idPrefix}-extra-${++extraCount}` : `${options.idPrefix}-${++choiceCount}`;
   const stats = statReader(source, mapped, options.item);
 
   const mapRule = (rule: Rule): void => {
@@ -146,6 +150,7 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
     } else mapped.effects.push({ type: "when", requires, effects: inner });
     for (const grant of mapped.grants.slice(grantsFrom)) grant.requires = requires;
   }
+  mapped.unsupported += brokenRules(source.el);
   mapped.effects.push(...spellListEffects(ctx, source));
   // Aurora only describes these in words (or in a stat that feeds the text), so they are known by id.
   const weaponAbility = WEAPON_ABILITIES[source.aid];

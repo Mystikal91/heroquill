@@ -104,13 +104,26 @@ export function localizeSpells<T>(value: T, index: { has(id: string): boolean })
  * was written for (`srd51:class/fighter`): the 2024 class of the same name takes it too, as a table plays a 2014
  * subclass on the new class. The subclasses of the SRD itself stay with their own edition's class.
  */
-export function subclassOf(
-  sub: { id: string; parent?: string | undefined },
-  classId: string,
-): boolean {
-  if (sub.parent === classId) return true;
-  return !isSrdId(sub.id) && ownedBy(sub.parent, classId);
+export function subclassOf(sub: SubclassLike, classId: string): boolean {
+  if (writtenForClass(sub, classId)) return true;
+  return !isSrdId(sub.id) && classesOf(sub).some((id) => ownedBy(id, classId));
 }
+
+type SubclassLike = {
+  id: string;
+  parent?: string | undefined;
+  data?: Record<string, unknown> | undefined;
+};
+
+/** Whether a subclass was written for this very class: its parent, or another class its book offers it to (`alsoFor`). */
+export function writtenForClass(sub: SubclassLike, classId: string): boolean {
+  return classesOf(sub).includes(classId);
+}
+
+const classesOf = (sub: SubclassLike): unknown[] => [
+  sub.parent,
+  ...(Array.isArray(sub.data?.alsoFor) ? sub.data.alsoFor : []),
+];
 
 /**
  * Whether the class an entry names as its own (`data.class` of a feature) is one the character has: that class, or

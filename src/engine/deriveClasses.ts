@@ -9,7 +9,7 @@ import { OVERRIDE, numberOverride } from "./overrides";
 import { type ClassFact, type ClassResource, type ExtraDamage, classResources } from "./resources";
 import { ownedBy, subclassOf } from "./rulesets";
 import { deriveSpellLists } from "./spells";
-import { subclassDataOn } from "./subclass";
+import { subclassDataOn, subclassReached } from "./subclass";
 import { withSubclassCasting } from "./subclassCasting";
 import { type Warning, warn } from "./warnings";
 
@@ -60,9 +60,14 @@ export function reachedFeatures(index: PackIndex, classEntries: readonly ClassEn
     const ids: string[] = [];
     for (const l of classData(entry).levels) if (l.level <= cl.level) ids.push(...l.features);
     const sub = cl.subclassId ? index.get(cl.subclassId) : undefined;
-    if (sub && subclassOf(sub, cl.classId))
-      for (const l of subclassDataOn(sub, cl.classId).levels)
-        if (l.level <= cl.level) ids.push(...l.features);
+    if (sub && subclassOf(sub, cl.classId)) {
+      const rows = subclassDataOn(sub, cl.classId).levels;
+      // What the subclass gives by itself, besides its features (the Genie's kind), from its first level.
+      const from = Math.min(...rows.map((l) => l.level));
+      if (sub.effects.length > 0 && subclassReached(sub, cl.classId, cl.level))
+        if (rows.length === 0 || cl.level >= from) reached.push(sub);
+      for (const l of rows) if (l.level <= cl.level) ids.push(...l.features);
+    }
     const row = classData(entry).levels.find((l) => l.level === cl.level);
     for (const id of ids) {
       const feature = index.get(id);

@@ -3120,5 +3120,9 @@
   "fx.f.noCantrips": "Without the cantrips",
   "share.packs": "The link does not carry the content of: {packs}. Whoever opens it needs that content too. An exported file carries your homebrew along.",
   "transfer.drive.newer": "Google Drive already has a file with all your data, saved on {date} and not by this device's last save. If you replace it, what is only there is lost.",
-  "transfer.drive.replace": "Replace it"
+  "transfer.drive.replace": "Replace it",
+  "fx.baseSpeed": "Base walking speed",
+  "fxhelp.baseSpeed": "A walking speed that replaces a lower one, before the bonuses.",
+  "hb.o.noShield": "No shield",
+  "fd.alsoFor": "Also for"
 }

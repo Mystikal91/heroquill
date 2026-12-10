@@ -1152,6 +1152,7 @@ it by hand. Run `npm run docs:pack` to update it.
 | `spells` | list of object { spell, classLevel } | **yes** |  |
 | `spells[].spell` | entry id (spell) | **yes** |  |
 | `spells[].classLevel` | number | **yes** |  |
+| `alsoFor` | list of entry id (class) | no |  |
 | `expanded` | list of entry id (spell) | no |  |
 | `spellcasting` | object { ability, list, schools?, startsAtLevel, kind } | no |  |
 | `spellcasting.ability` | `str` or `dex` or `con` or `int` or `wis` or `cha` | **yes** |  |
@@ -1499,7 +1500,7 @@ it by hand. Run `npm run docs:pack` to update it.
 
 ### Effects
 
-41 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
+42 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
 
 #### `flag`
 
@@ -1653,7 +1654,7 @@ A flat bonus to a number of the sheet. `target` is `ac`, `speed`, `initiative`, 
 | `value` | number | **yes** |  |
 | `plus` | `str` or `dex` or `con` or `int` or `wis` or `cha` or `"proficiency"` | no |  |
 | `skill` | slug of a skill | no |  |
-| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `noShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 | `minLevel` | number | no |  |
 | `min` | number | no |  |
 
@@ -1665,7 +1666,7 @@ A climbing, swimming, flying or burrowing speed in feet, or `"walk"` for one equ
 | --- | --- | --- | --- |
 | `mode` | `climb` or `swim` or `fly` or `burrow` | **yes** |  |
 | `feet` | number (min 0) or `"walk"` | **yes** |  |
-| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `noShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 
 #### `sense`
 
@@ -1675,7 +1676,7 @@ A sense with a range in feet. The longest one counts.
 | --- | --- | --- | --- |
 | `sense` | `darkvision` or `blindsight` or `tremorsense` or `truesight` | **yes** |  |
 | `range` | number (min 0, feet) | **yes** |  |
-| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `noShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 
 #### `attunementMax`
 
@@ -1692,6 +1693,14 @@ The carrying capacity (Strength x 15) is multiplied by `value`: 2 for a trait th
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `value` | number (integer, min 2, max 8) | **yes** |  |
+
+#### `baseSpeed`
+
+A walking speed of `value` feet that takes the place of a lower one, before the bonuses (the Mark of Passage's 35). A faster species keeps its own.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `value` | number (integer, min 5, max 200) | **yes** |  |
 
 #### `expertise`
 
@@ -1772,7 +1781,7 @@ A flat amount taken off a hit (Heavy Armor Master: 3, or the proficiency bonus).
 | `value` | number (integer, min 0) | **yes** |  |
 | `plus` | `proficiency` | no |  |
 | `damage` | list of text (picked: damage) | no |  |
-| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `noShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 | `note` | text | no |  |
 
 #### `halfProficiency`

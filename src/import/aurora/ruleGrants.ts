@@ -1,6 +1,6 @@
 import { type Context, FEATURE_TYPES, type Source, isAsiOffer } from "./registry";
 import { type MappedRules, type Rule, heldName, readRules, tail } from "./ruleParsing";
-import { EXPERTISE_ID, proficiencyOf } from "./ruleProficiencies";
+import { EXPERTISE_ID, proficiencyOf, skillOf } from "./ruleProficiencies";
 import { freeCast, spellIdOf, spellLevelOf, spellListEffects } from "./ruleSpells";
 import { slugify } from "./xml";
 
@@ -19,14 +19,16 @@ export function mapGrant(
     else if (expertise?.[1])
       mapped.effects.push({
         type: "expertise",
-        skill: slugify(expertise[1].replace(/_/g, " ")),
+        skill: skillOf(expertise[1]) ?? slugify(expertise[1].replace(/_/g, " ")),
       });
     else mapped.unsupported += 1;
   } else if (rule.type === "Language") {
     // By the language's name, as the choices list it: not every id starts with ID_LANGUAGE_
     // (ID_WOTC_PHB_LANGUAGE_THIEVES_CANT, ID_MM_LANGUAGE_AQUAN).
     const language = ctx.byAid.get(rule.id);
-    const slug = language ? slugify(language.name) : tail(rule.id, "ID_LANGUAGE_");
+    const slug = language
+      ? slugify(language.name) || slugify(language.aid)
+      : tail(rule.id, "ID_LANGUAGE_");
     if (slug) mapped.effects.push({ type: "proficiency", category: "language", target: slug });
   } else if (rule.type === "Size") {
     mapped.size = tail(rule.id, "ID_SIZE_");

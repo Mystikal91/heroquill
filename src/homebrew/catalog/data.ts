@@ -471,6 +471,7 @@ const OWN_FIELDS: Record<EntryKind, FieldSpec[]> = {
       ),
       { required: true, level: g },
     ),
+    field("alsoFor", refs("class")),
     field("expanded", refs("spell")),
     field(
       "spellcasting",

@@ -2,14 +2,14 @@ import { type SubclassData, subclassData } from "../data/progression";
 import type { Entry } from "../data/schema";
 import type { Character } from "./character";
 import type { PackIndex } from "./derive";
-import { subclassOf } from "./rulesets";
+import { subclassOf, writtenForClass } from "./rulesets";
 
 /** The level at which every class of the 2024 rules takes its subclass. */
 const SUBCLASS_LEVEL_2024 = 3;
 
 /** Whether the class has reached its subclass: always, except a 2014 subclass on a 2024 class below the 3rd level. */
 export function subclassReached(sub: Entry, classId: string, level: number): boolean {
-  return sub.parent === classId || !subclassOf(sub, classId) || level >= SUBCLASS_LEVEL_2024;
+  return writtenForClass(sub, classId) || !subclassOf(sub, classId) || level >= SUBCLASS_LEVEL_2024;
 }
 
 /**
@@ -19,7 +19,7 @@ export function subclassReached(sub: Entry, classId: string, level: number): boo
  */
 export function subclassDataOn(sub: Entry, classId: string): SubclassData {
   const data = subclassData(sub);
-  if (sub.parent === classId || !subclassOf(sub, classId)) return data;
+  if (writtenForClass(sub, classId) || !subclassOf(sub, classId)) return data;
   const at = (level: number) => Math.max(level, SUBCLASS_LEVEL_2024);
   const early = data.levels.filter((l) => l.level < SUBCLASS_LEVEL_2024);
   const third = data.levels.filter((l) => l.level === SUBCLASS_LEVEL_2024);

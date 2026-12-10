@@ -102,12 +102,14 @@ export function spellChoices(
   supports: string,
   className: string,
 ): string[] | undefined {
+  // The list of a class that is not known is no list: without it every class's spells would pass.
+  if (!className && supports.includes("$(spellcasting:list)")) return undefined;
   const text = supports.replace(/\$\(spellcasting:list\)/g, className).trim();
   if (!text || text.includes("$(")) return undefined;
   if (/^ID_[A-Z0-9_]+(\s*[|,]\s*ID_[A-Z0-9_]+)*$/.test(text)) {
     const ids = text
       .split(/\s*[|,]\s*/)
-      .map((aid) => ctx.byAid.get(aid)?.id)
+      .map((aid) => spellIdOf(ctx, aid))
       .filter((id): id is string => Boolean(id));
     return ids.length > 0 ? ids : undefined;
   }

@@ -32,6 +32,7 @@ import {
   ROOT_TYPES,
   type Source,
   allocate,
+  applyAppends,
   indexExisting,
   isAsiOffer,
   isAsiOption,
@@ -54,7 +55,7 @@ export { AuroraParseError, slugify } from "./xml";
  * the entries or texts it makes: packs imported with an older version are marked as needing an
  * update, and can be imported again with a click.
  */
-export const AURORA_IMPORT_VERSION = 49;
+export const AURORA_IMPORT_VERSION = 50;
 export type { AuroraOptions, AuroraResult } from "./registry";
 
 /**
@@ -196,7 +197,14 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
 
   const register = (sources: Source[]) => {
     for (const source of sources) {
-      if (ctx.byAid.has(source.aid)) continue;
+      const first = ctx.byAid.get(source.aid);
+      if (first) {
+        // Two things under one id (a slip of the files): the second is known by its name besides. A copy is left out.
+        if (first.name === source.name || first.type !== source.type) continue;
+        source.aid = `${source.aid}_${source.name.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
+        if (ctx.byAid.has(source.aid)) continue;
+        source.renamed = true;
+      }
       ctx.byAid.set(source.aid, source);
       ctx.all.push(source);
       const same = ctx.byType.get(source.type);
@@ -205,6 +213,7 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
     }
   };
 
+  const docs: Document[] = [];
   for (const text of files) {
     const doc = new DOMParser().parseFromString(text.replace(/^﻿/, ""), "application/xml");
     if (doc.getElementsByTagName("parsererror").length > 0)
@@ -214,7 +223,9 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
       throw new AuroraParseError("Not an Aurora elements file");
     result.title ||= clean(root.querySelector("info > name")?.textContent);
     register(readSources(doc));
+    docs.push(doc);
   }
+  result.unsupportedRules += applyAppends(docs, ctx.byAid);
   // The ways of taking an origin's free ability increase are in Aurora's internal file; the files
   // of a book imported on its own lack it, and its species ask for it all the same.
   if (!ofType(ctx, "Ability Score Improvement").some(isAsiOption))

@@ -27,7 +27,7 @@ number comes from. The kinds are `abilityBonus`, `proficiency`, `trait`, `choice
 
 - `{ "type": "modifier", "target": "ac", "value": 1, "when": "wearingArmor" }` adds a flat bonus.
   Targets: `ac`, `speed`, `initiative`, `attack`, `damage`, `hpPerLevel`, `save` (every saving
-  throw). Conditions: `wearingArmor`, `wearingShield`, `unarmored`, `noHeavyArmor`, `lightOrNoArmor`, `ranged`, `melee`, `dueling` (a one-handed melee weapon with no other
+  throw). Conditions: `wearingArmor`, `wearingShield`, `unarmored`, `noHeavyArmor`, `lightOrNoArmor`, `noShield`, `ranged`, `melee`, `dueling` (a one-handed melee weapon with no other
   weapon).
 - `{ "type": "abilityFloor", "ability": "str", "value": 19 }` raises an ability score to at
   least that value (Gauntlets of Ogre Power) and never lowers it.

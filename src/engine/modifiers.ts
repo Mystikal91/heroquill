@@ -57,6 +57,8 @@ export function holds(
       return !armor.heavy && !armor.medium;
     case "unarmoredNoShield":
       return !armor.wearing && !armor.shield;
+    case "noShield":
+      return !armor.shield;
     case "wearingShield":
       return armor.shield;
     case "ranged":

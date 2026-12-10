@@ -111,6 +111,8 @@ const NOTES: Record<EffectType, string> = {
   expertise:
     "Double proficiency bonus on a skill the character is already proficient in (`skill` is the slug of a skill).",
   size: "The size of the creature, for a species that lets the person pick one through a `choice` that grants `size`. A species with one size has it in `data.size`.",
+  baseSpeed:
+    "A walking speed of `value` feet that takes the place of a lower one, before the bonuses (the Mark of Passage's 35). A faster species keeps its own.",
   carryingCapacity:
     "The carrying capacity (Strength x 15) is multiplied by `value`: 2 for a trait that counts as one size larger (Powerful Build). Two of them multiply each other.",
   speedMultiplier:

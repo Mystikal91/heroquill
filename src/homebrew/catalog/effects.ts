@@ -56,6 +56,7 @@ export const EFFECT_META: Record<EffectType, EffectMeta> = {
   movement: meta("body", "guided", "Climb, swim, fly or burrow speed."),
   sense: meta("body", "guided", "A sense with a range."),
   size: meta("body", "advanced", "The size of the creature."),
+  baseSpeed: meta("body", "advanced", "A walking speed that replaces a lower one."),
   carryingCapacity: meta("body", "advanced", "The carrying capacity is multiplied."),
   unarmoredDefense: meta("body", "advanced", "Armor class without armor."),
   unarmedStrike: meta("combat", "advanced", "A natural weapon."),

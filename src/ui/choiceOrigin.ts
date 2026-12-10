@@ -7,7 +7,7 @@ interface IndexEntry {
   kind: string;
   parent?: string;
   effects?: unknown[];
-  data?: { class?: unknown };
+  data?: { class?: unknown; subclass?: unknown };
 }
 type Index = ReadonlyMap<string, IndexEntry>;
 
@@ -52,8 +52,9 @@ export function originsOf(
   for (const origin of ["species", "background", "class"] as const)
     for (const id of roots[origin]) walk(id, origin);
   for (const [id, entry] of index) {
-    const owner = entry.data?.class;
-    if (typeof owner === "string" && roots.class.includes(owner)) walk(id, "class");
+    // Its class, or its subclass: a subclass that two classes offer names only one of them.
+    for (const owner of [entry.data?.class, entry.data?.subclass])
+      if (typeof owner === "string" && roots.class.includes(owner)) walk(id, "class");
   }
   return found;
 }

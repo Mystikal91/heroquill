@@ -89,6 +89,8 @@ export interface Source {
   id?: string;
   /** True when the app already has it, so nothing new is created. */
   existing?: boolean;
+  /** True when its Aurora id was taken by something else, so that another one was made for it. */
+  renamed?: boolean;
   /** What a background feature that is picked becomes (see `castBackgroundFeatures`). */
   pickedAs?: "option" | "trait";
   /** The only background a feature that stands in for its own belongs to. */
@@ -283,6 +285,38 @@ export function readSources(doc: Document): Source[] {
   return sources;
 }
 
+/**
+ * The `<append>` of the files: tags and rules that a file adds to an element of another one (the invocations that
+ * Tasha's Eldritch Adept offers). They are put on the element, when it is there, before anything is read. Returns
+ * how many add to an element that is not in the files.
+ */
+export function applyAppends(docs: Document[], byAid: ReadonlyMap<string, Source>): number {
+  let lost = 0;
+  for (const doc of docs)
+    for (const append of Array.from(doc.documentElement.getElementsByTagName("append"))) {
+      const target = byAid.get(append.getAttribute("id") ?? "")?.el;
+      if (!target) {
+        lost += 1;
+        continue;
+      }
+      const own = (tag: string) => {
+        const found = target.querySelector(`:scope > ${tag}`);
+        if (found) return found;
+        const made = target.ownerDocument.createElement(tag);
+        target.appendChild(made);
+        return made;
+      };
+      const tags = clean(append.querySelector(":scope > supports")?.textContent);
+      if (tags) {
+        const supports = own("supports");
+        supports.textContent = [clean(supports.textContent), tags].filter(Boolean).join(", ");
+      }
+      for (const rule of Array.from(append.querySelector(":scope > rules")?.children ?? []))
+        own("rules").appendChild(target.ownerDocument.importNode(rule, true));
+    }
+  return lost;
+}
+
 /** Aurora's `supports` text of a rule, as tags (`Standard||Exotic` becomes two tags). */
 export function tagsOf(text: string | null | undefined): string[] {
   return clean(text)
@@ -306,7 +340,8 @@ function planSlugs(ctx: Context): Map<Source, string> {
   const groups = new Map<string, Source[]>();
   for (const source of ctx.all) {
     const kind = kindOf(source);
-    const base = slugify(source.name);
+    // A name of another alphabet leaves nothing: the Aurora id stands in.
+    const base = slugify(source.name) || slugify(source.aid);
     if (!kind || !base || source.id) continue;
     const key = `${kind}/${base}`;
     groups.set(key, [...(groups.get(key) ?? []), source]);
@@ -315,7 +350,11 @@ function planSlugs(ctx: Context): Map<Source, string> {
   for (const [key, sources] of groups) {
     const base = key.slice(key.indexOf("/") + 1);
     sources
-      .sort((a, b) => (a.aid < b.aid ? -1 : a.aid > b.aid ? 1 : 0))
+      .sort(
+        (a, b) =>
+          Number(a.renamed ?? false) - Number(b.renamed ?? false) ||
+          (a.aid < b.aid ? -1 : a.aid > b.aid ? 1 : 0),
+      )
       .forEach((source, i) => planned.set(source, i === 0 ? base : `${base}-${i + 1}`));
   }
   return planned;

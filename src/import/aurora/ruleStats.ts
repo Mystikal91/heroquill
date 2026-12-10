@@ -16,17 +16,27 @@ import { slugify } from "./xml";
  * The stats of a magic item that the sheet can apply: armor class, saving throws, initiative,
  * speed and an ability score that is raised to a value. Returns false for the rest.
  */
-function itemStat(name: string, value: number, mapped: MappedRules, saves: Map<string, number>) {
+function itemStat(
+  name: string,
+  value: number,
+  mapped: MappedRules,
+  saves: Map<string, number>,
+  needs?: ModifierCondition,
+) {
   const key = name.toLowerCase();
+  // These hold with an armor or a shield: another condition besides cannot be said.
+  const fixed = { "ac:armored:enhancement": "wearingArmor", "ac:shield": "wearingShield" }[key];
+  if (needs && fixed && fixed !== needs) return false;
   const modifier = (
     target: "ac" | "initiative" | "speed",
-    when?: "wearingArmor" | "wearingShield",
+    when: ModifierCondition | undefined = needs,
   ) => mapped.effects.push({ type: "modifier", target, value, ...(when && { when }) });
   if (key === "ac:misc") modifier("ac");
   else if (key === "ac:armored:enhancement") modifier("ac", "wearingArmor");
   else if (key === "ac:shield") modifier("ac", "wearingShield");
   else if (key === "initiative") modifier("initiative");
   else if (key === "speed:misc") modifier("speed");
+  else if (needs) return false;
   else {
     const save = key.match(/^([a-z]+):save:misc$/);
     const floor = key.match(/^([a-z]+):score:set$/);
@@ -130,6 +140,7 @@ export function statReader(source: Source, mapped: MappedRules, item: boolean | 
       "![armor:medium],![armor:heavy]": "lightOrNoArmor",
       "[armor:none]": "unarmored",
       "[armor:none],[shield:none]": "unarmoredNoShield",
+      "[shield:none]": "noShield",
     };
     const found = when[equipped];
     return found ? { when: found } : undefined;
@@ -194,6 +205,26 @@ export function statReader(source: Source, mapped: MappedRules, item: boolean | 
   };
 
   /**
+   * The walking speed itself. Of a race it is its speed. Of anything else, `base` is a speed that takes the place of
+   * a lower one (the Mark of Passage's 35), and the rest is a bonus; what armor takes away the sheet works out.
+   */
+  const speedStat = (rule: Rule, value: number): boolean => {
+    if (!Number.isFinite(value)) return false;
+    const bonus = rule.attrs.getAttribute("bonus");
+    if (source.type === "Race" && rule.name === "innate speed") {
+      mapped.speed = value;
+      return true;
+    }
+    const needs = equippedWhen(rule);
+    if (!needs || bonus === "armor") return false;
+    if (bonus === "base") {
+      if (needs.when || value <= 0) return false;
+      mapped.effects.push({ type: "baseSpeed", value });
+    } else mapped.effects.push({ type: "modifier", target: "speed", value, ...needs });
+    return true;
+  };
+
+  /**
    * A speed of climbing, swimming, flying or burrowing, or a sense with a range. The bonuses to
    * these speeds (`innate speed:climb:misc`) say what a bonus to the speed already does to all of
    * them, so they count as read when the same element gives that bonus to the speed.
@@ -240,11 +271,13 @@ export function statReader(source: Source, mapped: MappedRules, item: boolean | 
   const read = (rule: Rule): void => {
     const ability = abilityFromWord(rule.name);
     const value = Number.parseInt(rule.value, 10);
-    if (item && Number.isFinite(value) && itemStat(rule.name, value, mapped, saves)) return;
+    const worn = equippedWhen(rule);
+    if (item && worn && Number.isFinite(value))
+      if (itemStat(rule.name, value, mapped, saves, worn.when)) return;
     if (ability && Number.isFinite(value) && !rule.attrs.hasAttribute("level")) {
       mapped.effects.push({ type: "abilityBonus", ability, value });
-    } else if (rule.name === "innate speed" && Number.isFinite(value)) {
-      mapped.speed = value;
+    } else if (/^(?:innate )?speed$/i.test(rule.name) && speedStat(rule, value)) {
+      // The walking speed: the species', or a base or a bonus that something else gives.
     } else if (armorStat(rule)) {
       // Armor class from natural armor: told to the effect that works it out.
     } else if (/^attunement:max$/i.test(rule.name) && Number.isInteger(value) && value > 3) {

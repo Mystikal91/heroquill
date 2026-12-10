@@ -3120,5 +3120,9 @@
   "fx.f.noCantrips": "Senza i trucchetti",
   "share.packs": "Il link non porta con sé i contenuti di: {packs}. Servono anche a chi lo apre. Un file esportato porta con sé il tuo homebrew.",
   "transfer.drive.newer": "Su Google Drive c'è già un file con tutti i dati, salvato il {date} e non dall'ultimo salvataggio di questo dispositivo. Se lo sostituisci, ciò che è solo lì va perso.",
-  "transfer.drive.replace": "Sostituisci"
+  "transfer.drive.replace": "Sostituisci",
+  "fx.baseSpeed": "Velocità base a piedi",
+  "fxhelp.baseSpeed": "Una velocità a piedi che sostituisce una più bassa, prima dei bonus.",
+  "hb.o.noShield": "Senza scudo",
+  "fd.alsoFor": "Anche per"
 }

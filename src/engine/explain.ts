@@ -103,7 +103,7 @@ export function explain(
     case "speed": {
       const beast = index.get(character.play.wildShape?.monster ?? "");
       const walk = beast && beastBase(beast).walk;
-      const base = walk ?? index.get(character.choices.species ?? "")?.data.speed;
+      const base = sheet.baseSpeed;
       const bonuses = sheet.bonuses.filter((b) => b.target === "speed");
       const lines: ExplainLine[] = [
         { part: "base", value: typeof base === "number" ? base : 0 },

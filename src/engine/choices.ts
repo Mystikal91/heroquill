@@ -75,7 +75,17 @@ const withoutPack = (id: string) => withoutNumber(id.slice(id.indexOf(":") + 1))
  */
 function renumbered(picked: string, options: string[]): string | undefined {
   const same = options.filter((o) => withoutPack(o) === withoutPack(picked));
-  return same.length === 1 ? same[0] : undefined;
+  if (same.length === 1) return same[0];
+  // What older imports wrote in Aurora's way: `skill:animalhandling`, `tool:vehicles-land`,
+  // `tool:set-proficiency-dice-set`.
+  const [category, word = ""] = picked.replace(":set-proficiency-", ":").split(":");
+  const bare = (slug: string) => slug.replace(/-/g, "");
+  const turned = word.split("-").reverse().join("-");
+  if (category !== "skill" && category !== "tool") return undefined;
+  return options.find((o) => {
+    const [kind, slug = ""] = o.split(":");
+    return kind === category && (bare(slug) === bare(word) || slug === turned);
+  });
 }
 
 /**

@@ -9,6 +9,7 @@ import {
   offeredIn,
   srdEditionOf,
   subclassOf,
+  writtenForClass,
 } from "../../engine/rulesets";
 import { ui } from "../../i18n/ui";
 
@@ -52,7 +53,7 @@ export function entriesOfKind(kind: string, parent?: string) {
         (e) =>
           kind !== "subclass" ||
           parent === undefined ||
-          e.parent === parent ||
+          writtenForClass(e, parent) ||
           c.index.get(srdTwinOf(e.id, parent))?.parent !== parent ||
           !fromBookOf2024(e.id) ||
           character.value.classes.some((cl) => cl.subclassId === e.id),
@@ -64,7 +65,7 @@ export function entriesOfKind(kind: string, parent?: string) {
         label:
           kind === "subclass" &&
           parent !== undefined &&
-          e.parent !== parent &&
+          !writtenForClass(e, parent) &&
           !fromBookOf2024(e.id)
             ? `${c.name(e.id)} (2014)`
             : c.name(e.id),

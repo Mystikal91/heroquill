@@ -1292,12 +1292,13 @@ describe("classes and archetypes", () => {
       { type: "modifier", target: "initiative", value: 5 },
       { type: "modifier", target: "initiative", value: 0, plus: "proficiency" },
       { type: "modifier", target: "ac", value: 0, plus: "cha", when: "unarmored" },
+      { type: "modifier", target: "ac", value: 1, when: "noShield" },
       { type: "modifier", target: "hpPerLevel", value: 1 },
       { type: "modifier", target: "hp", value: 40 },
       { type: "modifier", target: "spellAttack", value: 2 },
     ]);
-    // What depends on a shield, and a variant of an item, are left out.
-    expect(made.unsupportedBy.ID_T_LUCKY).toBe(2);
+    // A variant of an item is left out.
+    expect(made.unsupportedBy.ID_T_LUCKY).toBe(1);
   });
 
   it("offers the proficiencies a select asks for by their tags, and reads expertise and the senses of a vision", () => {

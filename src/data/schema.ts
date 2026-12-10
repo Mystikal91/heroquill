@@ -52,7 +52,7 @@ export type ModifierTarget = (typeof MODIFIER_TARGETS)[number];
  * When a `modifier` applies, for what the character wears or wields:
  * `wearingArmor` (body armor, not a shield), `heavyArmor`, `unarmored` (no body armor), `noHeavyArmor`,
  * `lightOrNoArmor` (no medium or heavy armor),
- * `unarmoredNoShield` (neither armor nor a shield),
+ * `unarmoredNoShield` (neither armor nor a shield), `noShield`,
  * `wearingShield`, `ranged` and `melee` (the weapon of an attack), and `dueling` (a melee weapon that is not
  * two-handed, with no other weapon).
  */
@@ -63,6 +63,7 @@ export const MODIFIER_CONDITIONS = [
   "noHeavyArmor",
   "lightOrNoArmor",
   "unarmoredNoShield",
+  "noShield",
   "wearingShield",
   "ranged",
   "melee",
@@ -311,6 +312,11 @@ export const PlainEffectSchema = v.variant("type", [
   v.object({
     type: v.literal("carryingCapacity"),
     value: v.pipe(v.number(), v.integer(), v.minValue(2), v.maxValue(8)),
+  }),
+  /** A walking speed that takes the place of a lower one, before the bonuses (a wood elf's 35 feet). */
+  v.object({
+    type: v.literal("baseSpeed"),
+    value: v.pipe(v.number(), v.integer(), v.minValue(5), v.maxValue(200)),
   }),
   /** Double proficiency bonus on a skill the character is proficient in. */
   v.object({ type: v.literal("expertise"), skill: v.string() }),

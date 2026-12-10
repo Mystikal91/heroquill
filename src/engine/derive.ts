@@ -157,6 +157,8 @@ export interface DerivedSheet extends EquipmentResult, ChecksResult {
   bonuses: AppliedModifier[];
   /** Walking speed in feet; undefined while no species is chosen. */
   speed?: number;
+  /** The walking speed before the bonuses: the species', a beast's, or a better one that a trait gives. */
+  baseSpeed?: number;
   /** The creature size (`medium`, `small`): the one the person chose, else the species' own; undefined while there is none. */
   size?: string;
   /** Climbing, swimming, flying and burrowing speeds; none while no species is chosen. */
@@ -370,8 +372,13 @@ function deriveForm(
    * the subclass's (Land's Aid grows with the Druid level, not the total).
    */
   const ownerOf = (source: string): unknown => {
-    const data = index.get(source)?.data;
+    const entry = index.get(source);
+    const data = entry?.data;
+    // What a subclass gives counts the levels of the class it was taken with, which may not be the one it names.
+    const sub = entry?.kind === "subclass" ? source : data?.subclass;
+    const taken = character.classes.find((cl) => sub !== undefined && cl.subclassId === sub);
     return (
+      taken?.classId ??
       data?.class ??
       (typeof data?.subclass === "string" ? index.get(data.subclass)?.parent : undefined)
     );
@@ -673,7 +680,16 @@ function deriveForm(
         appliedModifiers(sourced, "skill", saveState).filter((m) => !m.skill || m.skill === slug),
       ),
   });
-  const baseSpeed = shape?.walk ?? chosen.find((e) => e.kind === "species")?.data.speed;
+  const speciesSpeed = chosen.find((e) => e.kind === "species")?.data.speed;
+  // A speed that takes the place of a lower one (the Mark of Passage's 35), but not of a beast's.
+  const baseSpeed =
+    shape?.walk ??
+    (typeof speciesSpeed === "number"
+      ? Math.max(
+          speciesSpeed,
+          ...lasting.flatMap(({ effect }) => (effect.type === "baseSpeed" ? [effect.value] : [])),
+        )
+      : undefined);
   const state = {
     armor: equipment.armor,
     levelOf,
@@ -803,6 +819,7 @@ function deriveForm(
         total(initiativeMods),
     bonuses,
     ...(speed !== undefined && { speed }),
+    ...(typeof baseSpeed === "number" && { baseSpeed }),
     ...(size !== undefined && { size }),
     movement,
     senses,

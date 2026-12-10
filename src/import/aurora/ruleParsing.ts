@@ -20,11 +20,22 @@ export interface Rule {
   attrs: Element;
 }
 
+/** A rule whose level or number is not one the app can hold (`level=""`, `number="-1"`): it is left out. */
+const isBroken = (rule: Element): boolean =>
+  (rule.hasAttribute("level") && !(Number.parseInt(rule.getAttribute("level") ?? "", 10) >= 0)) ||
+  Number.parseInt(rule.getAttribute("number") ?? "", 10) < 0;
+
+const ruleElements = (el: Element): Element[] =>
+  Array.from(el.querySelector(":scope > rules")?.children ?? []).filter(
+    (c) => c.tagName === "grant" || c.tagName === "select" || c.tagName === "stat",
+  );
+
+/** How many rules of an element are left out because they are written wrong. */
+export const brokenRules = (el: Element): number => ruleElements(el).filter(isBroken).length;
+
 export function readRules(el: Element): Rule[] {
-  const rules = el.querySelector(":scope > rules");
-  if (!rules) return [];
-  return Array.from(rules.children)
-    .filter((c) => c.tagName === "grant" || c.tagName === "select" || c.tagName === "stat")
+  return ruleElements(el)
+    .filter((c) => !isBroken(c))
     .map((c) => ({
       tag: c.tagName as Rule["tag"],
       type: c.getAttribute("type") ?? "",

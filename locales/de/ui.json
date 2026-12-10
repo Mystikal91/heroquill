@@ -3120,5 +3120,9 @@
   "fx.f.noCantrips": "Ohne die Zaubertricks",
   "share.packs": "Der Link enthält nicht die Inhalte von: {packs}. Wer ihn öffnet, braucht sie ebenfalls. Eine exportierte Datei nimmt dein Homebrew mit.",
   "transfer.drive.newer": "In Google Drive liegt schon eine Datei mit allen Daten, gespeichert am {date} und nicht bei der letzten Sicherung dieses Geräts. Wenn du sie ersetzt, geht verloren, was nur dort ist.",
-  "transfer.drive.replace": "Ersetzen"
+  "transfer.drive.replace": "Ersetzen",
+  "fx.baseSpeed": "Grundbewegungsrate zu Fuß",
+  "fxhelp.baseSpeed": "Eine Bewegungsrate zu Fuß, die eine niedrigere ersetzt, vor den Boni.",
+  "hb.o.noShield": "Ohne Schild",
+  "fd.alsoFor": "Auch für"
 }

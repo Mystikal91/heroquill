@@ -60,10 +60,18 @@ const SUBCLASS_CHOICES: Record<string, string> = {
 };
 
 /** The class an archetype belongs to: the one that has a feature offering archetypes like it. */
-export function archetypeParent(
+export const archetypeParent = (ctx: Context, archetype: Source) =>
+  archetypeParents(ctx, archetype)[0];
+
+/**
+ * Every class that offers an archetype, the one of its own book first (the Armorer of Tasha's is for Tasha's Artificer
+ * and for Eberron's). Which comes first does not depend on the order of the files.
+ */
+export function archetypeParents(
   ctx: Context,
   archetype: Source,
-): { classId: string; flavor: string } | undefined {
+): { classId: string; flavor: string }[] {
+  const found = new Map<string, { classId: string; flavor: string; cls: Source }>();
   for (const cls of ofType(ctx, "Class")) {
     if (!cls.id) continue;
     const seen = new Set<Source>();
@@ -78,18 +86,24 @@ export function archetypeParent(
           rule.type === "Archetype" &&
           selectMatches(rule.supports, archetype)
         )
-          return { classId: cls.id, flavor: rule.name || feature.name };
+          if (!found.has(cls.id))
+            found.set(cls.id, { classId: cls.id, flavor: rule.name || feature.name, cls });
       }
       for (const g of grantedFeatures(ctx, feature)) stack.push(g.feature);
     }
   }
+  const rank = (cls: Source) => (cls.source === archetype.source ? 0 : 1);
+  if (found.size > 0)
+    return [...found.values()]
+      .sort((a, b) => rank(a.cls) - rank(b.cls) || (a.cls.aid < b.cls.aid ? -1 : 1))
+      .map(({ classId, flavor }) => ({ classId, flavor }));
   // A class the app already has is not in the files: the archetype names its kind of choice.
   for (const tag of supportsOf(archetype.el)) {
     const name = SUBCLASS_CHOICES[tag.toLowerCase()];
     const classId = name && ctx.existingByName.get(`class|${name}`);
-    if (classId) return { classId, flavor: tag };
+    if (classId) return [{ classId, flavor: tag }];
   }
-  return undefined;
+  return [];
 }
 
 /** Records which class (and level) each feature belongs to, starting from classes and archetypes. */
@@ -118,6 +132,20 @@ export function claimFeatures(ctx: Context, owners: Map<Source, Owner>): void {
     if (!parent) continue;
     for (const g of grantedFeatures(ctx, arch))
       visit(g.feature, { classId: parent.classId, subclassId: arch.id, level: g.level }, new Set());
+    // What the archetype itself asks to pick (the Genie's kind).
+    for (const rule of readRules(arch.el)) {
+      if (rule.tag !== "select" || !FEATURE_TYPES.has(rule.type)) continue;
+      for (const option of ofType(ctx, rule.type).filter((s) => selectMatches(rule.supports, s)))
+        visit(
+          option,
+          {
+            classId: parent.classId,
+            subclassId: arch.id,
+            ...(rule.level && { level: rule.level }),
+          },
+          new Set(),
+        );
+    }
   }
 }
 
@@ -487,7 +515,7 @@ function subclassSpells(ctx: Context, source: Source): { spell: string; classLev
 }
 
 export function importArchetype(ctx: Context, source: Source): void {
-  const parent = archetypeParent(ctx, source);
+  const [parent, ...others] = archetypeParents(ctx, source);
   if (!parent) {
     ctx.result.skipped.Archetype = (ctx.result.skipped.Archetype ?? 0) + 1;
     return;
@@ -547,6 +575,12 @@ export function importArchetype(ctx: Context, source: Source): void {
     }
   }
   const levels = [...rows.values()].sort((a, b) => a.level - b.level);
+  // The rules of the archetype itself that are not a feature at a level: a list to pick from (the Genie's kind).
+  const mapped = mapRules(ctx, source, { idPrefix: "subclass", skipLevelled: true, live: true });
+  const effects = [
+    ...mapped.effects,
+    ...featureOffers(ctx, mapped.offers, { classId: parent.classId }, source),
+  ];
   const kind = casts?.pact
     ? "pact"
     : (casts?.startsAt ?? 1) >= 3
@@ -560,6 +594,7 @@ export function importArchetype(ctx: Context, source: Source): void {
     {
       levels,
       spells,
+      ...(others.length > 0 && { alsoFor: others.map((o) => o.classId) }),
       ...(casts &&
         listClass && {
           spellcasting: {
@@ -572,6 +607,6 @@ export function importArchetype(ctx: Context, source: Source): void {
         }),
     },
     { desc: description(source.el), flavor: parent.flavor },
-    { parent: parent.classId },
+    { parent: parent.classId, effects },
   );
 }

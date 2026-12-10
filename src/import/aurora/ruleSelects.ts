@@ -37,6 +37,17 @@ function castingAbilityChoice(ctx: Context, rule: Rule): Ability[] | undefined {
   return [...new Set(abilities as Ability[])];
 }
 
+/**
+ * A spell picked from the list of the casting that this very feature gives (the Artificer's cantrips): the tables of
+ * the class or the subclass count it. It keeps its number among the choices, so the others keep theirs.
+ */
+const ofOwnCasting = (source: Source, rule: Rule): boolean =>
+  (source.type === "Class Feature" || source.type === "Archetype Feature") &&
+  rule.supports.includes("$(spellcasting:list)") &&
+  Array.from(source.el.querySelectorAll(":scope > spellcasting")).some(
+    (casting) => casting.getAttribute("extend") !== "true",
+  );
+
 /** A `<select>`: a choice of the sheet, or an offer of elements, goes into `mapped`. */
 export function mapSelect(
   ctx: Context,
@@ -44,7 +55,7 @@ export function mapSelect(
   rule: Rule,
   mapped: MappedRules,
   classSlug: string | undefined,
-  nextChoiceId: () => string,
+  nextChoiceId: (extra?: "extra") => string,
 ): void {
   if (rule.type === "Language") {
     mapped.effects.push({
@@ -96,11 +107,23 @@ export function mapSelect(
       ...(rule.level !== undefined && { level: rule.level }),
     });
   } else if (rule.type === "Spell") {
-    const from = spellChoices(ctx, rule.supports, (classSlug ?? "").replace(/-/g, " ")) ?? [];
-    if (from.length > 0 && rule.level === undefined)
+    // The class whose list it is: the one being read, or the one the select names.
+    const list = classSlug?.replace(/-/g, " ") ?? rule.attrs.getAttribute("spellcasting") ?? "";
+    const own = ofOwnCasting(source, rule);
+    const noList = !list && rule.supports.includes("$(spellcasting:list)");
+    const from = own || noList ? [] : (spellChoices(ctx, rule.supports, list) ?? []);
+    // Spells that are not in these files, only in the app: alone they may be too few to pick from.
+    const listed = rule.supports.match(/\bID_[A-Z0-9_]+/g) ?? [];
+    const extra = listed.length > 0 && !listed.some((aid) => ctx.byAid.get(aid)?.id);
+    // It takes its number among the choices, as it did when it was offered, so the others keep theirs.
+    if ((own || noList) && rule.level === undefined && !rule.supports.includes(":slots)"))
+      nextChoiceId();
+    if (own) {
+      // The tables of the casting count it.
+    } else if (from.length >= (extra ? rule.number : 1) && rule.level === undefined)
       mapped.effects.push({
         type: "choice",
-        id: nextChoiceId(),
+        id: nextChoiceId(extra ? "extra" : undefined),
         choose: rule.number,
         grants: "spell",
         from,

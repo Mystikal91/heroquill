@@ -11,7 +11,10 @@ export function proficiencyOf(
   const has = (slug: string) => ctx.options.index.has(`srd51:proficiency/${slug}`);
 
   let m = aid.match(/^ID_PROFICIENCY_SKILL_(.+)$/);
-  if (m?.[1]) return { category: "skill", target: slugify(m[1].replace(/_/g, " ")) };
+  if (m?.[1]) {
+    const skill = skillOf(m[1]);
+    return skill ? { category: "skill", target: skill } : undefined;
+  }
 
   m =
     aid.match(/^ID_PROFICIENCY_SAVINGTHROW_(.+)$/) ??
@@ -50,11 +53,19 @@ export function proficiencyOf(
     aid.match(/^ID_PROFICIENCY_TOOL_PROFICIENCY_(.+)$/) ??
     aid.match(/^ID_PROFICIENCY_(?:ARTISAN|GAMING|INSTRUMENT)[A-Z_]*?_(.+)$/);
   if (m?.[1]) {
-    const x = slugify(m[1].replace(/_/g, " "));
-    const target = [x, `${x}-tools`, `${x}s-tools`, `${x}-supplies`].find(has) ?? x;
+    // `GAMING_SET_PROFICIENCY_DICE_SET` is a dice set; Aurora's `VEHICLES_LAND` are the app's land vehicles.
+    const x = slugify(m[1].replace(/^SET_PROFICIENCY_/, "").replace(/_/g, " "));
+    const turned = x.split("-").reverse().join("-");
+    const target = [x, `${x}-tools`, `${x}s-tools`, `${x}-supplies`, turned].find(has) ?? x;
     return { category: "tool", target };
   }
   return undefined;
+}
+
+/** The skill an Aurora id names (`ANIMALHANDLING`, `SLEIGHT_OF_HAND`), as the app writes it. */
+export function skillOf(word: string): string | undefined {
+  const bare = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "");
+  return ALL_SKILLS.find((skill) => bare(skill) === bare(word));
 }
 
 /** The ids of every language the app or the pack offers, as proficiency slugs. */
@@ -65,7 +76,7 @@ export function allLanguages(ctx: Context): string[] {
     if (m?.[1]) slugs.add(m[1]);
   }
   for (const source of ofType(ctx, "Language")) {
-    if (source.id && !source.existing) slugs.add(slugify(source.name));
+    if (source.id && !source.existing) slugs.add(slugify(source.name) || slugify(source.aid));
   }
   return [...slugs];
 }
@@ -200,5 +211,8 @@ export function skillExpertise(supports: string): string[] | undefined {
   if (/^\s*skill expertise\s*$/i.test(supports)) return ALL_SKILLS;
   const listed = supports.split(/\s*[,|]+\s*/).filter((t) => t.startsWith("ID_"));
   if (listed.length === 0 || !listed.every((t) => EXPERTISE_ID.test(t))) return undefined;
-  return listed.map((t) => slugify((t.match(EXPERTISE_ID)?.[1] ?? "").replace(/_/g, " ")));
+  return listed.map((t) => {
+    const word = t.match(EXPERTISE_ID)?.[1] ?? "";
+    return skillOf(word) ?? slugify(word.replace(/_/g, " "));
+  });
 }
