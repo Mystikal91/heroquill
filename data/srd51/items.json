@@ -4658,7 +4658,7 @@
           "amount": 60,
           "unit": "gp"
         },
-        "weight": 50,
+        "weight": 40,
         "vehicle": {
           "category": "tack-harness-and-drawn-vehicles"
         }

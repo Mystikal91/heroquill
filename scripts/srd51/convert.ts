@@ -515,7 +515,12 @@ function convertClasses(raw: RawSource, ctx: Context): Converted {
           ...(sc && {
             spellSlots: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => sc[`spell_slots_level_${n}`] ?? 0),
           }),
-          classSpecific: cleanData(l.class_specific ?? {}),
+          classSpecific: {
+            ...cleanData(l.class_specific ?? {}),
+            ...(c.index === "warlock" && {
+              invocationsKnown: WARLOCK_INVOCATIONS_KNOWN[l.level - 1],
+            }),
+          },
         };
       });
     if (levels.length !== 20) throw new Error(`${c.index} has ${levels.length} level rows`);
@@ -763,6 +768,15 @@ function ownProficiencies(raw: RawSource): Map<string, string> {
   return own;
 }
 
+/**
+ * Invocations known by warlock level, from the Warlock table of the SRD 5.1 (PDF, p. 46). The source database has 3 at
+ * the 4th level and 4 at the 6th, where the SRD has 2 and 3.
+ */
+const WARLOCK_INVOCATIONS_KNOWN = [0, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8];
+
+/** Weights the source database has wrong, checked against the equipment table of the SRD 5.1 (lb). */
+const WEIGHT_FIXES: Record<string, number> = { "saddle-exotic": 40 };
+
 function convertItems(raw: RawSource): Converted {
   const own = ownProficiencies(raw);
   const entries: Entry[] = [];
@@ -772,7 +786,7 @@ function convertItems(raw: RawSource): Converted {
       category: e.equipment_category.index,
       cost: PRICES[e.index] ?? { amount: e.cost.quantity, unit: e.cost.unit },
     };
-    if (e.weight !== undefined) data.weight = e.weight;
+    if (e.weight !== undefined) data.weight = WEIGHT_FIXES[e.index] ?? e.weight;
 
     if (e.equipment_category.index === "weapon") {
       const ownKey = own.get(e.index);

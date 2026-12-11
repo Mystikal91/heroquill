@@ -271,6 +271,18 @@ describe("options that grow with the class", () => {
       (c) => c.key === INVOCATIONS,
     );
     expect(five?.choose).toBe(5);
+    // The SRD 5.1 table: 2 at the 4th level and 3 at the 6th (the source database had 3 and 4).
+    for (const [level, count] of [
+      [4, 2],
+      [5, 3],
+      [6, 3],
+      [7, 4],
+    ] as const) {
+      const row = deriveSheet(make("warlock", level, {}), index).choices.find(
+        (c) => c.key === INVOCATIONS,
+      );
+      expect(row?.choose).toBe(count);
+    }
   });
 
   it("gives the spell an invocation or a pact grants", () => {
