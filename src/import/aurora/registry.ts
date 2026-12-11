@@ -10,6 +10,14 @@ export interface AuroraOptions {
   index: ReadonlyMap<string, Entry>;
   /** The display name of an entry of the app (used to recognise duplicates by name). */
   nameOf: (id: string) => string;
+  /**
+   * The ids of the monsters of the 2024 SRD. The importer's index leaves that SRD out, but a creature of a 2024 or
+   * 2025 book (the Monster Manual's companions) that the 2014 SRD names is the 2024 SRD's creature of that name, never
+   * the 2014 one: its numbers are not the same. When this is given, such a creature is matched to these only (and
+   * stays an entry of the pack when there is no twin, as one the 2014 SRD does not name always was); when it is not,
+   * it is matched like the rest.
+   */
+  monsters2024?: readonly string[];
 }
 
 export interface AuroraResult {

@@ -1799,6 +1799,50 @@ describe("options and errors", () => {
     expect(result.existing.ID_WOTC_PHB_ARCHETYPE_COLLEGE_OF_LORE).toBe("srd51:subclass/lore");
   });
 
+  it("takes a creature of a 2024 or 2025 book for the 2024 SRD's, not the 2014 one with the same name", () => {
+    const companion = (id: string, source: string, name = "Badger") => `
+      <element name="${name}" type="Companion" source="${source}" id="${id}">
+        <description/><setters><set name="strength">10</set><set name="hp">5 (1d4 + 3)</set></setters>
+      </element>`;
+    const both = wrap(
+      companion("ID_WOTC_MM25_COMPANION_BADGER", "Monster Manual (2025)") +
+        companion("ID_WOTC_MM25_COMPANION_NEWT", "Monster Manual (2025)", "Newt") +
+        companion("ID_WOTC_MM25_COMPANION_PIRANHA", "Monster Manual (2025)", "Piranha") +
+        companion("ID_WOTC_PHB_COMPANION_BADGER", "Player’s Handbook"),
+    );
+    const entry = (id: string, kind: string) =>
+      ({ id, kind, effects: [], data: {} }) as unknown as Entry;
+    const index = new Map([
+      ...options.index,
+      ["srd51:monster/badger", entry("srd51:monster/badger", "monster")],
+      ["srd51:monster/newt", entry("srd51:monster/newt", "monster")],
+    ]);
+    const names: Record<string, string> = {
+      "srd51:monster/badger": "Badger",
+      "srd52:monster/badger": "Badger",
+      "srd51:monster/newt": "Newt",
+      "srd52:monster/piranha": "Piranha",
+    };
+    const twinOptions = {
+      ...options,
+      index,
+      nameOf: (id: string) => names[id] ?? options.nameOf(id),
+      monsters2024: ["srd52:monster/badger", "srd52:monster/piranha"],
+    };
+    const result = parseAurora([both], twinOptions);
+    // 2025: the 2024 SRD's Badger. The 2014 SRD's Newt is not a twin, so the Newt stays an entry of the pack; so does
+    // the Piranha, which only the 2024 SRD has (it was always an entry, with the uses its book gives).
+    expect(result.existing.ID_WOTC_MM25_COMPANION_BADGER).toBe("srd52:monster/badger");
+    expect(result.existing.ID_WOTC_MM25_COMPANION_NEWT).toBeUndefined();
+    expect(result.existing.ID_WOTC_MM25_COMPANION_PIRANHA).toBeUndefined();
+    expect(result.entries.filter((e) => e.kind === "monster")).toHaveLength(2);
+    // 2014: the 2014 SRD's, as before.
+    expect(result.existing.ID_WOTC_PHB_COMPANION_BADGER).toBe("srd51:monster/badger");
+    // Without the list of 2024 monsters every element is matched by name, as it always was.
+    const old = parseAurora([both], { ...twinOptions, monsters2024: undefined });
+    expect(old.existing.ID_WOTC_MM25_COMPANION_BADGER).toBe("srd51:monster/badger");
+  });
+
   it("still makes a spell the SRD does not have", () => {
     const only = wrap(`
       <element name="Booming Blade" type="Spell" source="Test Book" id="ID_X_BOOMING">

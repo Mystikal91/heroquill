@@ -43,7 +43,7 @@ import {
   pairedEntry,
   readSources,
 } from "./registry";
-import { markEditions, mergeRepeats } from "./repeats";
+import { is2024, markEditions, mergeRepeats } from "./repeats";
 import { readRules, selectMatches } from "./rules";
 import { findUnresolved } from "./unresolved";
 import { AuroraParseError, clean } from "./xml";
@@ -55,7 +55,7 @@ export { AuroraParseError, slugify } from "./xml";
  * the entries or texts it makes: packs imported with an older version are marked as needing an
  * update, and can be imported again with a click.
  */
-export const AURORA_IMPORT_VERSION = 50;
+export const AURORA_IMPORT_VERSION = 51;
 export type { AuroraOptions, AuroraResult } from "./registry";
 
 /**
@@ -233,15 +233,25 @@ export function parseAurora(files: string[], options: AuroraOptions): AuroraResu
 
   castBackgroundFeatures(ctx);
 
+  const twins2024 = options.monsters2024
+    ? new Map(options.monsters2024.map((id) => [nameKey("monster", options.nameOf(id)), id]))
+    : undefined;
+
   // What the app already has stays as it is; other roots are what the files are about.
   for (const source of ctx.all) {
     const kind = kindOf(source);
     if (!kind) continue;
     if (ROOT_TYPES.has(source.type) || isOptionalFeatureItem(source)) {
       if (isBookkeeping(source)) continue;
+      const key = nameKey(kind, source.name);
+      const named = ctx.existingByName.get(key);
+      // A creature of a 2024 or 2025 book that the 2014 SRD names is the 2024 SRD's creature of that name (or, with no
+      // twin there, a creature of its own): the numbers are not the 2014 ones. One the 2014 SRD does not have was
+      // always an entry of the pack (a familiar tag and the uses of its book), and stays one.
       const existing =
-        ctx.existingByName.get(nameKey(kind, source.name)) ??
-        pairedEntry(options, kind, source.aid);
+        kind === "monster" && twins2024 && is2024(source)
+          ? named && twins2024.get(key)
+          : (named ?? pairedEntry(options, kind, source.aid));
       if (existing) {
         source.id = existing;
         source.kind = kind;

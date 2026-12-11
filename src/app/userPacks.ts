@@ -319,6 +319,10 @@ async function importAuroraSources(
       packId: id,
       index,
       nameOf: (entryId) => english.name(entryId),
+      // The creatures of the 2024 and 2025 books are the 2024 SRD's, which the index above leaves out.
+      monsters2024: [...english.index]
+        .filter(([entryId, entry]) => entryId.startsWith("srd52:") && entry.kind === "monster")
+        .map(([entryId]) => entryId),
     });
     const before = [...(old ? [old] : []), ...absorbed];
     // The entries of a pack that comes from another device are already in its characters.
