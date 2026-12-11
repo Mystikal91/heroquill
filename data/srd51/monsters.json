@@ -261,6 +261,9 @@
           "stealth": 7
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -368,9 +371,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -414,6 +414,9 @@
           "stealth": 5
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -520,9 +523,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -568,6 +568,9 @@
           "stealth": 5
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -659,9 +662,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -706,6 +706,9 @@
           "stealth": 5
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -798,9 +801,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -845,6 +845,9 @@
           "stealth": 6
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -936,9 +939,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -984,6 +984,9 @@
           "stealth": 8
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -1076,9 +1079,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -1126,6 +1126,9 @@
         },
         "conditionImmunities": [
           "poisoned"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "blindsight": 60,
@@ -1234,9 +1237,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -1280,6 +1280,9 @@
           "stealth": 6
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -1386,9 +1389,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -1433,6 +1433,9 @@
           "stealth": 5
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -1524,9 +1527,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -1571,6 +1571,9 @@
           "stealth": 5
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -1678,9 +1681,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -1722,6 +1722,13 @@
           "restrained",
           "unconscious"
         ],
+        "damageResistances": [
+          "lightning",
+          "thunder"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -1757,13 +1764,6 @@
               "minValue": 4
             }
           }
-        ],
-        "damageResistances": [
-          "lightning",
-          "thunder"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -1807,6 +1807,9 @@
           "stealth": 9
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -1914,9 +1917,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -1960,6 +1960,9 @@
           "stealth": 7
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -2066,9 +2069,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -2114,6 +2114,9 @@
           "stealth": 6
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -2206,9 +2209,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -2253,6 +2253,9 @@
           "stealth": 7
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -2346,9 +2349,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -2393,6 +2393,9 @@
           "stealth": 8
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -2485,9 +2488,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -2533,6 +2533,9 @@
           "stealth": 9
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -2626,9 +2629,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -2676,6 +2676,9 @@
         },
         "conditionImmunities": [
           "poisoned"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "blindsight": 60,
@@ -2784,9 +2787,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -2830,6 +2830,9 @@
           "stealth": 7
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -2936,9 +2939,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -2983,6 +2983,9 @@
           "stealth": 7
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -3075,9 +3078,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -3122,6 +3122,9 @@
           "stealth": 6
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -3229,9 +3232,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -3277,6 +3277,9 @@
         "conditionImmunities": [
           "charmed",
           "frightened"
+        ],
+        "damageImmunities": [
+          "psychic"
         ],
         "senses": {
           "truesight": 120
@@ -3401,9 +3404,6 @@
           {},
           {},
           {}
-        ],
-        "damageImmunities": [
-          "psychic"
         ]
       }
     },
@@ -3444,6 +3444,10 @@
           "petrified",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison",
+          "psychic"
+        ],
         "senses": {
           "blindsight": 60
         },
@@ -3476,10 +3480,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison",
-          "psychic"
         ]
       }
     },
@@ -3874,6 +3874,9 @@
           "stealth": 9
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "poison"
+        ],
         "senses": {},
         "passivePerception": 13,
         "challenge": 8,
@@ -3919,9 +3922,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "poison"
         ]
       }
     },
@@ -3953,6 +3953,12 @@
           "cha": 6
         },
         "conditionImmunities": [],
+        "damageVulnerabilities": [
+          "fire"
+        ],
+        "damageResistances": [
+          "piercing"
+        ],
         "senses": {},
         "passivePerception": 10,
         "challenge": 0,
@@ -3971,12 +3977,6 @@
               }
             ]
           }
-        ],
-        "damageVulnerabilities": [
-          "fire"
-        ],
-        "damageResistances": [
-          "piercing"
         ]
       }
     },
@@ -4008,6 +4008,13 @@
           "cha": 7
         },
         "conditionImmunities": [],
+        "damageVulnerabilities": [
+          "fire"
+        ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing"
+        ],
         "senses": {},
         "passivePerception": 10,
         "challenge": 2,
@@ -4026,13 +4033,6 @@
               }
             ]
           }
-        ],
-        "damageVulnerabilities": [
-          "fire"
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing"
         ]
       }
     },
@@ -4122,6 +4122,10 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {},
         "passivePerception": 11,
         "challenge": 2,
@@ -4160,10 +4164,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -4307,6 +4307,14 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold",
+          "lightning"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "truesight": 120
         },
@@ -4379,14 +4387,6 @@
             ]
           },
           {}
-        ],
-        "damageResistances": [
-          "cold",
-          "lightning"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -4563,6 +4563,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -4611,13 +4618,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -4771,6 +4771,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -4814,13 +4821,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -4857,6 +4857,9 @@
           "stealth": 7
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "darkvision": 90
         },
@@ -4925,9 +4928,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -5095,6 +5095,9 @@
           "stealth": 4
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -5138,9 +5141,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -5178,6 +5178,12 @@
           "exhaustion",
           "frightened",
           "prone"
+        ],
+        "damageImmunities": [
+          "acid",
+          "cold",
+          "lightning",
+          "slashing"
         ],
         "senses": {
           "blindsight": 60
@@ -5218,12 +5224,6 @@
         ],
         "reactions": [
           {}
-        ],
-        "damageImmunities": [
-          "acid",
-          "cold",
-          "lightning",
-          "slashing"
         ]
       }
     },
@@ -5381,6 +5381,9 @@
           "stealth": 2
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -5421,9 +5424,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -5533,6 +5533,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -5579,13 +5586,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -5629,6 +5629,9 @@
           "stealth": 2
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -5654,9 +5657,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -5700,6 +5700,9 @@
           "stealth": 2
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -5728,9 +5731,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -6151,6 +6151,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -6198,13 +6205,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -6331,6 +6331,9 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -6360,9 +6363,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -6400,6 +6400,11 @@
           "paralyzed",
           "petrified",
           "poisoned"
+        ],
+        "damageImmunities": [
+          "acid",
+          "poison",
+          "psychic"
         ],
         "senses": {
           "darkvision": 60
@@ -6440,11 +6445,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "acid",
-          "poison",
-          "psychic"
         ]
       }
     },
@@ -6891,6 +6891,9 @@
           "stealth": 3
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -6916,9 +6919,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -6956,6 +6956,12 @@
           "cha": 6
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "radiant"
+        ],
+        "damageImmunities": [
+          "psychic"
+        ],
         "senses": {
           "truesight": 120
         },
@@ -7099,12 +7105,6 @@
             ]
           },
           {}
-        ],
-        "damageResistances": [
-          "radiant"
-        ],
-        "damageImmunities": [
-          "psychic"
         ]
       }
     },
@@ -7716,6 +7716,9 @@
           "exhaustion",
           "frightened"
         ],
+        "damageResistances": [
+          "radiant"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -7790,9 +7793,6 @@
             }
           },
           {}
-        ],
-        "damageResistances": [
-          "radiant"
         ]
       }
     },
@@ -7884,6 +7884,10 @@
           "cha": 9
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning",
+          "thunder"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -8025,10 +8029,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning",
-          "thunder"
         ]
       }
     },
@@ -8181,6 +8181,9 @@
           "wis": 7
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "fire"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -8238,9 +8241,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageResistances": [
-          "fire"
         ]
       }
     },
@@ -8274,6 +8274,14 @@
         },
         "conditionImmunities": [
           "poisoned"
+        ],
+        "damageResistances": [
+          "cold",
+          "fire",
+          "lightning"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "darkvision": 60
@@ -8324,14 +8332,6 @@
               "times": 1
             }
           }
-        ],
-        "damageResistances": [
-          "cold",
-          "fire",
-          "lightning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -8827,6 +8827,9 @@
           "cha": 9
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -8875,9 +8878,6 @@
               ]
             }
           }
-        ],
-        "damageResistances": [
-          "poison"
         ]
       }
     },
@@ -8915,6 +8915,12 @@
         },
         "conditionImmunities": [
           "poisoned"
+        ],
+        "damageVulnerabilities": [
+          "fire"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "darkvision": 60
@@ -8974,12 +8980,6 @@
               "minValue": 6
             }
           }
-        ],
-        "damageVulnerabilities": [
-          "fire"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -9071,6 +9071,12 @@
           "poisoned",
           "unconscious"
         ],
+        "damageVulnerabilities": [
+          "thunder"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60,
           "tremorsense": 60
@@ -9101,12 +9107,6 @@
               }
             ]
           }
-        ],
-        "damageVulnerabilities": [
-          "thunder"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -9144,6 +9144,9 @@
           "cha": 7
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -9262,9 +9265,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -9425,6 +9425,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "truesight": 120
         },
@@ -9463,13 +9470,6 @@
         ],
         "reactions": [
           {}
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -9678,6 +9678,10 @@
           "restrained",
           "unconscious"
         ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -9715,10 +9719,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -9762,6 +9762,9 @@
           "perception": 6
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {},
         "passivePerception": 16,
         "challenge": 9,
@@ -9794,9 +9797,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -9835,6 +9835,10 @@
           "petrified",
           "poisoned"
         ],
+        "damageImmunities": [
+          "lightning",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -9868,10 +9872,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "lightning",
-          "poison"
         ]
       }
     },
@@ -9973,6 +9973,10 @@
           "petrified",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison",
+          "psychic"
+        ],
         "senses": {
           "blindsight": 60
         },
@@ -9997,10 +10001,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison",
-          "psychic"
         ]
       }
     },
@@ -10087,6 +10087,9 @@
           "perception": 3
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {},
         "passivePerception": 13,
         "challenge": 8,
@@ -10119,9 +10122,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -10157,6 +10157,9 @@
           "exhaustion",
           "petrified",
           "poisoned"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "darkvision": 60
@@ -10199,9 +10202,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -10312,6 +10312,12 @@
           "charmed",
           "exhaustion"
         ],
+        "damageResistances": [
+          "necrotic"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -10348,12 +10354,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "necrotic"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -10397,6 +10397,17 @@
           "prone",
           "restrained"
         ],
+        "damageResistances": [
+          "acid",
+          "fire",
+          "lightning",
+          "thunder"
+        ],
+        "damageImmunities": [
+          "cold",
+          "necrotic",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -10438,17 +10449,6 @@
               "minValue": 6
             }
           }
-        ],
-        "damageResistances": [
-          "acid",
-          "fire",
-          "lightning",
-          "thunder"
-        ],
-        "damageImmunities": [
-          "cold",
-          "necrotic",
-          "poison"
         ]
       }
     },
@@ -10484,6 +10484,9 @@
           "charmed",
           "exhaustion"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -10510,9 +10513,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -12340,6 +12340,14 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold",
+          "fire",
+          "lightning"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "truesight": 120
         },
@@ -12427,14 +12435,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "cold",
-          "fire",
-          "lightning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -12737,6 +12737,9 @@
           "stealth": 4
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -12765,9 +12768,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -12887,6 +12887,11 @@
           "frightened",
           "prone"
         ],
+        "damageResistances": [
+          "acid",
+          "cold",
+          "fire"
+        ],
         "senses": {
           "blindsight": 60
         },
@@ -12916,11 +12921,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "acid",
-          "cold",
-          "fire"
         ]
       }
     },
@@ -12966,6 +12966,9 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -13009,9 +13012,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -13412,6 +13412,9 @@
           "charmed",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -13517,9 +13520,6 @@
           {
             "attackBonus": 8
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -13560,6 +13560,9 @@
         "conditionImmunities": [
           "charmed",
           "frightened"
+        ],
+        "damageImmunities": [
+          "psychic"
         ],
         "senses": {
           "truesight": 120
@@ -13677,9 +13680,6 @@
           {},
           {},
           {}
-        ],
-        "damageImmunities": [
-          "psychic"
         ]
       }
     },
@@ -13715,6 +13715,9 @@
           "cha": 10
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -13776,9 +13779,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageResistances": [
-          "fire"
         ]
       }
     },
@@ -13935,6 +13935,9 @@
           "perception": 5
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -13978,9 +13981,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -14019,6 +14019,14 @@
         },
         "conditionImmunities": [
           "poisoned"
+        ],
+        "damageResistances": [
+          "cold",
+          "fire",
+          "lightning"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "darkvision": 120
@@ -14068,14 +14076,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "cold",
-          "fire",
-          "lightning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -14311,6 +14311,9 @@
           "charmed",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -14331,9 +14334,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -14375,6 +14375,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -14415,13 +14422,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -14635,6 +14635,10 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "blindsight": 60,
           "darkvision": 120
@@ -14704,10 +14708,6 @@
             ]
           },
           {}
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -14745,6 +14745,14 @@
         },
         "conditionImmunities": [
           "poisoned"
+        ],
+        "damageVulnerabilities": [
+          "bludgeoning",
+          "fire"
+        ],
+        "damageImmunities": [
+          "cold",
+          "poison"
         ],
         "senses": {
           "darkvision": 60
@@ -14820,14 +14828,6 @@
               "minValue": 6
             }
           }
-        ],
-        "damageVulnerabilities": [
-          "bludgeoning",
-          "fire"
-        ],
-        "damageImmunities": [
-          "cold",
-          "poison"
         ]
       }
     },
@@ -14869,6 +14869,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -14892,13 +14899,6 @@
             ]
           },
           {}
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -14945,6 +14945,9 @@
           "restrained",
           "unconscious"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -14974,9 +14977,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -15014,6 +15014,11 @@
           "paralyzed",
           "petrified",
           "poisoned"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison",
+          "psychic"
         ],
         "senses": {
           "darkvision": 120
@@ -15066,11 +15071,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison",
-          "psychic"
         ]
       }
     },
@@ -15371,6 +15371,9 @@
           "frightened",
           "paralyzed"
         ],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "truesight": 120
         },
@@ -15438,9 +15441,6 @@
               "onSave": "half"
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -15611,6 +15611,13 @@
           "frightened",
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -15632,13 +15639,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -15686,6 +15686,14 @@
           "frightened",
           "paralyzed",
           "poisoned"
+        ],
+        "damageResistances": [
+          "cold",
+          "lightning",
+          "necrotic"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "truesight": 120
@@ -15869,14 +15877,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageResistances": [
-          "cold",
-          "lightning",
-          "necrotic"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -16274,6 +16274,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageVulnerabilities": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -16349,13 +16356,6 @@
               "minValue": 6
             }
           }
-        ],
-        "damageVulnerabilities": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -16387,6 +16387,9 @@
           "cha": 10
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -16420,9 +16423,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -16592,6 +16592,14 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold",
+          "fire",
+          "lightning"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "truesight": 120
         },
@@ -16639,14 +16647,6 @@
         ],
         "reactions": [
           {}
-        ],
-        "damageResistances": [
-          "cold",
-          "fire",
-          "lightning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -16946,6 +16946,9 @@
         "conditionImmunities": [
           "prone"
         ],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -16982,9 +16985,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -17084,6 +17084,12 @@
           "exhaustion",
           "poisoned"
         ],
+        "damageVulnerabilities": [
+          "bludgeoning"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -17113,12 +17119,6 @@
               }
             ]
           }
-        ],
-        "damageVulnerabilities": [
-          "bludgeoning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -17209,6 +17209,13 @@
           "paralyzed",
           "poisoned"
         ],
+        "damageVulnerabilities": [
+          "fire"
+        ],
+        "damageImmunities": [
+          "necrotic",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -17249,13 +17256,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageVulnerabilities": [
-          "fire"
-        ],
-        "damageImmunities": [
-          "necrotic",
-          "poison"
         ]
       }
     },
@@ -17302,6 +17302,13 @@
           "frightened",
           "paralyzed",
           "poisoned"
+        ],
+        "damageVulnerabilities": [
+          "fire"
+        ],
+        "damageImmunities": [
+          "necrotic",
+          "poison"
         ],
         "senses": {
           "darkvision": 60
@@ -17450,13 +17457,6 @@
           },
           {},
           {}
-        ],
-        "damageVulnerabilities": [
-          "fire"
-        ],
-        "damageImmunities": [
-          "necrotic",
-          "poison"
         ]
       }
     },
@@ -17497,6 +17497,14 @@
         },
         "conditionImmunities": [
           "poisoned"
+        ],
+        "damageResistances": [
+          "cold",
+          "fire",
+          "lightning"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "truesight": 120
@@ -17556,14 +17564,6 @@
             }
           },
           {}
-        ],
-        "damageResistances": [
-          "cold",
-          "fire",
-          "lightning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -17602,6 +17602,10 @@
         },
         "conditionImmunities": [
           "charmed"
+        ],
+        "damageResistances": [
+          "cold",
+          "fire"
         ],
         "senses": {
           "darkvision": 120
@@ -17683,10 +17687,6 @@
               "times": 1
             }
           }
-        ],
-        "damageResistances": [
-          "cold",
-          "fire"
         ]
       }
     },
@@ -17719,6 +17719,9 @@
           "cha": 15
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {},
         "passivePerception": 11,
         "challenge": 3,
@@ -17743,9 +17746,6 @@
             ]
           },
           {}
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -17843,6 +17843,13 @@
           "frightened",
           "prone"
         ],
+        "damageResistances": [
+          "acid"
+        ],
+        "damageImmunities": [
+          "lightning",
+          "slashing"
+        ],
         "senses": {
           "blindsight": 60
         },
@@ -17874,13 +17881,6 @@
         ],
         "reactions": [
           {}
-        ],
-        "damageResistances": [
-          "acid"
-        ],
-        "damageImmunities": [
-          "lightning",
-          "slashing"
         ]
       }
     },
@@ -18045,6 +18045,9 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -18065,9 +18068,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -18711,6 +18711,13 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "truesight": 120
         },
@@ -18828,13 +18835,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -18878,6 +18878,9 @@
           "charmed",
           "exhaustion",
           "frightened"
+        ],
+        "damageResistances": [
+          "radiant"
         ],
         "senses": {
           "truesight": 120
@@ -19001,9 +19004,6 @@
               "times": 4
             }
           }
-        ],
-        "damageResistances": [
-          "radiant"
         ]
       }
     },
@@ -19529,6 +19529,14 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold",
+          "fire",
+          "lightning"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -19562,14 +19570,6 @@
             }
           },
           {}
-        ],
-        "damageResistances": [
-          "cold",
-          "fire",
-          "lightning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -19945,6 +19945,9 @@
           "stealth": 2
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -19985,9 +19988,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -20075,6 +20075,10 @@
           "cha": 5
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold",
+          "fire"
+        ],
         "senses": {
           "darkvision": 60,
           "tremorsense": 60
@@ -20108,10 +20112,6 @@
             ]
           },
           {}
-        ],
-        "damageImmunities": [
-          "cold",
-          "fire"
         ]
       }
     },
@@ -20404,6 +20404,10 @@
           "petrified",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison",
+          "psychic"
+        ],
         "senses": {
           "blindsight": 60
         },
@@ -20423,10 +20427,6 @@
           {
             "attackBonus": 5
           }
-        ],
-        "damageImmunities": [
-          "poison",
-          "psychic"
         ]
       }
     },
@@ -20652,6 +20652,12 @@
           "cha": 12
         },
         "conditionImmunities": [],
+        "damageVulnerabilities": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -20705,12 +20711,6 @@
               }
             ]
           }
-        ],
-        "damageVulnerabilities": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -21045,6 +21045,20 @@
           "prone",
           "restrained"
         ],
+        "damageVulnerabilities": [
+          "radiant"
+        ],
+        "damageResistances": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "thunder"
+        ],
+        "damageImmunities": [
+          "necrotic",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -21067,20 +21081,6 @@
               }
             ]
           }
-        ],
-        "damageVulnerabilities": [
-          "radiant"
-        ],
-        "damageResistances": [
-          "acid",
-          "cold",
-          "fire",
-          "lightning",
-          "thunder"
-        ],
-        "damageImmunities": [
-          "necrotic",
-          "poison"
         ]
       }
     },
@@ -21120,6 +21120,13 @@
           "blinded",
           "exhaustion"
         ],
+        "damageResistances": [
+          "cold",
+          "fire"
+        ],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 60
         },
@@ -21156,13 +21163,6 @@
             ]
           },
           {}
-        ],
-        "damageResistances": [
-          "cold",
-          "fire"
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -21200,6 +21200,9 @@
           "paralyzed",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -21234,9 +21237,6 @@
         ],
         "reactions": [
           {}
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -21329,6 +21329,9 @@
           "stealth": 2
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -21354,9 +21357,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -21391,6 +21391,12 @@
           "poisoned",
           "exhaustion"
         ],
+        "damageVulnerabilities": [
+          "bludgeoning"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -21417,12 +21423,6 @@
               }
             ]
           }
-        ],
-        "damageVulnerabilities": [
-          "bludgeoning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -21467,6 +21467,13 @@
           "exhaustion",
           "frightened",
           "poisoned"
+        ],
+        "damageResistances": [
+          "radiant"
+        ],
+        "damageImmunities": [
+          "necrotic",
+          "poison"
         ],
         "senses": {
           "truesight": 120
@@ -21615,13 +21622,6 @@
               "onSave": "none"
             }
           }
-        ],
-        "damageResistances": [
-          "radiant"
-        ],
-        "damageImmunities": [
-          "necrotic",
-          "poison"
         ]
       }
     },
@@ -21665,6 +21665,17 @@
           "restrained",
           "unconscious"
         ],
+        "damageResistances": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "thunder"
+        ],
+        "damageImmunities": [
+          "necrotic",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -21686,17 +21697,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "acid",
-          "cold",
-          "fire",
-          "lightning",
-          "thunder"
-        ],
-        "damageImmunities": [
-          "necrotic",
-          "poison"
         ]
       }
     },
@@ -21794,6 +21794,9 @@
           "charmed",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -21887,9 +21890,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -22071,6 +22071,10 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageImmunities": [
+          "fire",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -22145,10 +22149,6 @@
               "minValue": 6
             }
           }
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -22316,6 +22316,10 @@
           "petrified",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison",
+          "psychic"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -22358,10 +22362,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "poison",
-          "psychic"
         ]
       }
     },
@@ -22409,6 +22409,13 @@
           "perception": 9
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "cold"
+        ],
+        "damageImmunities": [
+          "lightning",
+          "thunder"
+        ],
         "senses": {},
         "passivePerception": 19,
         "challenge": 13,
@@ -22518,13 +22525,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageResistances": [
-          "cold"
-        ],
-        "damageImmunities": [
-          "lightning",
-          "thunder"
         ]
       }
     },
@@ -22565,6 +22565,12 @@
           "stealth": 7
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "cold",
+          "fire",
+          "lightning",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -22602,12 +22608,6 @@
             ]
           },
           {}
-        ],
-        "damageResistances": [
-          "cold",
-          "fire",
-          "lightning",
-          "poison"
         ]
       }
     },
@@ -22650,6 +22650,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "blindsight": 60
         },
@@ -22672,11 +22677,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -22720,6 +22720,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "blindsight": 10
         },
@@ -22740,11 +22745,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -22787,6 +22787,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "blindsight": 10
         },
@@ -22807,11 +22812,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -22854,6 +22854,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "blindsight": 10
         },
@@ -22874,11 +22879,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -22921,6 +22921,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "blindsight": 10
         },
@@ -22941,11 +22946,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -22988,6 +22988,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -23010,11 +23015,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -23056,6 +23056,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "darkvision": 30
         },
@@ -23077,11 +23082,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -23124,6 +23124,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {},
         "passivePerception": 15,
         "challenge": 0.25,
@@ -23142,11 +23147,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -23188,6 +23188,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "blindsight": 10
         },
@@ -23211,11 +23216,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -23258,6 +23258,11 @@
           "restrained",
           "stunned"
         ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing",
+          "slashing"
+        ],
         "senses": {
           "blindsight": 10
         },
@@ -23278,11 +23283,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing",
-          "slashing"
         ]
       }
     },
@@ -23324,6 +23324,10 @@
           "frightened",
           "paralyzed",
           "poisoned"
+        ],
+        "damageImmunities": [
+          "fire",
+          "poison"
         ],
         "senses": {
           "blindsight": 120
@@ -23394,10 +23398,6 @@
           {},
           {},
           {}
-        ],
-        "damageImmunities": [
-          "fire",
-          "poison"
         ]
       }
     },
@@ -23573,6 +23573,13 @@
           "cha": 12
         },
         "conditionImmunities": [],
+        "damageVulnerabilities": [
+          "fire"
+        ],
+        "damageResistances": [
+          "bludgeoning",
+          "piercing"
+        ],
         "senses": {},
         "passivePerception": 13,
         "challenge": 9,
@@ -23615,13 +23622,6 @@
               "times": 1
             }
           }
-        ],
-        "damageVulnerabilities": [
-          "fire"
-        ],
-        "damageResistances": [
-          "bludgeoning",
-          "piercing"
         ]
       }
     },
@@ -23909,6 +23909,9 @@
           "paralyzed",
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -24023,9 +24026,6 @@
           {},
           {},
           {}
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -24067,6 +24067,9 @@
           "stealth": 9
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "necrotic"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -24139,9 +24142,6 @@
           {
             "attackBonus": 0
           }
-        ],
-        "damageResistances": [
-          "necrotic"
         ]
       }
     },
@@ -24184,6 +24184,9 @@
           "stealth": 9
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "necrotic"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -24246,9 +24249,6 @@
           {
             "attackBonus": 0
           }
-        ],
-        "damageResistances": [
-          "necrotic"
         ]
       }
     },
@@ -24290,6 +24290,9 @@
           "stealth": 9
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "necrotic"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -24324,9 +24327,6 @@
           {
             "attackBonus": 0
           }
-        ],
-        "damageResistances": [
-          "necrotic"
         ]
       }
     },
@@ -24366,6 +24366,9 @@
           "stealth": 6
         },
         "conditionImmunities": [],
+        "damageResistances": [
+          "necrotic"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -24402,9 +24405,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "necrotic"
         ]
       }
     },
@@ -24590,6 +24590,14 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageResistances": [
+          "cold",
+          "fire",
+          "lightning"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -24654,14 +24662,6 @@
               "times": 1
             }
           }
-        ],
-        "damageResistances": [
-          "cold",
-          "fire",
-          "lightning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -24799,6 +24799,12 @@
           "exhaustion",
           "poisoned"
         ],
+        "damageVulnerabilities": [
+          "bludgeoning"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -24816,12 +24822,6 @@
               }
             ]
           }
-        ],
-        "damageVulnerabilities": [
-          "bludgeoning"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -24862,6 +24862,12 @@
           "prone",
           "restrained",
           "unconscious"
+        ],
+        "damageResistances": [
+          "acid"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "darkvision": 60
@@ -24910,12 +24916,6 @@
               "minValue": 4
             }
           }
-        ],
-        "damageResistances": [
-          "acid"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -26101,6 +26101,9 @@
           "stealth": 2
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {
           "blindsight": 10,
           "darkvision": 60
@@ -26141,9 +26144,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -26185,6 +26185,12 @@
           "exhaustion",
           "poisoned"
         ],
+        "damageResistances": [
+          "necrotic"
+        ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -26219,12 +26225,6 @@
               }
             ]
           }
-        ],
-        "damageResistances": [
-          "necrotic"
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -26266,6 +26266,17 @@
           "restrained",
           "unconscious"
         ],
+        "damageResistances": [
+          "acid",
+          "cold",
+          "fire",
+          "necrotic",
+          "thunder"
+        ],
+        "damageImmunities": [
+          "lightning",
+          "poison"
+        ],
         "senses": {
           "darkvision": 120
         },
@@ -26296,17 +26307,6 @@
             ]
           },
           {}
-        ],
-        "damageResistances": [
-          "acid",
-          "cold",
-          "fire",
-          "necrotic",
-          "thunder"
-        ],
-        "damageImmunities": [
-          "lightning",
-          "poison"
         ]
       }
     },
@@ -26342,6 +26342,9 @@
           "stealth": 3
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {},
         "passivePerception": 15,
         "challenge": 3,
@@ -26380,9 +26383,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -26533,6 +26533,17 @@
           "prone",
           "restrained"
         ],
+        "damageResistances": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "thunder"
+        ],
+        "damageImmunities": [
+          "necrotic",
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -26555,17 +26566,6 @@
             ]
           },
           {}
-        ],
-        "damageResistances": [
-          "acid",
-          "cold",
-          "fire",
-          "lightning",
-          "thunder"
-        ],
-        "damageImmunities": [
-          "necrotic",
-          "poison"
         ]
       }
     },
@@ -26760,6 +26760,9 @@
           "stealth": 5
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -26824,9 +26827,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -26870,6 +26870,9 @@
           "stealth": 4
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -26931,9 +26934,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -26978,6 +26978,9 @@
           "stealth": 3
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -27024,9 +27027,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -27071,6 +27071,9 @@
           "stealth": 3
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "lightning"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -27120,9 +27123,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "lightning"
         ]
       }
     },
@@ -27167,6 +27167,9 @@
           "stealth": 4
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "acid"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -27213,9 +27216,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "acid"
         ]
       }
     },
@@ -27261,6 +27261,9 @@
           "stealth": 6
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -27310,9 +27313,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -27358,6 +27358,9 @@
         },
         "conditionImmunities": [
           "poisoned"
+        ],
+        "damageImmunities": [
+          "poison"
         ],
         "senses": {
           "blindsight": 30,
@@ -27423,9 +27426,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     },
@@ -27469,6 +27469,9 @@
           "stealth": 4
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "fire"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -27530,9 +27533,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "fire"
         ]
       }
     },
@@ -27577,6 +27577,9 @@
           "stealth": 4
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -27623,9 +27626,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -27670,6 +27670,9 @@
           "stealth": 3
         },
         "conditionImmunities": [],
+        "damageImmunities": [
+          "cold"
+        ],
         "senses": {
           "blindsight": 30,
           "darkvision": 120
@@ -27734,9 +27737,6 @@
               "minValue": 5
             }
           }
-        ],
-        "damageImmunities": [
-          "cold"
         ]
       }
     },
@@ -27773,6 +27773,9 @@
         "conditionImmunities": [
           "poisoned"
         ],
+        "damageImmunities": [
+          "poison"
+        ],
         "senses": {
           "darkvision": 60
         },
@@ -27793,9 +27796,6 @@
               }
             ]
           }
-        ],
-        "damageImmunities": [
-          "poison"
         ]
       }
     }
