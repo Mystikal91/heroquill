@@ -23,6 +23,36 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.46.5",
+    date: "2026-12-11",
+    notes: [
+      {
+        kind: "fix",
+        en: "Fixed a bug where the warlock got one eldritch invocation too many at levels 4 and 6: it now has 2 and 3, as the SRD table says. A warlock already saved at those levels with an extra pick loses the last one, but nothing is deleted from the sheet.",
+        it: "Risolto un bug per cui il Warlock otteneva una supplica occulta in più ai livelli 4 e 6: ora ne ha 2 e 3, come nella tabella dell'SRD. I Warlock già salvati a quei livelli con una scelta in più la perdono, l'ultima, ma nulla viene cancellato dalla scheda.",
+        fr: "Correction d'un bug : l'occultiste obtenait une manifestation occulte de trop aux niveaux 4 et 6 ; il en a maintenant 2 et 3, comme dans le tableau du SRD. Un occultiste déjà enregistré à ces niveaux avec un choix en trop perd le dernier, mais rien n'est supprimé de la fiche.",
+        de: "Fehler behoben: Der Hexenmeister erhielt auf den Stufen 4 und 6 eine Schauerliche Anrufung zu viel; er hat jetzt 2 und 3, wie die Tabelle des SRD es sagt. Ein auf diesen Stufen bereits gespeicherter Hexenmeister mit einer zusätzlichen Wahl verliert die letzte, aber aus dem Bogen wird nichts gelöscht.",
+        es: "Corregido un error por el que el brujo obtenía una invocación sobrenatural de más en los niveles 4 y 6: ahora tiene 2 y 3, como dice la tabla del SRD. Un brujo ya guardado en esos niveles con una elección de más pierde la última, pero no se borra nada de la hoja.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where the exotic saddle weighed 50 pounds instead of 40.",
+        it: "Risolto un bug per cui la sella esotica pesava 50 libbre invece di 40.",
+        fr: "Correction d'un bug : la selle exotique pesait 50 livres au lieu de 40.",
+        de: "Fehler behoben: Der exotische Sattel wog 50 Pfund statt 40.",
+        es: "Corregido un error por el que la silla exótica pesaba 50 libras en lugar de 40.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where the companions of the 2024 and 2025 books (Badger, Cat, Imp, Quasit and 23 more) showed the numbers of their 2014 version. Import Aurora Legacy again and they have those of the 2024 book; the ones already chosen on your sheets do not change.",
+        it: "Risolto un bug per cui i compagni dei libri del 2024 e del 2025 (Tasso, Gatto, Imp, Quasit e altri 23) comparivano con le statistiche della versione 2014. Importando Aurora Legacy di nuovo, ora hanno quelle del Manuale 2024. Quelli già scelti nelle schede non cambiano.",
+        fr: "Correction d'un bug : les compagnons des livres de 2024 et 2025 (Blaireau, Chat, Diablotin, Quasit et 23 autres) apparaissaient avec les valeurs de leur version 2014. Importe à nouveau Aurora Legacy et ils ont celles du livre 2024 ; ceux déjà choisis sur tes fiches ne changent pas.",
+        de: "Fehler behoben: Die Gefährten der Bücher von 2024 und 2025 (Dachs, Katze, Teufelchen, Quasit und 23 weitere) erschienen mit den Werten ihrer Version von 2014. Importiere Aurora Legacy noch einmal, dann haben sie die des Buchs von 2024; die auf deinen Bögen bereits gewählten ändern sich nicht.",
+        es: "Corregido un error por el que los compañeros de los libros de 2024 y 2025 (Tejón, Gato, Diablillo, Quasit y 23 más) aparecían con los valores de su versión de 2014. Importa Aurora Legacy de nuevo y tendrán los del libro de 2024; los que ya elegiste en tus hojas no cambian.",
+      },
+    ],
+  },
+  {
     version: "1.46.4",
     date: "2026-12-10",
     notes: [
