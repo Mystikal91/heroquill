@@ -139,6 +139,13 @@ level of the slot when the healing is for someone else (Blessed Healer).
 level of the class reaches, shown with the extra damage of the classes and rolled by a card of its own in
 Play. `note` picks the sentence that says when it applies (so far only `oncePerTurn`).
 
+Uses and what a feature spends: a `uses` step with `levelIn` (a class slug) counts the level in that class
+(Harness Divine Power, which no class gives); `spends` with `entry` takes its cost from the uses of another
+entry (a Soulknife's power takes a die from Psionic Power), and with `own` counts the feature's own uses too
+(`first`: Psychic Whispers is free once between long rests; `too`: Harness Divine Power takes its own use and a
+Channel Divinity). A `checkBoost` with `size` rolls its die at the size a value of the feature it spends gives
+(Psi-Bolstered Knack: d6 up to d12). [PACK_FORMAT.md](PACK_FORMAT.md) has every field.
+
 `{ "type": "unarmedStrike", "dice": "1d6", "damageType": "piercing" }` is a natural weapon (claws, a
 bite, horns): the unarmed strike rolls that die and that kind of damage in place of its 1 and
 bludgeoning, and is shown even when a weapon is in hand. Without one, the unarmed strike is shown to a
