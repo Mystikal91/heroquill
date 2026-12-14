@@ -107,11 +107,17 @@ export function usesOf(el: Element): Effect[] {
   const rest = /short|\bor\b/i.test(found[3] ?? "") ? "short" : "long";
   const description = el.querySelector(":scope > sheet > description")?.textContent ?? "";
   const shortRegain = rest === "long" && SHORT_REGAIN_TEXT.test(description);
-  const effect = (term: FeatureTerm, minLevel?: number, min?: number): Effect => ({
+  const effect = (
+    term: FeatureTerm,
+    minLevel?: number,
+    min?: number,
+    levelIn?: string,
+  ): Effect => ({
     type: "uses",
     term,
     recharge: rest,
     ...(minLevel !== undefined && { minLevel }),
+    ...(minLevel !== undefined && levelIn && { levelIn }),
     ...(min !== undefined && { min }),
     ...(shortRegain && { shortRegain: 1 }),
   });
@@ -120,10 +126,16 @@ export function usesOf(el: Element): Effect[] {
   // A subclass that restates a counter of the class (the Moon druid's `{{wild shape:uses}}`) would count it twice.
   if (CLASS_COUNTERS.has((name.split(":")[0] ?? "").replace(/-/g, " ").trim())) return [];
   const count = countTerms(el, name);
-  return count ? count.terms.map(({ term, minLevel }) => effect(term, minLevel, count.min)) : [];
+  return count
+    ? count.terms.map(({ term, minLevel }) => effect(term, minLevel, count.min, count.levelIn))
+    : [];
 }
 
-type CountTerms = { terms: { term: FeatureTerm; minLevel?: number }[]; min?: number };
+type CountTerms = {
+  terms: { term: FeatureTerm; minLevel?: number }[];
+  min?: number;
+  levelIn?: string;
+};
 
 /**
  * The terms of a count that the stats of an element named `name` give, as Aurora adds them up:
@@ -148,17 +160,22 @@ function countTerms(el: Element, name: string): CountTerms | undefined {
   }
   if (stats.some((r) => r.attrs.hasAttribute("alt"))) return undefined;
   // The level a stat comes at: its `level`, or a requirement of a level in a class (Harness Divine
-  // Power: `[level:cleric:6]`). Any other requirement is not a count the sheet can tell. The class
-  // is not kept: the step counts the level of the class that gives the feature, or of the whole
-  // character when no class does (Harness Divine Power comes from an optional feature), so a
-  // multiclass character may get a step early; the person can set the uses in the sheet.
+  // Power: `[level:cleric:6]`). Any other requirement is not a count the sheet can tell. The steps
+  // then count the level in that class (`levelIn`), not in the class that gives the feature: no
+  // class gives Harness Divine Power (an optional feature), and a cleric 2 / fighter 4 has one use.
+  // Steps of two classes, or of a class and of the plain `level`, are not one count.
   const levels = new Map<Rule, number | undefined>();
+  const classes = new Set<string>();
   for (const r of stats) {
     const wanted = r.requirements.trim();
-    const at = wanted.match(/^\[level:[^:\]]+:(\d+)\]$/);
+    const at = wanted.match(/^\[level:([^:\]]+):(\d+)\]$/);
     if (wanted && !at) return undefined;
-    levels.set(r, r.level ?? (at?.[1] ? Number(at[1]) : undefined));
+    if (at?.[1] && r.level === undefined) classes.add(slugify(at[1]));
+    levels.set(r, r.level ?? (at?.[2] ? Number(at[2]) : undefined));
   }
+  if (classes.size > 1 || (classes.size === 1 && stats.some((r) => r.level !== undefined)))
+    return undefined;
+  const [levelIn] = classes;
   const levelOf = (r: Rule) => levels.get(r);
   const termsOf = (r: Rule): FeatureTerm[] | undefined => {
     const word = r.value.trim();
@@ -245,7 +262,7 @@ function countTerms(el: Element, name: string): CountTerms | undefined {
     if (total !== last) result.push({ term: total, minLevel: level });
     last = total;
   }
-  return { terms: result };
+  return { terms: result, ...(levelIn && { levelIn }) };
 }
 
 /** The pools of the class that Aurora names in a `usage`, as the kind of resource the app has for them. */
@@ -264,18 +281,42 @@ const SPEND_POOL_NAMES: Record<string, SpendPool> = {
  * The pool a feature takes points from, when its `usage` is the name of one the class has
  * (`<sheet usage="Ki">`, `usage="3 Focus Points"`): the feature then spends from that counter, as many
  * points as the number before the name says, else one; the person can change that. A range
- * (`1-5 Sorcery Points`) is one point too. A pool the app does not have (Superiority Die, Channel
- * Arcana) gives nothing.
+ * (`1-5 Sorcery Points`) is one point too. A die of a subclass's own pool (`Psionic Energy Die`,
+ * `Superiority Die`) is taken from the counter of the feature that holds the dice, when `diePool`
+ * names its entry (see `dicePoolAid`). Any other name (Channel Arcana) gives nothing.
  */
-export function spendsOf(el: Element): Effect[] {
+export function spendsOf(el: Element, diePool?: () => string | undefined): Effect[] {
   for (const part of usageParts(el)) {
     const found = part.toLowerCase().match(/^(?:(\d+)(?:\s*-\s*\d+)?\s+)?(.+)$/);
-    const pool = found?.[2] ? SPEND_POOL_NAMES[found[2].trim()] : undefined;
-    if (!pool) continue;
+    const name = found?.[2]?.trim() ?? "";
     const cost = found?.[1] !== undefined && !/-/.test(part) ? Number(found[1]) : 1;
-    return [{ type: "spends", pool, ...(cost > 1 && cost <= 9 && { cost }) }];
+    const costly = cost > 1 && cost <= 9 ? { cost } : {};
+    const pool = SPEND_POOL_NAMES[name];
+    if (pool) return [{ type: "spends", pool, ...costly }];
+    // A Hit Die is the character's own, not a die of a pool.
+    if (/^[a-z’' ]*\b(?:die|dice)$/.test(name) && !/\bhit di(?:c?e)$/.test(name)) {
+      const entry = diePool?.();
+      if (entry)
+        return [{ type: "spends", entry: entry as `${string}:${string}/${string}`, ...costly }];
+    }
   }
   return [];
+}
+
+/** A `usage` that is a pool of dice (`{{amount}}d{{size}}/Long Rest`, `4d6/Short Rest`). */
+const DICE_POOL_TEXT =
+  /^(?:\d+|\{\{[^{}]+\}\})\s*d\s*(?:\d+|\{\{[^{}]+\}\})\s*\/\s*(?:long rest|short rest|long or short rest|short or long rest|day)\.?$/i;
+
+/**
+ * The Aurora id of the element of the same file whose `usage` is a pool of dice, when there is one
+ * and only one besides this element: the Psionic Power of a Soulknife's file, whose dice its powers
+ * spend. A file with no pool, or with several (an Unearthed Arcana with many subclasses), gives none.
+ */
+export function dicePoolAid(el: Element): string | undefined {
+  const pools = Array.from(el.ownerDocument.getElementsByTagName("element")).filter(
+    (other) => other !== el && usageParts(other).some((part) => DICE_POOL_TEXT.test(part)),
+  );
+  return pools.length === 1 ? (pools[0]?.getAttribute("id") ?? undefined) : undefined;
 }
 
 /**

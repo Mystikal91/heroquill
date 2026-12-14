@@ -826,14 +826,19 @@ them.
 `term` is the number, `recharge` is `short` or `long`; with `long`, `shortRegain` is how many uses a
 short rest gives back too (the 2024 Second Wind: `1`). A feature with `pool: true` is counted in
 points (a counter) instead of marks. The terms of one entry add up, except that those with a
-`minLevel` replace one another (the last one reached counts). A feature whose total is 0 gives
-nothing.
+`minLevel` replace one another (the last one reached counts). `minLevel` counts the level of the
+class that gives the feature (of the whole character when no class gives it), or with `levelIn` (the slug of a class: `cleric`) the level in that
+class (Harness Divine Power, which no class gives: a second use at the 6th cleric level). A feature
+whose total is 0 gives nothing.
 
 ### Spending from a pool
 
 `spends` on a feature takes points from a pool each time it is used and gives the feature a "Use"
 button in Play: `{ "type": "spends", "pool": "ki", "cost": 2 }`. `pool` names the pool of a class
-(`ki`, `focus`, `channelDivinity`, `bardicInspiration`, `sorceryPoints`, `wildShape`).
+(`ki`, `focus`, `channelDivinity`, `bardicInspiration`, `sorceryPoints`, `wildShape`). `entry`
+takes them from the uses of another entry instead, the counter its own `uses` give (a Soulknife's
+power takes a die from Psionic Power): `{ "type": "spends", "entry": "mypack:feature/psionic-power" }`.
+`entry` wins over `pool` and `reserve`; when that entry gives no counter, the feature has no Use button.
 
 ### Reserves
 
@@ -1896,13 +1901,14 @@ A die lower than `value` counts as `value` on a check (Reliable Talent: `on` is 
 
 #### `uses`
 
-How many times a feature can be used between rests, ticked off in Play. `term` is the number: a plain number, or `{ "mod": ability }`, `{ "of": "level" }`, `{ "classLevel": slug }`, `{ "table": column }`. The terms of one entry add up; those with a `minLevel` replace one another. `recharge` is `short` or `long`. `pool: true` counts it as a number (points) instead of marks. `min` is the least the total can be. With `recharge: "long"`, `shortRegain` is how many uses a short rest gives back too (not for a `reserve`). `reserve` adds the points to a named reserve declared by the pack, which every source with that name shares.
+How many times a feature can be used between rests, ticked off in Play. `term` is the number: a plain number, or `{ "mod": ability }`, `{ "of": "level" }`, `{ "classLevel": slug }`, `{ "table": column }`. The terms of one entry add up; those with a `minLevel` replace one another; `minLevel` counts the level of the class that gives the feature (of the whole character when no class gives it), or of the class `levelIn` names (a slug: `cleric`). `recharge` is `short` or `long`. `pool: true` counts it as a number (points) instead of marks. `min` is the least the total can be. With `recharge: "long"`, `shortRegain` is how many uses a short rest gives back too (not for a `reserve`). `reserve` adds the points to a named reserve declared by the pack, which every source with that name shares.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `term` | number or object { text } or object { of } or object { mod } or object { score } or object { classLevel } or object { table } | **yes** |  |
 | `recharge` | `short` or `long` | **yes** |  |
 | `minLevel` | number | no |  |
+| `levelIn` | text | no |  |
 | `pool` | boolean | no |  |
 | `reserve` | text (picked: reserve) | no |  |
 | `min` | number | no |  |
@@ -1910,12 +1916,13 @@ How many times a feature can be used between rests, ticked off in Play. `term` i
 
 #### `spends`
 
-Using the feature takes `cost` points (1 when absent) from a pool: `pool` is the pool of a class (`ki`, `focus`, `channelDivinity`, `bardicInspiration`, `sorceryPoints`, `wildShape`), or `reserve` is a reserve declared by the pack.
+Using the feature takes `cost` points (1 when absent) from a pool: `pool` is the pool of a class (`ki`, `focus`, `channelDivinity`, `bardicInspiration`, `sorceryPoints`, `wildShape`), or `reserve` is a reserve declared by the pack, or `entry` is an entry whose own uses it takes (a Soulknife's power takes a die from Psionic Power). `entry` wins over `pool` and `reserve`; when that entry gives no counter, the feature has no Use button.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `pool` | `ki` or `focus` or `channelDivinity` or `bardicInspiration` or `sorceryPoints` or `wildShape` | no |  |
 | `reserve` | text (picked: reserve) | no |  |
+| `entry` | entry id (feature, trait, feat) | no |  |
 | `cost` | number (integer, min 1, max 9) | no |  |
 
 #### `resource`

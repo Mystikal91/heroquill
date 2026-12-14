@@ -11,6 +11,8 @@ export interface Spend {
   pool: SpendPool | undefined;
   /** The reserve of the pack it takes from, when it is not a pool of a class. */
   reserve?: string;
+  /** The entry whose uses it takes, when it is neither a pool of a class nor a reserve. */
+  from?: string;
   /** How many points or uses it takes. */
   cost: number;
   /** The counter of the character it takes them from (`ClassResource.id`). */
@@ -33,15 +35,18 @@ export function deriveSpends(
     // What a 2014 book takes from the ki of a monk, a 2024 monk takes from the Focus Points.
     const pool =
       effect.pool === "ki" && !resources.some((r) => r.kind === "ki") ? "focus" : effect.pool;
-    const ofKind = effect.reserve
-      ? resources.filter((r) => r.reserve === effect.reserve)
-      : resources.filter((r) => r.kind === pool);
+    const ofKind = effect.entry
+      ? resources.filter((r) => r.entry === effect.entry && r.spell === undefined)
+      : effect.reserve
+        ? resources.filter((r) => r.reserve === effect.reserve)
+        : resources.filter((r) => r.kind === pool);
     const own = classOf(source);
     const resource = ofKind.find((r) => r.classId === own) ?? ofKind[0];
     if (!resource) continue;
     found[source] = {
       entry: source,
-      pool,
+      pool: effect.entry ? undefined : pool,
+      ...(effect.entry && { from: effect.entry }),
       ...(effect.reserve && { reserve: effect.reserve }),
       cost: effect.cost ?? 1,
       resource: resource.id,

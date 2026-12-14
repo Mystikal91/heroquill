@@ -84,7 +84,8 @@ export function deriveUses(
   for (const { effect, source } of sourced) {
     if (effect.type !== "uses") continue;
     const level = effect.minLevel;
-    if (level !== undefined && state.levelOf(source) < level) continue;
+    const reached = effect.levelIn ? state.classLevel(effect.levelIn) : state.levelOf(source);
+    if (level !== undefined && reached < level) continue;
     if (effect.reserve) {
       const r = reserves.get(effect.reserve) ?? {
         sum: 0,

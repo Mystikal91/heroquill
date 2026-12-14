@@ -1229,10 +1229,11 @@ describe("classes and archetypes", () => {
     expect(uses("technique")).toEqual([{ type: "uses", term: 1, recharge: "short" }]);
     expect(uses("rests")).toEqual([]);
     // Levels written as requirements of a class level are steps too: 1, 2 at the 6th, 3 at the 18th.
+    // They count the levels in the class the requirement names.
     expect(uses("harness")).toEqual([
-      { type: "uses", term: 1, recharge: "long", minLevel: 1 },
-      { type: "uses", term: 2, recharge: "long", minLevel: 6 },
-      { type: "uses", term: 3, recharge: "long", minLevel: 18 },
+      { type: "uses", term: 1, recharge: "long", minLevel: 1, levelIn: "cleric" },
+      { type: "uses", term: 2, recharge: "long", minLevel: 6, levelIn: "cleric" },
+      { type: "uses", term: 3, recharge: "long", minLevel: 18, levelIn: "cleric" },
     ]);
     // The highest of 1 and the Wisdom modifier: the modifier, at least once.
     expect(uses("warding")).toEqual([
@@ -1282,6 +1283,42 @@ describe("classes and archetypes", () => {
     // A count that is not one use is about more than the spell: both stay. With no spell the usage is the counter.
     expect(effects("often").map((e) => e.type)).toEqual(["grantSpell", "uses"]);
     expect(effects("plain")).toEqual([{ type: "uses", term: 1, recharge: "long" }]);
+  });
+
+  it("takes the die of a power from the counter of the feature that holds the dice", () => {
+    const feature = (id: string, usage: string, rules = "") => `
+      <element name="${id}" type="Class Feature" source="Test Book" id="ID_T_${id.toUpperCase()}">
+        <description><p>Text.</p></description>
+        <sheet usage="${usage}" />
+        <rules>${rules}</rules>
+      </element>`;
+    const brawler = (grants: string[]) => `
+      <element name="Brawler" type="Class" source="Test Book" id="ID_T_CLASS_BRAWLER">
+        <description><p>A fighter.</p></description>
+        <setters><set name="hd">d8</set></setters>
+        <rules>${grants.map((g) => `<grant type="Class Feature" id="ID_T_${g}" level="3" />`).join("")}</rules>
+      </element>`;
+    const read = (body: string) =>
+      parseAurora([wrap(body)], { ...options, index: new Map(), nameOf: (id) => id });
+    const spends = (made: ReturnType<typeof read>, slug: string) =>
+      made.entries
+        .find((e) => e.id.endsWith(`feature/${slug}`))
+        ?.effects.filter((e) => e.type === "spends");
+    const one = read(`
+      ${feature("Psionic", "{{psi:amount}}d6/Long Rest", `<stat name="psi:amount" value="4" />`)}
+      ${feature("Whispers", "Psionic Energy Die")}
+      ${feature("Teleport", "1/Turn — 2 Psionic Energy Dice")}
+      ${brawler(["PSIONIC", "WHISPERS", "TELEPORT"])}`);
+    const pool = one.entries.find((e) => e.id.endsWith("feature/psionic"))?.id;
+    expect(spends(one, "whispers")).toEqual([{ type: "spends", entry: pool }]);
+    expect(spends(one, "teleport")).toEqual([{ type: "spends", entry: pool, cost: 2 }]);
+    // Two pools in one file: which one a die comes from is not known.
+    const two = read(`
+      ${feature("Psionic", "4d6/Long Rest")}
+      ${feature("Superiority", "4d8/Short Rest")}
+      ${feature("Whispers", "Psionic Energy Die")}
+      ${brawler(["PSIONIC", "SUPERIORITY", "WHISPERS"])}`);
+    expect(spends(two, "whispers")).toEqual([]);
   });
 
   it("reads the pool a feature spends from its usage", () => {

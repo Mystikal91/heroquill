@@ -15,7 +15,7 @@ import { distance } from "../../i18n/units";
 import { reserveName } from "../reserveName";
 import { ruleDetail } from "../rules/EntryDetail";
 import { Panel } from "../sheet/parts";
-import { ResourceControl } from "./ResourceControl";
+import { ResourceControl, resourceLabel } from "./ResourceControl";
 import { CombatIcon, SaveIcon, StarIcon } from "./icons";
 
 const ICON = { action: CombatIcon, bonus: StarIcon, reaction: SaveIcon } as const;
@@ -48,8 +48,10 @@ function ActionCard({
   const play = character.value.play;
   const Icon = ICON[activation];
   const name = c.name(id);
-  const spend = s.spends[id];
-  const pool = spend && s.resources.find((r) => r.id === spend.resource);
+  const wanted = s.spends[id];
+  const pool = wanted && s.resources.find((r) => r.id === wanted.resource);
+  // A pool the person took away in the sheet (its uses set to 0) leaves nothing to spend.
+  const spend = pool ? wanted : undefined;
   const single = counters.length === 1 ? counters[0] : undefined;
   const takesUse = !spend && single && !single.pool && !single.unlimited ? single : undefined;
   const holdsBreath = (c.index.get(id)?.data as { traitSpecific?: { breathWeapon?: unknown } })
@@ -122,9 +124,11 @@ function ActionCard({
                 <small>
                   {ui("play.actionCost", {
                     cost: `−${spend.cost}`,
-                    pool: spend.reserve
-                      ? reserveName(spend.reserve).toLowerCase()
-                      : ui(`resource.${spend.pool}` as UiKey).toLowerCase(),
+                    pool: spend.from
+                      ? resourceLabel(pool)
+                      : spend.reserve
+                        ? reserveName(spend.reserve).toLowerCase()
+                        : ui(`resource.${spend.pool}` as UiKey).toLowerCase(),
                   })}
                 </small>
               )}

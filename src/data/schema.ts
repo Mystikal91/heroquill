@@ -506,6 +506,11 @@ export const PlainEffectSchema = v.variant("type", [
     term: FeatureTermSchema,
     recharge: v.picklist(["short", "long"]),
     minLevel: v.optional(v.number()),
+    /**
+     * The class (the slug of its id: `cleric`) whose level `minLevel` counts, instead of the class
+     * that gives the entry (Harness Divine Power, an optional feature: from the 6th cleric level).
+     */
+    levelIn: v.optional(v.string()),
     pool: v.optional(v.boolean()),
     /**
      * The name (a slug) of a reserve the pack declares ("psi", "mana"): the uses are points added to
@@ -528,6 +533,11 @@ export const PlainEffectSchema = v.variant("type", [
     pool: v.optional(v.picklist(SPEND_POOLS)),
     /** A reserve the pack declares (see `uses`), instead of one of the pools of a class. */
     reserve: v.optional(v.string()),
+    /**
+     * The entry whose own uses it takes, instead of a pool of a class (the powers of a Soulknife take
+     * a die from the counter of Psionic Power).
+     */
+    entry: v.optional(EntryIdSchema),
     cost: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(9))),
   }),
   v.object({

@@ -105,6 +105,7 @@ const REFS: Record<string, readonly EntryKind[]> = {
   "spellList.classes": ["class"],
   "spellList.fromClasses": ["class"],
   "checkBoost.spends": ["feature", "trait"],
+  "spends.entry": ["feature", "trait", "feat"],
   "weaponMastery.item": ["item"],
   "featureWeapon.properties": ["property"],
   "choice.spellClass": ["class"],

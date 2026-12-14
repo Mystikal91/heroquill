@@ -13,7 +13,7 @@ import {
 import { mapSelect } from "./ruleSelects";
 import { bookSchoolOf, spellListEffects } from "./ruleSpells";
 import { WEAPON_ABILITIES, statReader } from "./ruleStats";
-import { featureValueOf, spendsOf, usesOf, withoutDoubledUses } from "./ruleUses";
+import { dicePoolAid, featureValueOf, spendsOf, usesOf, withoutDoubledUses } from "./ruleUses";
 
 // The reading of `<rules>` is split by theme in the `rule*.ts` files beside this one; the rest of
 // the importer takes what it needs of them from here.
@@ -159,7 +159,10 @@ export function mapRules(ctx: Context, source: Source, options: MapOptions): Map
   if (!options.item)
     mapped.effects.push(
       ...withoutDoubledUses(mapped.effects, usesOf(source.el)),
-      ...spendsOf(source.el),
+      ...spendsOf(source.el, () => {
+        const aid = dicePoolAid(source.el);
+        return aid ? ctx.byAid.get(aid)?.id : undefined;
+      }),
     );
   ctx.result.unsupportedRules += mapped.unsupported;
   if (mapped.unsupported > 0)
