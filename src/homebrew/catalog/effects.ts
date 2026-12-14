@@ -60,6 +60,7 @@ export const EFFECT_META: Record<EffectType, EffectMeta> = {
   carryingCapacity: meta("body", "advanced", "The carrying capacity is multiplied."),
   unarmoredDefense: meta("body", "advanced", "Armor class without armor."),
   unarmedStrike: meta("combat", "advanced", "A natural weapon."),
+  featureWeapon: meta("combat", "advanced", "A weapon the feature makes (a psychic blade)."),
   extraDamage: meta("combat", "advanced", "Damage added to attacks, rolled by a card."),
   extraAttack: meta("combat", "advanced", "More attacks with the Attack action."),
   critRange: meta("combat", "advanced", "The lowest die that is a critical hit."),
@@ -105,6 +106,7 @@ const REFS: Record<string, readonly EntryKind[]> = {
   "spellList.fromClasses": ["class"],
   "checkBoost.spends": ["feature", "trait"],
   "weaponMastery.item": ["item"],
+  "featureWeapon.properties": ["property"],
   "choice.spellClass": ["class"],
 };
 
@@ -122,7 +124,12 @@ const literalOf = (option: Option) =>
   (option.entries?.type as { literal?: string } | undefined)?.literal ?? "";
 
 /** Fields of effects that are distances in feet. */
-const DISTANCES = new Set(["movement.feet", "sense.range"]);
+const DISTANCES = new Set([
+  "movement.feet",
+  "sense.range",
+  "featureWeapon.range",
+  "featureWeapon.longRange",
+]);
 
 function refined(type: string, specs: FieldSpec[]): FieldSpec[] {
   return specs.map((spec) => {

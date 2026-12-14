@@ -3124,5 +3124,6 @@
   "fx.baseSpeed": "Base walking speed",
   "fxhelp.baseSpeed": "A walking speed that replaces a lower one, before the bonuses.",
   "hb.o.noShield": "No shield",
-  "fd.alsoFor": "Also for"
+  "fd.alsoFor": "Also for",
+  "sheet.bonusAttack": "bonus action"
 }

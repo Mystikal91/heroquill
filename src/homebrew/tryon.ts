@@ -122,7 +122,7 @@ function factsOf(sheet: DerivedSheet): [string, string][] {
     ],
     ["defenses", Object.values(sheet.defenses).flat().join(", ") || "—"],
     ["traits", String(sheet.traits.length + sheet.features.length)],
-    ["attacks", String(sheet.attacks.length)],
+    ["attacks", String(sheet.attacks.length + sheet.featureAttacks.length)],
   ];
 }
 

@@ -140,6 +140,21 @@ bite, horns): the unarmed strike rolls that die and that kind of damage in place
 bludgeoning, and is shown even when a weapon is in hand. Without one, the unarmed strike is shown to a
 monk (martial arts die, Strength or Dexterity) and to a character who holds no weapon.
 
+`{ "type": "featureWeapon", "dice": "1d6", "damageType": "psychic", "properties":
+["srd51:property/finesse", "srd51:property/thrown"], "range": 60, "longRange": 120, "mastery": "vex",
+"magical": true, "bonusDice": "1d4" }` is a weapon the feature itself
+makes, not an item (the Soulknife's Psychic Blades): an attack of its own, named after the entry that
+gives it, shown with the weapons whether or not a weapon is in hand. It is a melee weapon the character
+is always proficient with, using the better of Strength and Dexterity, and it takes the bonuses of
+features as a melee weapon held in one hand. `properties` are property entries (a character of the
+other edition is shown its edition's property of the same name); `range` and `longRange` are the feet
+it can be thrown (`range` alone: no long range); `mastery` names a mastery property (`vex` is the 2024
+SRD's `property/mastery-vex`; a full id is taken as it is) that the character can use with it without
+counting it among the weapon masteries; `magical` makes
+it a magic weapon; `bonusDice` is the damage die of a second attack made as a bonus action, with the
+same modifier (the second blade). The Aurora importer gives it to the Psychic Blades of Tasha's and of
+the 2024 Player's Handbook.
+
 What an option of a choice asks for is read from `data.prerequisites` of the option (entries with
 `type` `level`, `feature` or `spell`, or an `ability` with a `minimum`) or, in an imported pack,
 from `data.requires`, written as the requirements of `when`. The choices show it ("Requires: level

@@ -3124,5 +3124,6 @@
   "fx.baseSpeed": "Vitesse de marche de base",
   "fxhelp.baseSpeed": "Une vitesse de marche qui remplace une plus basse, avant les bonus.",
   "hb.o.noShield": "Sans bouclier",
-  "fd.alsoFor": "Aussi pour"
+  "fd.alsoFor": "Aussi pour",
+  "sheet.bonusAttack": "action bonus"
 }

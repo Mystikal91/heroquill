@@ -15,6 +15,7 @@ import { conditionTint, playStates, stateAttributes } from "../../app/playStates
 import { type PlayGroup, playGroup, showPlayGroup } from "../../app/playView";
 import { character, content, sheet } from "../../app/store";
 import { ACTIVATIONS, characterActions } from "../../engine/actions";
+import { allAttacks } from "../../engine/equipment";
 import { visibleSlots } from "../../engine/slots";
 import { type UiKey, ui } from "../../i18n/ui";
 import { CoinsPanel } from "../Coins";
@@ -135,7 +136,7 @@ function layoutFacts(
   const actions = characterActions(s, c.index);
   const shown = shownFeatures(c, s);
   return {
-    attacks: s.attacks.length + (s.unarmed ? 1 : 0),
+    attacks: allAttacks(s).length,
     extraDamage: s.extraDamage.length,
     actionCards: ACTIVATIONS.reduce((n, a) => n + actions[a].length, 0),
     actionGroups: ACTIVATIONS.filter((a) => actions[a].length > 0).length,

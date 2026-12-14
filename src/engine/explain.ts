@@ -3,7 +3,7 @@ import type { Ability, Sense } from "../data/schema";
 import { beastBase } from "./beastForm";
 import type { Character } from "./character";
 import type { DerivedSheet, PackIndex } from "./derive";
-import { SACRED_WEAPON } from "./equipment";
+import { SACRED_WEAPON, allAttacks } from "./equipment";
 import type { Movement } from "./movement";
 import { OVERRIDE } from "./overrides";
 
@@ -191,9 +191,7 @@ export function explain(
     }
 
     case "attack": {
-      const attack = [...sheet.attacks, ...(sheet.unarmed ? [sheet.unarmed] : [])].find(
-        (a) => a.itemId === target.itemId,
-      );
+      const attack = allAttacks(sheet).find((a) => a.itemId === target.itemId);
       if (!attack) return undefined;
       const mods = (attack.modifiers ?? []).filter((m) => m.target === "attack");
       const lines: ExplainLine[] = [

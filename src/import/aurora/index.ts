@@ -55,7 +55,7 @@ export { AuroraParseError, slugify } from "./xml";
  * the entries or texts it makes: packs imported with an older version are marked as needing an
  * update, and can be imported again with a click.
  */
-export const AURORA_IMPORT_VERSION = 52;
+export const AURORA_IMPORT_VERSION = 53;
 export type { AuroraOptions, AuroraResult } from "./registry";
 
 /**

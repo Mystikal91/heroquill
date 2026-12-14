@@ -3124,5 +3124,6 @@
   "fx.baseSpeed": "Grundbewegungsrate zu Fuß",
   "fxhelp.baseSpeed": "Eine Bewegungsrate zu Fuß, die eine niedrigere ersetzt, vor den Boni.",
   "hb.o.noShield": "Ohne Schild",
-  "fd.alsoFor": "Auch für"
+  "fd.alsoFor": "Auch für",
+  "sheet.bonusAttack": "Bonusaktion"
 }

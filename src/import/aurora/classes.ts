@@ -1,5 +1,6 @@
 import type { Effect } from "../../data/schema";
 import { classIdByName, emit } from "./emit";
+import { featureWeaponEffects } from "./featureWeapons";
 import { type Context, FEATURE_TYPES, type Source, ofType } from "./registry";
 import { is2024 } from "./repeats";
 import {
@@ -244,6 +245,8 @@ export function importFeature(ctx: Context, source: Source, owners: Map<Source, 
         ...(slugify(source.name) === "two-weapon-fighting"
           ? [{ type: "flag", id: "two-weapon-fighting" } as Effect]
           : []),
+        // A weapon the feature makes (the Soulknife's Psychic Blades): only text in Aurora.
+        ...featureWeaponEffects(source.aid),
       ],
     },
   );

@@ -1500,7 +1500,7 @@ it by hand. Run `npm run docs:pack` to update it.
 
 ### Effects
 
-42 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
+43 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
 
 #### `flag`
 
@@ -1609,6 +1609,21 @@ A natural weapon (claws, a bite): the unarmed strike rolls `dice` of `damageType
 | --- | --- | --- | --- |
 | `dice` | text | **yes** |  |
 | `damageType` | text (picked: damage) | **yes** |  |
+
+#### `featureWeapon`
+
+A weapon the feature itself makes, not an item of the inventory (the Soulknife's Psychic Blades): an attack of its own, always there and named after the entry, rolling `dice` of `damageType`. It is a melee weapon the character is proficient with, using the better of Strength and Dexterity. `properties` are property entries (finesse, thrown), shown as those of the character's edition; `range` and `longRange` (feet) are where it can be thrown; `mastery` names a mastery property (`vex`, the 2024 SRD's `property/mastery-vex`, or a full id) the character can use with it, not counted among the masteries; `magical` makes it a magic weapon; `bonusDice` is the damage die of a second attack as a bonus action, with the same modifier.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `dice` | text | **yes** |  |
+| `damageType` | text (picked: damage) | **yes** |  |
+| `properties` | list of entry id | no |  |
+| `range` | number (feet) | no |  |
+| `longRange` | number (feet) | no |  |
+| `mastery` | text | no |  |
+| `magical` | boolean | no |  |
+| `bonusDice` | text | no |  |
 
 #### `spellDamage`
 

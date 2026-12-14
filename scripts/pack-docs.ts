@@ -95,6 +95,8 @@ const NOTES: Record<EffectType, string> = {
     "Free spells of one school in a spellbook (the Savants of the 2024 wizard schools). The book of a class that keeps one holds `count` more spells, which must be of `school` (a school slug: `evocation`); with `level` they count from that class level on. They come from the class's list, of a level it has slots for, and the spells of other schools stay as many as the book holds without them. A Savant is one effect of 2 and one of 1 at each class level that brings a new level of slots.",
   unarmedStrike:
     "A natural weapon (claws, a bite): the unarmed strike rolls `dice` of `damageType` instead of its 1 and bludgeoning, and is shown even when a weapon is in hand.",
+  featureWeapon:
+    "A weapon the feature itself makes, not an item of the inventory (the Soulknife's Psychic Blades): an attack of its own, always there and named after the entry, rolling `dice` of `damageType`. It is a melee weapon the character is proficient with, using the better of Strength and Dexterity. `properties` are property entries (finesse, thrown), shown as those of the character's edition; `range` and `longRange` (feet) are where it can be thrown; `mastery` names a mastery property (`vex`, the 2024 SRD's `property/mastery-vex`, or a full id) the character can use with it, not counted among the masteries; `magical` makes it a magic weapon; `bonusDice` is the damage die of a second attack as a bonus action, with the same modifier.",
   spellDamage:
     "Adds the modifier of the ability `plus` to the damage that spells roll in Play. `spell`, `school` or `damageType` say which spells (all when none is given). `once` adds it to one roll of the spell instead of every roll.",
   spellHealing:

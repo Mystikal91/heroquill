@@ -10,6 +10,7 @@ import { plainEffects } from "../../engine/requirements";
 import { offeredIn } from "../../engine/rulesets";
 import { SRD51_FILES, loadSrd51Strings, srd51Index, srd51Packs } from "../../test/srd51";
 import { srd52Packs } from "../../test/srd52";
+import { FEATURE_WEAPONS } from "./featureWeapons";
 import { AuroraParseError, type AuroraResult, parseAurora, slugify } from "./index";
 import { healingDice } from "./items";
 import { requirementsMet } from "./rules";
@@ -2626,6 +2627,73 @@ describe("the natural weapons of the species of the books", () => {
     c.inventory = [{ itemId: "srd51:item/longsword", quantity: 1, equipped: true }];
     const sheet = deriveSheet(c, index);
     expect(sheet.unarmed?.damage).toMatchObject({ dice: "1d4", type: "slashing", bonus: 2 });
+  });
+});
+
+describe("the weapons features make (the Soulknife's Psychic Blades)", () => {
+  // The text is invented; the ids are those of the books, which the table knows.
+  const blades = (id: string) =>
+    wrap(`
+    <element name="Mindknife" type="Archetype" source="Test Book" id="ID_T_MINDKNIFE">
+      <supports>Roguish Archetype</supports>
+      <description><p>Knives of thought.</p></description>
+      <rules>
+        <grant type="Archetype Feature" id="${id}" level="3" />
+        <grant type="Archetype Feature" id="ID_T_VEIL" level="13" />
+      </rules>
+    </element>
+    <element name="Psychic Blades" type="Archetype Feature" source="Test Book" id="${id}">
+      <description><p>Blades of the mind.</p></description>
+    </element>
+    <element name="Psychic Veil" type="Archetype Feature" source="Test Book" id="ID_T_VEIL">
+      <description><p>Unseen.</p></description>
+    </element>`);
+  const effectOf = (id: string) => {
+    const result = parseAurora([blades(id)], options);
+    const armed = result.entries.filter((e) => e.effects.some((x) => x.type === "featureWeapon"));
+    expect(armed.map((e) => e.id)).toEqual(["imp1:feature/psychic-blades"]);
+    return byId(result, "imp1:feature/psychic-blades").effects.find(
+      (e) => e.type === "featureWeapon",
+    );
+  };
+
+  it("gives Tasha's blades 1d6 psychic, finesse and thrown to 60 feet, and the 1d4 second blade", () => {
+    expect(effectOf("ID_WOTC_TCOE_ARCHETYPE_FEATURE_SOULKNIFE_PSYCHIC_BLADES")).toEqual({
+      type: "featureWeapon",
+      dice: "1d6",
+      damageType: "psychic",
+      properties: ["srd51:property/finesse", "srd51:property/thrown"],
+      range: 60,
+      magical: true,
+      bonusDice: "1d4",
+    });
+  });
+
+  it("gives the 2024 blades a long range of 120 feet and the Vex mastery", () => {
+    expect(
+      effectOf("ID_WOTC_PHB24_ARCHETYPE_FEATURE_ROGUE_SOULKNIFE_PSYCHIC_BLADES"),
+    ).toMatchObject({
+      // The pack points at the 2014 SRD only; the sheet of a 2024 character shows the 2024 twins.
+      properties: ["srd51:property/finesse", "srd51:property/thrown"],
+      range: 60,
+      longRange: 120,
+      mastery: "vex",
+      bonusDice: "1d4",
+    });
+  });
+
+  it("points at properties of the 2014 SRD and at masteries of the 2024 SRD that exist", () => {
+    const known = new Set(
+      [...srd51Packs, ...srd52Packs].flatMap((p) => p.entries.map((e) => e.id)),
+    );
+    for (const weapon of Object.values(FEATURE_WEAPONS)) {
+      for (const id of weapon.properties ?? []) {
+        expect(id).toMatch(/^srd51:/);
+        expect(known.has(id), id).toBe(true);
+      }
+      if (weapon.mastery)
+        expect(known.has(`srd52:property/mastery-${weapon.mastery}`), weapon.mastery).toBe(true);
+    }
   });
 });
 

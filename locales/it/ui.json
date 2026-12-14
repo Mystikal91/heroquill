@@ -3124,5 +3124,6 @@
   "fx.baseSpeed": "Velocità base a piedi",
   "fxhelp.baseSpeed": "Una velocità a piedi che sostituisce una più bassa, prima dei bonus.",
   "hb.o.noShield": "Senza scudo",
-  "fd.alsoFor": "Anche per"
+  "fd.alsoFor": "Anche per",
+  "sheet.bonusAttack": "azione bonus"
 }

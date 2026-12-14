@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { character, content, isForced, shownSheet, updateCharacter } from "../../app/store";
-import type { DamageResult } from "../../engine/equipment";
+import { type DamageResult, allAttacks } from "../../engine/equipment";
 import type { ExplainTarget } from "../../engine/explain";
 import { OVERRIDE } from "../../engine/overrides";
 import { type UiKey, signed, ui } from "../../i18n/ui";
@@ -120,7 +120,7 @@ export function Attacks() {
 
   return (
     <Panel title={ui("sheet.attacks")} tint="combat" icon={CombatIcon}>
-      {s.attacks.length === 0 && (
+      {s.attacks.length === 0 && (s.featureAttacks.length === 0 || carried.length > 0) && (
         <>
           <p class="muted">
             {ui(carried.length > 0 ? "sheet.noAttacksCarried" : "sheet.noAttacks")}
@@ -152,7 +152,7 @@ export function Attacks() {
         </p>
       )}
       <ul class="attack-list">
-        {[...s.attacks, ...(s.unarmed ? [s.unarmed] : [])].map((a) => (
+        {allAttacks(s).map((a) => (
           <li key={a.itemId}>
             <span class="attack-badge" aria-hidden="true">
               <SwordIcon />
@@ -171,6 +171,11 @@ export function Attacks() {
               {a.twoHandedDamage && (
                 <div class="muted">
                   {formatDamage(a.twoHandedDamage)} ({ui("sheet.twoHanded")})
+                </div>
+              )}
+              {a.bonusAttack && (
+                <div class="muted">
+                  {formatDamage(a.bonusAttack)} ({ui("sheet.bonusAttack")})
                 </div>
               )}
             </div>

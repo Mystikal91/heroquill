@@ -4,7 +4,7 @@ import { critDice, critLabel } from "../../app/houseRules";
 import { changePlay, criticalExtra, criticalWeapon, rollCheck, rollDiceText } from "../../app/play";
 import { character, content, sheet } from "../../app/store";
 import { SACRED_WEAPON_ROUNDS_2024 } from "../../engine/durations";
-import { type AttackResult, SACRED_WEAPON } from "../../engine/equipment";
+import { type AttackResult, SACRED_WEAPON, allAttacks } from "../../engine/equipment";
 import { setMagicWeapon, setSacredWeapon, setShillelagh, slotsLeft } from "../../engine/play";
 import { canSpend, spendPool } from "../../engine/spends";
 import { type UiKey, signed, ui } from "../../i18n/ui";
@@ -38,6 +38,10 @@ function AttackCard({ a }: { a: AttackResult }) {
     ...(a.damage ? [{ key: "one", label: undefined, part: a.damage }] : []),
     ...(a.twoHandedDamage
       ? [{ key: "two", label: ui("play.weaponTwoHands"), part: a.twoHandedDamage }]
+      : []),
+    // The second attack of a feature's weapon, made as a bonus action (the second psychic blade).
+    ...(a.bonusAttack
+      ? [{ key: "bonus", label: ui("feature.activation.bonus"), part: a.bonusAttack }]
       : []),
   ].map((d) => ({ ...d, dice: withBonus(d.part.dice, d.part.bonus + rageBonus) }));
   const critical = criticalWeapon.value === a.itemId;
@@ -98,9 +102,9 @@ function AttackCard({ a }: { a: AttackResult }) {
     criticalWeapon.value = landed ? a.itemId : undefined;
     damageDue.value = a.damage && !fumbled ? a.itemId : undefined;
   };
-  const hurt = (dice: string) => {
+  const hurt = (dice: string, what?: string) => {
     const text = critical ? critDice(dice) : dice;
-    const label = `${name} - ${ui("play.damageRoll")}`;
+    const label = `${name} - ${ui("play.damageRoll")}${what ? ` (${what})` : ""}`;
     rollDiceText(critical ? `${label} (${critLabel()})` : label, text);
     if (critical) criticalWeapon.value = undefined;
     damageDue.value = undefined;
@@ -108,7 +112,7 @@ function AttackCard({ a }: { a: AttackResult }) {
 
   const range = a.range.long
     ? ui("play.weaponRange", { normal: distance(a.range.normal), long: distance(a.range.long) })
-    : a.ranged
+    : a.ranged || (a.feature && a.range.normal > 5)
       ? distance(a.range.normal)
       : "";
   const meta = [
@@ -244,7 +248,7 @@ function AttackCard({ a }: { a: AttackResult }) {
               class="card-btn card-roll card-damage"
               data-damage={d.part.type}
               data-due={due || undefined}
-              onClick={() => hurt(d.dice)}
+              onClick={() => hurt(d.dice, d.key === "bonus" ? d.label : undefined)}
             >
               <b>{dice}</b>
               <small>
@@ -264,7 +268,7 @@ export function AttackCards() {
   if (!s) return null;
   return (
     <ul class="plain card-list">
-      {[...s.attacks, ...(s.unarmed ? [s.unarmed] : [])].map((a) => (
+      {allAttacks(s).map((a) => (
         <AttackCard key={a.itemId} a={a} />
       ))}
     </ul>

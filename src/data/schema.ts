@@ -239,6 +239,27 @@ export const PlainEffectSchema = v.variant("type", [
     damageType: v.string(),
   }),
   /**
+   * A weapon the feature itself gives, not an item (the Soulknife's Psychic Blades): an attack of its own,
+   * always there, named after the entry that gives it. It is a melee weapon the character is always
+   * proficient with, and it uses the better of Strength and Dexterity. `properties` are property entries
+   * (finesse, thrown), shown as those of the character's edition when it has them; `range` and `longRange`
+   * are feet when it can be thrown. `mastery` names a mastery property (`vex`: the 2024 SRD's
+   * `property/mastery-vex`) the character can use with it without counting it among the masteries.
+   * `bonusDice` is the damage die of a second attack made as a bonus action (the second blade's 1d4), with
+   * the same modifier.
+   */
+  v.object({
+    type: v.literal("featureWeapon"),
+    dice: v.string(),
+    damageType: v.string(),
+    properties: v.optional(v.array(EntryIdSchema)),
+    range: v.optional(v.number()),
+    longRange: v.optional(v.number()),
+    mastery: v.optional(v.string()),
+    magical: v.optional(v.boolean()),
+    bonusDice: v.optional(v.string()),
+  }),
+  /**
    * A bonus to the damage that spells roll: the modifier of an ability. It applies to the spell of
    * `spell`, to the spells of a `school`, or to damage of a `damageType`; `once` is for "one damage
    * roll of the spell" (Empowered Evocation), else it is added to every roll (Agonizing Blast).

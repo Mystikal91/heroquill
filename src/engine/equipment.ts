@@ -7,6 +7,7 @@ import { type DamageReduction, deriveDamageReductions } from "./damageReduction"
 import type { AbilityResult, PackIndex } from "./derive";
 import { bundleSizeOf } from "./gear";
 import { type AppliedModifier, type ArmorState, appliedModifiers, total } from "./modifiers";
+import { inEdition } from "./rulesets";
 import { placeEquipment } from "./slots";
 import { type Warning, warn } from "./warnings";
 
@@ -33,6 +34,10 @@ export interface AttackResult {
   unarmed?: boolean;
   /** A natural weapon of the species (claws, a bite): there even when a weapon is held. */
   natural?: boolean;
+  /** A weapon a feature makes (a psychic blade): `itemId` is the entry of the feature, not an item. */
+  feature?: boolean;
+  /** The damage of a second attack with it made as a bonus action (the second psychic blade). */
+  bonusAttack?: DamageResult;
   /** The attack can also be made as a bonus action (a monk's martial arts). */
   bonusAction?: boolean;
   /** The bonus the spell Magic Weapon gives the weapon now (0 when it is not on it). */
@@ -101,6 +106,8 @@ export interface EquipmentResult {
    * whoever holds no weapon: with a weapon in hand the other classes have no free hand to hit with.
    */
   unarmed: AttackResult | undefined;
+  /** The weapons features make, not items (the Soulknife's Psychic Blades): always there. */
+  featureAttacks: AttackResult[];
   load: LoadResult;
   /** The flat amounts the character can take off a hit (Heavy Armor Master). */
   damageReductions: DamageReduction[];
@@ -577,6 +584,70 @@ function deriveUnarmed(ctx: Context, armor: ArmorState): AttackResult {
   };
 }
 
+/**
+ * The weapons features make (the `featureWeapon` effect: the Soulknife's Psychic Blades): a melee weapon
+ * the character is always proficient with, the better of Strength and Dexterity, and the dice of the effect
+ * plus that modifier. The bonuses of features apply as to a melee weapon held in one hand, beside the
+ * weapons already in hand.
+ */
+function deriveFeatureWeapons(ctx: Context, armor: ArmorState): AttackResult[] {
+  const { abilities, proficiencyBonus } = ctx;
+  const ability: Ability = abilities.dex.modifier > abilities.str.modifier ? "dex" : "str";
+  const modifier = abilities[ability].modifier;
+  const heldWeapons = ctx.character.inventory.filter((i) => {
+    const entry = i.equipped ? ctx.index.get(i.itemId) : undefined;
+    return Boolean(readItemData(entry)?.weapon);
+  }).length;
+  const grip = {
+    armor,
+    ...bonusState(ctx),
+    weapon: { kind: "melee" as const, twoHanded: false, held: heldWeapons + 1 },
+  };
+  const toHit = appliedModifiers(ctx.sourced, "attack", grip);
+  const extra = appliedModifiers(ctx.sourced, "damage", grip);
+  const applied = [...toHit, ...extra];
+  const bonus = modifier + total(extra);
+  // The mastery is named (`vex`): the property of the character's edition when it has one, else the 2024 SRD's
+  // (only it has masteries). An id is taken as it is.
+  const masteryOf = (name: string): string | undefined =>
+    name.includes(":")
+      ? name
+      : [ctx.character.ruleset, "srd52"]
+          .map((edition) => `${edition}:property/mastery-${name}`)
+          .find((id) => ctx.index.has(id));
+  const attacks: AttackResult[] = [];
+  for (const { effect, source } of ctx.sourced) {
+    if (effect.type !== "featureWeapon" || attacks.some((a) => a.itemId === source)) continue;
+    attacks.push({
+      itemId: source,
+      feature: true,
+      ability,
+      ranged: false,
+      magical: effect.magical === true,
+      enhancement: 0,
+      attackBonus: modifier + proficiencyBonus + total(toHit),
+      proficient: true,
+      damage: { dice: effect.dice, bonus, type: effect.damageType },
+      ...(effect.bonusDice && {
+        bonusAttack: { dice: effect.bonusDice, bonus, type: effect.damageType },
+      }),
+      ...(effect.mastery && masteryOf(effect.mastery) && { mastery: masteryOf(effect.mastery) }),
+      properties: inEdition(effect.properties ?? [], ctx.character.ruleset, ctx.index),
+      range: {
+        normal: effect.range ?? 5,
+        ...(effect.longRange !== undefined && { long: effect.longRange }),
+      },
+      ...(applied.length > 0 && { modifiers: applied }),
+    });
+  }
+  return attacks;
+}
+
+/** Every attack of the sheet in the order it is shown: the weapons, those of features, the unarmed strike. */
+export const allAttacks = (
+  s: Pick<EquipmentResult, "attacks" | "featureAttacks" | "unarmed">,
+): AttackResult[] => [...s.attacks, ...s.featureAttacks, ...(s.unarmed ? [s.unarmed] : [])];
+
 export function deriveEquipment(ctx: Context): EquipmentResult {
   const armor = armorStateOf(ctx);
   const attacks = deriveAttacks(ctx, armor);
@@ -586,6 +657,7 @@ export function deriveEquipment(ctx: Context): EquipmentResult {
     armor,
     armorClass: deriveArmorClass(ctx, armor),
     attacks,
+    featureAttacks: deriveFeatureWeapons(ctx, armor),
     unarmed: free ? unarmed : undefined,
     load: deriveLoad(ctx),
     damageReductions: deriveDamageReductions(ctx.sourced, {

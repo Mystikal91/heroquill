@@ -17,7 +17,7 @@ import { handReductions } from "./damageReduction";
 import { applyScoreImprovements, deriveAbilities, warnFeatPrerequisites } from "./deriveAbilities";
 import { deriveClasses, lookup, reachedFeatures } from "./deriveClasses";
 import { effectResults } from "./deriveEffects";
-import { type EquipmentResult, deriveEquipment, proficiencyKeys } from "./equipment";
+import { type EquipmentResult, allAttacks, deriveEquipment, proficiencyKeys } from "./equipment";
 import {
   exhaustedHitPoints,
   exhaustedSpeed,
@@ -262,8 +262,7 @@ function shownBonuses(equipment: EquipmentResult, modifiers: AppliedModifier[]):
     if (part.source === "feature" && part.feature)
       note({ target: "ac", value: part.value, source: part.feature });
   for (const m of modifiers) note(m);
-  for (const attack of [...equipment.attacks, ...(equipment.unarmed ? [equipment.unarmed] : [])])
-    for (const m of attack.modifiers ?? []) note(m);
+  for (const attack of allAttacks(equipment)) for (const m of attack.modifiers ?? []) note(m);
   return bonuses;
 }
 

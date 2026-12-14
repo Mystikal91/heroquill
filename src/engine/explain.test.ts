@@ -3,6 +3,7 @@ import { ABILITIES } from "../data/schema";
 import { CLASSES, build, complete } from "../test/characters";
 import { srd51Index as index } from "../test/srd51";
 import { deriveSheet } from "./derive";
+import { allAttacks } from "./equipment";
 import { type ExplainTarget, explain } from "./explain";
 
 const sum = (lines: { value: number }[]) => lines.reduce((total, l) => total + l.value, 0);
@@ -19,7 +20,7 @@ describe("explaining a number", () => {
           { kind: "speed" },
           ...ABILITIES.map((ability) => ({ kind: "save" as const, ability })),
           ...sheet.skills.map((s) => ({ kind: "skill" as const, id: s.id })),
-          ...sheet.attacks.map((a) => ({ kind: "attack" as const, itemId: a.itemId })),
+          ...allAttacks(sheet).map((a) => ({ kind: "attack" as const, itemId: a.itemId })),
         ];
         for (const target of targets) {
           const explained = explain(target, sheet, character, index);

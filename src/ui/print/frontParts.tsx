@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { printSettings } from "../../app/printSettings";
 import { content } from "../../app/store";
 import { ABILITIES, type Ability } from "../../data/schema";
-import type { DamageResult } from "../../engine/equipment";
+import { type DamageResult, allAttacks } from "../../engine/equipment";
 import { type UiKey, signed, ui } from "../../i18n/ui";
 import { distance } from "../../i18n/units";
 import { damageName } from "../damageName";
@@ -290,10 +290,10 @@ export function AttacksPanel({ grow = false }: { grow?: boolean }) {
   const name = c.name;
   const mastery = is2024();
   // The unarmed strike is the last row, since everyone has it.
-  const allAttacks = blank.value ? [] : [...s.attacks, ...(s.unarmed ? [s.unarmed] : [])];
+  const rows = blank.value ? [] : allAttacks(s);
   const attackRows = Math.max(
     blank.value ? BLANK_SHEET_ATTACK_ROWS : BLANK_ATTACK_ROWS,
-    allAttacks.length,
+    rows.length,
   );
   const facts = s.facts.filter((f) => !FACTS_AS_DAMAGE.has(f.kind));
   const mastered = s.weaponMasteries.map((id) => name(id));
@@ -311,12 +311,16 @@ export function AttacksPanel({ grow = false }: { grow?: boolean }) {
         </thead>
         <tbody>
           {Array.from({ length: attackRows }, (_, i) => {
-            const a = allAttacks[i];
+            const a = rows[i];
             return (
               <tr key={a?.itemId ?? `blank-${i + 1}`}>
                 <td>{a ? (a.unarmed ? ui("play.unarmed") : name(a.itemId)) : " "}</td>
                 <td>{a ? signed(a.attackBonus) : ""}</td>
-                <td>{a?.damage ? formatDamage(a.damage) : ""}</td>
+                <td>
+                  {a?.damage ? formatDamage(a.damage) : ""}
+                  {a?.bonusAttack &&
+                    ` · ${formatDamage(a.bonusAttack)} (${ui("sheet.bonusAttack")})`}
+                </td>
                 {mastery && <td>{a?.mastery ? name(a.mastery) : ""}</td>}
               </tr>
             );
