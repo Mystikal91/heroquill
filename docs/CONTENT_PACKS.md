@@ -29,6 +29,10 @@ number comes from. The kinds are `abilityBonus`, `proficiency`, `trait`, `choice
   Targets: `ac`, `speed`, `initiative`, `attack`, `damage`, `hpPerLevel`, `save` (every saving
   throw). Conditions: `wearingArmor`, `wearingShield`, `unarmored`, `noHeavyArmor`, `lightOrNoArmor`, `noShield`, `ranged`, `melee`, `dueling` (a one-handed melee weapon with no other
   weapon).
+- `{ "type": "defense", "kind": "resistance", "damage": "slashing", "when": "heavyArmor" }` is a
+  resistance, immunity or vulnerability; `when` is optional and takes the conditions about what is
+  worn (`heavyArmor`, `noHeavyArmor`, `wearingShield` and the like). Those about an attack (`ranged`,
+  `melee`, `dueling`) never hold for it.
 - `{ "type": "abilityFloor", "ability": "str", "value": 19 }` raises an ability score to at
   least that value (Gauntlets of Ogre Power) and never lowers it.
 - `{ "type": "weaponAbility", "ability": "cha", "when": "oneHanded", "proficient": true }` lets

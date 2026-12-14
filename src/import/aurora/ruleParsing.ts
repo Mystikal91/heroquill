@@ -57,7 +57,7 @@ export function readRules(el: Element): Rule[] {
 /**
  * Whether a rule applies in the plain case: nothing optional is chosen. A requirement written as
  * `!SOMETHING` holds, a bare `SOMETHING` does not, unless it is one of the ids in `holds`.
- * Commas mean "and", `||` means "or", brackets group, and `!` negates a word or a whole group:
+ * Commas and `&&` mean "and", `||` means "or", brackets group, and `!` negates a word or a whole group:
  * `!(A||B)` holds when neither is held.
  */
 export function requirementsMet(
@@ -94,7 +94,7 @@ export function castingAbilityOf(source: Source): Ability | undefined {
 export function selectMatches(expression: string, option: Source): boolean {
   const tags = elementTags(option).map((t) => t.toLowerCase());
   const parts = expression
-    .split(",")
+    .split(/,|&&/)
     .map((p) => p.trim())
     .filter(Boolean);
   if (parts.length === 0) return false;

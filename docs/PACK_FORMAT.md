@@ -1795,6 +1795,7 @@ A resistance, an immunity or a vulnerability to a kind of damage. `damage` is on
 | --- | --- | --- | --- |
 | `kind` | `resistance` or `immunity` or `vulnerability` | **yes** |  |
 | `damage` | text (picked: damage) | **yes** |  |
+| `when` | `wearingArmor` or `heavyArmor` or `unarmored` or `noHeavyArmor` or `lightOrNoArmor` or `unarmoredNoShield` or `noShield` or `wearingShield` or `ranged` or `melee` or `dueling` | no |  |
 
 #### `damageReduction`
 

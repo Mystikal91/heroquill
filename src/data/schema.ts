@@ -382,11 +382,15 @@ export const PlainEffectSchema = v.variant("type", [
     when: v.optional(v.picklist(["oneHanded", "magic"])),
     proficient: v.optional(v.boolean()),
   }),
-  /** Resistance, immunity or vulnerability to a type of damage (`fire`, `poison`...). */
+  /**
+   * Resistance, immunity or vulnerability to a type of damage (`fire`, `poison`...). `when` is what the
+   * character must wear for it (the Forge Domain's Saint of Forge and Fire: heavy armor).
+   */
   v.object({
     type: v.literal("defense"),
     kind: v.picklist(["resistance", "immunity", "vulnerability"]),
     damage: v.string(),
+    when: v.optional(v.picklist(MODIFIER_CONDITIONS)),
   }),
   /**
    * A flat amount taken off a hit (Heavy Armor Master: 3, or the proficiency bonus). `value` is the amount

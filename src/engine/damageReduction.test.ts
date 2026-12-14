@@ -76,6 +76,29 @@ describe("damage reduction", () => {
   });
 });
 
+describe("a resistance that asks for heavy armor", () => {
+  const FORGE = "test:feat/forge" as Entry["id"];
+  const forge: Entry = {
+    id: FORGE,
+    kind: "feat",
+    effects: [{ type: "defense", kind: "resistance", damage: "slashing", when: "heavyArmor" }],
+    data: {},
+  };
+  const withForge = new Map<string, Entry>([...index, [FORGE, forge]]);
+  const resistances = (armor: string) => {
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/fighter", level: 3 }];
+    c.feats = [FORGE];
+    c.inventory = [{ itemId: `srd51:item/${armor}`, quantity: 1, equipped: true }];
+    return deriveSheet(c, withForge).defenses.resistance;
+  };
+
+  it("holds only while heavy armor is worn", () => {
+    expect(resistances("plate-armor")).toEqual(["slashing"]);
+    expect(resistances("chain-shirt")).toEqual([]);
+  });
+});
+
 describe("defenses written by hand", () => {
   const withHand = (extra: NonNullable<ReturnType<typeof createCharacter>["extraDefenses"]>) => {
     const c = createCharacter("srd51");

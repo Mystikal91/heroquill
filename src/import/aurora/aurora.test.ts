@@ -2214,6 +2214,8 @@ const LEGACY = wrap(`
       <grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_NECROTIC" />
       <grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_IMMUNITY_POISON" />
       <grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_VULNERAILITY_FIRE" />
+      <grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_SLASHING" equipped="[armor:heavy]" />
+      <grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_COLD" equipped="[shield:any]" />
     </rules>
   </element>
   <element name="Grim Touch" type="Spell" source="Test Book" id="ID_L_SPELL_GRIM">
@@ -2468,7 +2470,10 @@ describe("collections written for other readers", () => {
       { type: "defense", kind: "resistance", damage: "necrotic" },
       { type: "defense", kind: "immunity", damage: "poison" },
       { type: "defense", kind: "vulnerability", damage: "fire" },
+      // Only with heavy armor; what hangs on something else is left out, not given always.
+      { type: "defense", kind: "resistance", damage: "slashing", when: "heavyArmor" },
     ]);
+    expect(result.unsupportedBy.ID_L_RACE_STONE).toBe(1);
   });
 
   it("offers the spells a select asks for by level, school, class and alternatives", () => {

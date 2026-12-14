@@ -41,7 +41,7 @@ function parse(text: string): Node {
       if (text[at] === ")") at++;
       return inside;
     }
-    const word = /^(?:\[[^\]]*\]|[^,()|!]+)/.exec(text.slice(at));
+    const word = /^(?:\[[^\]]*\]|[^,()|!&]+)/.exec(text.slice(at));
     if (!word) {
       at++;
       return { t: "and", of: [] };
@@ -52,8 +52,8 @@ function parse(text: string): Node {
   const and = (): Node => {
     const parts = [term()];
     skip();
-    while (text[at] === ",") {
-      at++;
+    while (text[at] === "," || text[at] === "&") {
+      at += text.startsWith("&&", at) ? 2 : 1;
       parts.push(term());
       skip();
     }

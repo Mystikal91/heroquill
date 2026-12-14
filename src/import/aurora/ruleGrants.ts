@@ -12,7 +12,12 @@ export function mapGrant(
   mapped: MappedRules,
   live: boolean | undefined,
 ): void {
-  if (rule.type === "Proficiency") {
+  // What holds only while something is worn (`equipped`): the app can say it of a resistance with heavy armor
+  // (the Forge Domain's); anything else is left out, not given always.
+  const equipped = (rule.attrs.getAttribute("equipped") ?? "").replace(/\s/g, "");
+  if (equipped && !(rule.type === "Condition" && equipped === "[armor:heavy]")) {
+    mapped.unsupported += 1;
+  } else if (rule.type === "Proficiency") {
     const p = proficiencyOf(ctx, rule.id);
     const expertise = rule.id.match(EXPERTISE_ID);
     if (p) mapped.effects.push({ type: "proficiency", ...p });
@@ -70,6 +75,7 @@ export function mapGrant(
         kind:
           m[1] === "RESISTANCE" ? "resistance" : m[1] === "IMMUNITY" ? "immunity" : "vulnerability",
         damage: slugify(m[2].replace(/_/g, " ")),
+        ...(equipped && { when: "heavyArmor" }),
       });
     else mapped.unsupported += 1;
   } else if (rule.type === "Feat") {

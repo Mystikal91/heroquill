@@ -75,7 +75,8 @@ export function combatantNumbers(c: Combatant): CombatantNumbers {
         if (!multiplier || effect.value > multiplier.value) {
           multiplier = { source, value: effect.value };
         }
-      } else if (effect.type === "defense") {
+      } else if (effect.type === "defense" && !effect.when) {
+        // One that asks for something worn is left out, as a modifier with a `when` is: the tracker cannot check it.
         defenses.push({ source, kind: effect.kind, damage: effect.damage });
       }
     }

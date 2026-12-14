@@ -49,6 +49,7 @@ export function effectLine(effect: Effect): string {
         ? `${optionLabel(effect.target)} ${signed(effect.value)}`
         : summarize(effect);
     case "defense":
+      if (effect.when !== undefined) return summarize(effect);
       return `${ui(
         effect.kind === "resistance"
           ? "sheet.resistances"

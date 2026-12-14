@@ -22,6 +22,13 @@ describe("a requirement", () => {
     expect(holding()("")).toBe(true);
   });
 
+  it("reads && as a comma", () => {
+    expect(holding("A", "C")("A&&C")).toBe(true);
+    expect(holding("A")("A && C")).toBe(false);
+    expect(holding("B", "C")("(A||B)&&!D,C")).toBe(true);
+    expect(holding("A")("A||B&&C")).toBe(true);
+  });
+
   it("takes a condition on the sheet as one word, which nothing holds yet", () => {
     expect(holding()("[str:13]")).toBe(false);
     expect(holding()("![str:13]")).toBe(true);

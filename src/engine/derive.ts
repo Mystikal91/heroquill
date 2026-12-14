@@ -27,7 +27,13 @@ import {
 } from "./exhaustion";
 import { type FeatureValue, deriveFeatureValues } from "./featureValues";
 import { type HouseRules, NO_HOUSE_RULES, exhaustionRuleset, houseFeatEntry } from "./houseRules";
-import { type AppliedModifier, appliedModifiers, total } from "./modifiers";
+import {
+  type AppliedModifier,
+  type ModifierState,
+  appliedModifiers,
+  holds,
+  total,
+} from "./modifiers";
 import { type Movement, deriveMovement, deriveSenses } from "./movement";
 import { markOptionNeeds } from "./optionNeeds";
 import { originLanguagesEntry } from "./originLanguages";
@@ -272,10 +278,15 @@ function shownBonuses(equipment: EquipmentResult, modifiers: AppliedModifier[]):
   return bonuses;
 }
 
-function defensesOf(effects: Effect[], byHand?: ExtraDefense[]): DerivedSheet["defenses"] {
+function defensesOf(
+  effects: Effect[],
+  state: ModifierState,
+  byHand?: ExtraDefense[],
+): DerivedSheet["defenses"] {
   const found: DerivedSheet["defenses"] = { resistance: [], immunity: [], vulnerability: [] };
   for (const e of effects) {
-    if (e.type === "defense" && !found[e.kind].includes(e.damage)) found[e.kind].push(e.damage);
+    if (e.type === "defense" && holds(e.when, state) && !found[e.kind].includes(e.damage))
+      found[e.kind].push(e.damage);
   }
   for (const d of byHand ?? []) {
     if (d.kind !== "reduction" && d.damage && !found[d.kind].includes(d.damage))
@@ -849,7 +860,7 @@ function deriveForm(
     },
     proficiencies,
     traits,
-    defenses: defensesOf(effects, character.extraDefenses),
+    defenses: defensesOf(effects, state, character.extraDefenses),
     damageReductions: [...equipment.damageReductions, ...handReductions(character.extraDefenses)],
     features: [...new Set(features)],
     featureSources: featureSources(index, character, sourced),

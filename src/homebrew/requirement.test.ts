@@ -16,6 +16,11 @@ describe("requirements as a list", () => {
     ]);
   });
 
+  it("reads && as a comma, so that editing keeps the meaning", () => {
+    expect(clausesFromText("A&&!B")).toEqual(clausesFromText("A,!B"));
+    expect(clausesFromText("!(A&&B)")).toEqual(clausesFromText("!(A,B)"));
+  });
+
   it("pushes a negated group down to its words", () => {
     expect(clausesFromText("!(A||B)")).toEqual([
       [

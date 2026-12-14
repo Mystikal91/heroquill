@@ -30,7 +30,7 @@ export function evaluateRequirements(
       return inside;
     }
     // A condition on a number of the sheet, `[str:13]`, is one word up to its closing bracket.
-    const word = /^(?:\[[^\]]*\]|[^,()|!]+)/.exec(text.slice(at));
+    const word = /^(?:\[[^\]]*\]|[^,()|!&]+)/.exec(text.slice(at));
     if (!word) {
       at++; // a stray character: skip it rather than loop
       return true;
@@ -41,8 +41,9 @@ export function evaluateRequirements(
   const and = (negated: boolean): boolean => {
     let value = term(negated);
     skip();
-    while (text[at] === ",") {
-      at++;
+    // Aurora writes "and" as a comma or as `&&`.
+    while (text[at] === "," || text[at] === "&") {
+      at += text.startsWith("&&", at) ? 2 : 1;
       const next = term(negated);
       value = value && next;
       skip();
