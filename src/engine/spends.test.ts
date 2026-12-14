@@ -38,6 +38,77 @@ describe("the features that spend a pool of the class", () => {
     expect(spendPool(play, flurry, sheet.resources)).toEqual(play);
   });
 
+  it("counts the feature's own uses first, or as well as the pool", () => {
+    // A cleric 6 has two Channel Divinity uses; Destroy Undead, given one use of its own here, spends them too.
+    const ownId = "srd51:feature/destroy-undead-cr-1-2-or-below";
+    const entry = index.get(ownId);
+    if (!entry) throw new Error(ownId);
+    const withOwn = (own: "first" | "too") =>
+      new Map(index).set(ownId, {
+        ...entry,
+        effects: [
+          ...entry.effects.filter((e) => e.type !== "spends"),
+          { type: "uses", term: 1, recharge: "long" },
+          { type: "spends", pool: "channelDivinity", own },
+        ],
+      });
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/cleric", level: 6 }];
+    const res = (sheet: ReturnType<typeof deriveSheet>) => sheet.resources;
+    // `too`: each use takes its own use and a Channel Divinity; with its own spent, nothing more.
+    const too = deriveSheet(c, withOwn("too"));
+    const tooSpend = too.spends[ownId];
+    if (!tooSpend?.own) throw new Error("no own counter");
+    let play = spendPool(createPlayState(), tooSpend, res(too));
+    expect(play.resourcesUsed?.[tooSpend.resource]).toBe(1);
+    expect(play.resourcesUsed?.[tooSpend.own.resource]).toBe(1);
+    expect(canSpend(play, tooSpend, res(too))).toBe(false);
+    // `first`: the first use is its own, then the Channel Divinity ones, then nothing.
+    const first = deriveSheet(c, withOwn("first"));
+    const firstSpend = first.spends[ownId];
+    if (!firstSpend?.own) throw new Error("no own counter");
+    play = spendPool(createPlayState(), firstSpend, res(first));
+    expect(play.resourcesUsed?.[firstSpend.own.resource]).toBe(1);
+    expect(play.resourcesUsed?.[firstSpend.resource] ?? 0).toBe(0);
+    play = spendPool(play, firstSpend, res(first));
+    play = spendPool(play, firstSpend, res(first));
+    expect(play.resourcesUsed?.[firstSpend.resource]).toBe(2);
+    expect(canSpend(play, firstSpend, res(first))).toBe(false);
+  });
+
+  it("sizes the die of a check boost by a value of the feature it spends", () => {
+    // A pool feature whose die grows (d6, then d8 at the 5th level), and a boost that rolls it.
+    const poolId = "srd51:feature/fighter-fighting-style";
+    const boostId = "srd51:feature/second-wind";
+    const pool = index.get(poolId);
+    const boost = index.get(boostId);
+    if (!pool || !boost) throw new Error(poolId);
+    const withBoost = new Map(index)
+      .set(poolId, {
+        ...pool,
+        effects: [
+          ...pool.effects,
+          { type: "uses", term: 4, recharge: "long" },
+          { type: "featureValue", name: "die size", term: 6, bonus: "base" },
+          { type: "featureValue", name: "die size", term: 8, minLevel: 5, bonus: "base" },
+        ],
+      })
+      .set(boostId, {
+        ...boost,
+        effects: [
+          ...boost.effects,
+          { type: "checkBoost", dice: "1d6", spends: poolId, size: "die size" },
+        ],
+      });
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/fighter", level: 4 }];
+    expect(deriveSheet(c, withBoost).checkBoosts).toEqual([
+      { feature: boostId, dice: "1d6", spends: poolId },
+    ]);
+    c.classes = [{ classId: "srd51:class/fighter", level: 5 }];
+    expect(deriveSheet(c, withBoost).checkBoosts[0]?.dice).toBe("1d8");
+  });
+
   it("gives each class its own Channel Divinity", () => {
     const sheet = hero([
       { id: "cleric", level: 3 },

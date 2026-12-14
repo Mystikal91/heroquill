@@ -2,6 +2,8 @@ import type { Effect, FeatureTerm, SpendPool } from "../../data/schema";
 import { type Rule, abilityFromWord, readRules } from "./ruleParsing";
 import { slugify } from "./xml";
 
+type EntryId = `${string}:${string}/${string}`;
+
 /** The last words of a stat that is a number (or text) a feature shows: `breath weapon:dc`. */
 const FEATURE_VALUE_NAME =
   /(?::|^.+ )(?:dc|usages?|hp|temp hp|temporary hp|damage|damage type|range|distance|value|amount|creatures|creature-count|count|dice count|dice|dice size|dice:size|die:size|num die|lift|plane|cantrip|objects|charges|attack)$/;
@@ -286,6 +288,25 @@ const SPEND_POOL_NAMES: Record<string, SpendPool> = {
  * names its entry (see `dicePoolAid`). Any other name (Channel Arcana) gives nothing.
  */
 export function spendsOf(el: Element, diePool?: () => string | undefined): Effect[] {
+  const aid = el.getAttribute("id") ?? "";
+  const knack = KNACKS[aid];
+  if (knack) {
+    const entry = diePool?.() as EntryId | undefined;
+    return entry ? [{ type: "checkBoost", dice: "1d6", spends: entry, size: knack }] : [];
+  }
+  const known = OWN_SPENDS[aid];
+  if (known) {
+    const entry = known.pool ? undefined : (diePool?.() as EntryId | undefined);
+    if (!known.pool && !entry) return [];
+    return [
+      ...(known.freeOnce ? [{ type: "uses" as const, term: 1, recharge: "long" as const }] : []),
+      {
+        type: "spends",
+        ...(known.pool ? { pool: known.pool } : { entry }),
+        own: known.freeOnce ? "first" : "too",
+      },
+    ];
+  }
   for (const part of usageParts(el)) {
     const found = part.toLowerCase().match(/^(?:(\d+)(?:\s*-\s*\d+)?\s+)?(.+)$/);
     const name = found?.[2]?.trim() ?? "";
@@ -296,12 +317,36 @@ export function spendsOf(el: Element, diePool?: () => string | undefined): Effec
     // A Hit Die is the character's own, not a die of a pool.
     if (/^[a-z’' ]*\b(?:die|dice)$/.test(name) && !/\bhit di(?:c?e)$/.test(name)) {
       const entry = diePool?.();
-      if (entry)
-        return [{ type: "spends", entry: entry as `${string}:${string}/${string}`, ...costly }];
+      if (entry) return [{ type: "spends", entry: entry as EntryId, ...costly }];
     }
   }
   return [];
 }
+
+/**
+ * Features whose own uses count as well as what they spend, which Aurora does not write: Psychic Whispers is
+ * free once between long rests and takes a Psionic Energy Die after (`freeOnce`, the die of the file's pool);
+ * Harness Divine Power has uses of its own and takes a Channel Divinity each time as well.
+ */
+const OWN_SPENDS: Record<string, { pool?: SpendPool; freeOnce?: true }> = {
+  ID_WOTC_PHB24_ARCHETYPE_FEATURE_ROGUE_SOULKNIFE_PSIONIC_POWER_PSYCHIC_WHISPERS: {
+    freeOnce: true,
+  },
+  ID_WOTC_TCOE_ARCHETYPE_FEATURE_SOULKNIFE_PSIONIC_POWER_PSYCHIC_WHISPERS: { freeOnce: true },
+  ID_WOTC_TCOE_CLASS_FEATURE_CLERIC_HARNESS_DIVINE_POWER: { pool: "channelDivinity" },
+  ID_WOTC_TCOE_CLASS_FEATURE_PALADIN_HARNESS_DIVINE_POWER: { pool: "channelDivinity" },
+};
+
+/**
+ * Psi-Bolstered Knack: a failed check with a proficient skill or tool gets a Psionic Energy Die, spent only if
+ * the check then succeeds (a `checkBoost` on the file's pool). The value is the name of the pool's die size.
+ */
+const KNACKS: Record<string, string> = {
+  ID_WOTC_PHB24_ARCHETYPE_FEATURE_ROGUE_SOULKNIFE_PSIONIC_POWER_PSI_BOLSTERED_KNACK:
+    "rogue:psionic power:dice size",
+  ID_WOTC_TCOE_ARCHETYPE_FEATURE_SOULKNIFE_PSIONIC_POWER_PSI_BOLSTERED_KNACK:
+    "psionic power:dice:size",
+};
 
 /** A `usage` that is a pool of dice (`{{amount}}d{{size}}/Long Rest`, `4d6/Short Rest`). */
 const DICE_POOL_TEXT =

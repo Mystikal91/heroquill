@@ -1319,6 +1319,59 @@ describe("classes and archetypes", () => {
       ${feature("Whispers", "Psionic Energy Die")}
       ${brawler(["PSIONIC", "SUPERIORITY", "WHISPERS"])}`);
     expect(spends(two, "whispers")).toEqual([]);
+    // Known features whose own uses count too, which Aurora does not write.
+    const known = (name: string, aid: string, usage: string) => `
+      <element name="${name}" type="Class Feature" source="Test Book" id="${aid}">
+        <description><p>Text.</p></description>
+        <sheet usage="${usage}" />
+      </element>`;
+    const whispersAid =
+      "ID_WOTC_PHB24_ARCHETYPE_FEATURE_ROGUE_SOULKNIFE_PSIONIC_POWER_PSYCHIC_WHISPERS";
+    const harnessAid = "ID_WOTC_TCOE_CLASS_FEATURE_CLERIC_HARNESS_DIVINE_POWER";
+    const own = read(`
+      ${feature("Psionic", "4d6/Long Rest")}
+      ${known("Psychic Whispers", whispersAid, "Psionic Energy Die")}
+      ${known("Harness Divine Power", harnessAid, "1/Long Rest")}
+      <element name="Brawler" type="Class" source="Test Book" id="ID_T_CLASS_BRAWLER">
+        <description><p>A fighter.</p></description>
+        <setters><set name="hd">d8</set></setters>
+        <rules><grant type="Class Feature" id="ID_T_PSIONIC" level="3" />
+          <grant type="Class Feature" id="${whispersAid}" level="3" />
+          <grant type="Class Feature" id="${harnessAid}" level="3" /></rules>
+      </element>`);
+    const ownPool = own.entries.find((e) => e.id.endsWith("feature/psionic"))?.id;
+    const whispers = own.entries.find((e) => e.id.endsWith("feature/psychic-whispers"));
+    expect(whispers?.effects.filter((e) => e.type === "uses" || e.type === "spends")).toEqual([
+      { type: "uses", term: 1, recharge: "long" },
+      { type: "spends", entry: ownPool, own: "first" },
+    ]);
+    const harness = own.entries.find((e) => e.id.endsWith("feature/harness-divine-power"));
+    expect(harness?.effects.filter((e) => e.type === "spends")).toEqual([
+      { type: "spends", pool: "channelDivinity", own: "too" },
+    ]);
+    expect(harness?.effects.some((e) => e.type === "uses")).toBe(true);
+    // Psi-Bolstered Knack adds a die of the pool to a failed check, sized by the pool's value.
+    const knackAid =
+      "ID_WOTC_PHB24_ARCHETYPE_FEATURE_ROGUE_SOULKNIFE_PSIONIC_POWER_PSI_BOLSTERED_KNACK";
+    const knacked = read(`
+      ${feature("Psionic", "4d6/Long Rest")}
+      ${known("Psi-Bolstered Knack", knackAid, "Psionic Energy Die")}
+      <element name="Brawler" type="Class" source="Test Book" id="ID_T_CLASS_BRAWLER">
+        <description><p>A fighter.</p></description>
+        <setters><set name="hd">d8</set></setters>
+        <rules><grant type="Class Feature" id="ID_T_PSIONIC" level="3" />
+          <grant type="Class Feature" id="${knackAid}" level="3" /></rules>
+      </element>`);
+    const knackPool = knacked.entries.find((e) => e.id.endsWith("feature/psionic"))?.id;
+    const knack = knacked.entries.find((e) => e.id.endsWith("feature/psi-bolstered-knack"));
+    expect(knack?.effects.filter((e) => e.type === "checkBoost" || e.type === "spends")).toEqual([
+      {
+        type: "checkBoost",
+        dice: "1d6",
+        spends: knackPool,
+        size: "rogue:psionic power:dice size",
+      },
+    ]);
   });
 
   it("reads the pool a feature spends from its usage", () => {

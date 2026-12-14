@@ -116,6 +116,28 @@ describe("class resources", () => {
     });
   });
 
+  it("spends from a counter as the person set it in the sheet", () => {
+    // The pool has no uses in the data; the power spends from it.
+    const poolId = "srd51:feature/fighter-fighting-style";
+    const powerId = "srd51:feature/second-wind";
+    const power = index.get(powerId);
+    if (!power) throw new Error(powerId);
+    const withSpends = new Map(index);
+    withSpends.set(powerId, {
+      ...power,
+      effects: [...power.effects, { type: "spends", entry: poolId }],
+    });
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/fighter", level: 1 }];
+    expect(deriveSheet(c, withSpends).spends[powerId]).toBeUndefined();
+    // Uses given in the sheet make the counter the power takes from.
+    c.featureSettings = { [poolId]: { uses: 3 } };
+    expect(deriveSheet(c, withSpends).spends[powerId]?.resource).toBe(`uses:${poolId}`);
+    // Uses taken away leave nothing to spend.
+    c.featureSettings = { [poolId]: { uses: 0 } };
+    expect(deriveSheet(c, withSpends).spends[powerId]).toBeUndefined();
+  });
+
   it("counts a barbarian's rages and shows the rage damage", () => {
     const sheet = hero([{ id: "barbarian", level: 3 }]);
     expect(sheet.resources).toEqual([

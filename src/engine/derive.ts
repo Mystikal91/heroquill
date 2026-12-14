@@ -38,7 +38,13 @@ import { type FeatureSource, featureSources } from "./sources";
 import type { SpellBonus, SpellHealing } from "./spellRolls";
 import type { SpellLists } from "./spells";
 import { type Spend, deriveSpends } from "./spends";
-import { countedBy, deriveFreeSpells, deriveUses, withFeatureSettings } from "./uses";
+import {
+  countedBy,
+  deriveFreeSpells,
+  deriveUses,
+  resourcesWithSettings,
+  withFeatureSettings,
+} from "./uses";
 import { type Warning, warn } from "./warnings";
 import { wordEntry } from "./words";
 
@@ -799,11 +805,21 @@ function deriveForm(
     martialArts,
     ruleset: character.ruleset,
   });
+  const featureValues = deriveFeatureValues(sourced, valueState);
+  const feats = withoutOpenedFeats(featsTaken, index, sourced);
+  // A die whose size is a value of the feature it spends (Psi-Bolstered Knack: d6, then up to d12).
+  const checkBoosts = fromEffects.checkBoosts.map(({ size, ...boost }) => {
+    const sides = size && featureValues[boost.spends]?.find((v) => v.name === size)?.value;
+    return sides && /^\d+$/.test(sides)
+      ? { ...boost, dice: boost.dice.replace(/d\d+/, `d${sides}`) }
+      : boost;
+  });
 
   return {
     ...equipment,
     ...checks,
     ...fromEffects,
+    checkBoosts,
     martialSaveDc:
       forced(OVERRIDE.martialSaveDc) ??
       8 + proficiencyBonus + Math.max(abilities.str.modifier, abilities.dex.modifier),
@@ -837,12 +853,21 @@ function deriveForm(
     damageReductions: [...equipment.damageReductions, ...handReductions(character.extraDefenses)],
     features: [...new Set(features)],
     featureSources: featureSources(index, character, sourced),
-    featureValues: deriveFeatureValues(sourced, valueState),
+    featureValues,
     attunement: { used: attuned, max: attunementMax },
-    spends: deriveSpends(sourced, resources, (entry) => {
-      const owner = ownerOf(entry);
-      return character.classes.find((cl) => ownedBy(owner, cl.classId))?.classId;
-    }),
+    // From the counters as the person set them: a pool they gave uses to, or took away.
+    spends: deriveSpends(
+      sourced,
+      resourcesWithSettings(
+        resources,
+        character.featureSettings,
+        new Set([...traits, ...feats, ...features]),
+      ),
+      (entry) => {
+        const owner = ownerOf(entry);
+        return character.classes.find((cl) => ownedBy(owner, cl.classId))?.classId;
+      },
+    ),
     ...(spellcasting && { spellcasting }),
     spellcasters: casters,
     resources,
@@ -858,7 +883,7 @@ function deriveForm(
       dc: total(spellDcMods),
     }),
     held: [...heldNow],
-    feats: withoutOpenedFeats(featsTaken, index, sourced),
+    feats,
     asi,
     warnings,
   };

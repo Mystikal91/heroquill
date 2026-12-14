@@ -480,7 +480,16 @@ export const PlainEffectSchema = v.variant("type", [
    * `spends` (Tactical Mind: 1d10, a use of Second Wind). If the check still fails the use is not spent: Play gives it
    * back when the person says so, as it does not know the DC.
    */
-  v.object({ type: v.literal("checkBoost"), dice: v.string(), spends: EntryIdSchema }),
+  v.object({
+    type: v.literal("checkBoost"),
+    dice: v.string(),
+    spends: EntryIdSchema,
+    /**
+     * The name of a value (`featureValue`) of the `spends` entry that is the size of the die: `1d6` is rolled as
+     * `1d8` when it is 8 (Psi-Bolstered Knack: a Psionic Energy Die, which grows with the level).
+     */
+    size: v.optional(v.string()),
+  }),
   /** The lowest die that is a critical hit with weapon attacks (Champion: 19, then 18). The lowest counts. */
   v.object({
     type: v.literal("critRange"),
@@ -539,6 +548,13 @@ export const PlainEffectSchema = v.variant("type", [
      */
     entry: v.optional(EntryIdSchema),
     cost: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(9))),
+    /**
+     * The feature's own uses (its `uses` counter) count too: `first` takes one of them while any is
+     * left and the cost only after (Psychic Whispers: the first time after a long rest is free);
+     * `too` takes one of them and the cost each time (Harness Divine Power: a use of its own and a
+     * Channel Divinity).
+     */
+    own: v.optional(v.picklist(["first", "too"])),
   }),
   v.object({
     type: v.literal("resource"),

@@ -170,8 +170,27 @@ export function withFeatureSettings(
     (id) => settings?.[id]?.hidden !== false,
   );
   if (!settings) return { ...sheet, superseded, hiddenFeatures: replaced };
-  let resources = sheet.resources;
+  const resources = resourcesWithSettings(sheet.resources, settings, have);
   const hidden: string[] = [];
+  for (const [id, setting] of Object.entries(settings))
+    if (have.has(id) && setting.hidden && !hidden.includes(id)) hidden.push(id);
+  for (const id of replaced) if (!hidden.includes(id)) hidden.push(id);
+  return { ...sheet, resources, superseded, hiddenFeatures: hidden };
+}
+
+/**
+ * The counters once the uses and recharges the person set are applied (see `withFeatureSettings`).
+ * Applying it twice gives the same counters, so the sheet can work out what features spend from the
+ * counters as the person has them (a pool they gave uses to, or took away) before the settings are
+ * applied to the whole sheet.
+ */
+export function resourcesWithSettings(
+  from: ClassResource[],
+  settings: Record<string, FeatureSetting> | undefined,
+  have: ReadonlySet<string>,
+): ClassResource[] {
+  if (!settings) return from;
+  let resources = from;
   for (const [id, setting] of Object.entries(settings)) {
     // A spell cast without a slot is set by its own id (`free:<entry>:<spell>`).
     const spell = resources.find((r) => r.id === id && r.spell !== undefined);
@@ -182,7 +201,6 @@ export function withFeatureSettings(
       continue;
     }
     if (!have.has(id)) continue;
-    if (setting.hidden && !hidden.includes(id)) hidden.push(id);
     if (setting.uses === undefined && setting.recharge === undefined) continue;
     const current = countedBy(resources, id);
     const max = Math.min(setting.uses ?? current?.max ?? 0, MAX_CUSTOM_USES);
@@ -204,8 +222,7 @@ export function withFeatureSettings(
             },
       );
   }
-  for (const id of replaced) if (!hidden.includes(id)) hidden.push(id);
-  return { ...sheet, resources, superseded, hiddenFeatures: hidden };
+  return resources;
 }
 
 /** The resource that counts the uses of an entry: its own, or a class one that stands for it. */

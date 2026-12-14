@@ -839,6 +839,10 @@ button in Play: `{ "type": "spends", "pool": "ki", "cost": 2 }`. `pool` names th
 takes them from the uses of another entry instead, the counter its own `uses` give (a Soulknife's
 power takes a die from Psionic Power): `{ "type": "spends", "entry": "mypack:feature/psionic-power" }`.
 `entry` wins over `pool` and `reserve`; when that entry gives no counter, the feature has no Use button.
+`own` counts the feature's own `uses` as well: with `first` the button takes one of them while any
+is left and the cost only after (Psychic Whispers is free once between long rests), with `too` it
+takes one of them and the cost each time (Harness Divine Power: a use of its own and a Channel
+Divinity).
 
 ### Reserves
 
@@ -1875,12 +1879,13 @@ Using the feature heals the character `dice` plus `perLevel` times the level of 
 
 #### `checkBoost`
 
-After a failed ability check the character may add `dice` by using up one use of the feature in `spends`. If the check still fails, Play gives the use back when told so.
+After a failed ability check the character may add `dice` by using up one use of the feature in `spends`. If the check still fails, Play gives the use back when told so. `size` names a value (`featureValue`) of that feature which is the size of the die (Psi-Bolstered Knack: `1d6` rolled as `1d8` when the value is 8).
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `dice` | text | **yes** |  |
 | `spends` | entry id (feature, trait) | **yes** |  |
+| `size` | text | no |  |
 
 #### `critRange`
 
@@ -1916,7 +1921,7 @@ How many times a feature can be used between rests, ticked off in Play. `term` i
 
 #### `spends`
 
-Using the feature takes `cost` points (1 when absent) from a pool: `pool` is the pool of a class (`ki`, `focus`, `channelDivinity`, `bardicInspiration`, `sorceryPoints`, `wildShape`), or `reserve` is a reserve declared by the pack, or `entry` is an entry whose own uses it takes (a Soulknife's power takes a die from Psionic Power). `entry` wins over `pool` and `reserve`; when that entry gives no counter, the feature has no Use button.
+Using the feature takes `cost` points (1 when absent) from a pool: `pool` is the pool of a class (`ki`, `focus`, `channelDivinity`, `bardicInspiration`, `sorceryPoints`, `wildShape`), or `reserve` is a reserve declared by the pack, or `entry` is an entry whose own uses it takes (a Soulknife's power takes a die from Psionic Power). `entry` wins over `pool` and `reserve`; when that entry gives no counter, the feature has no Use button. `own` counts the feature's own uses too: `first` takes one of them while any is left and the cost only after (Psychic Whispers, free once between long rests), `too` takes one of them and the cost each time (Harness Divine Power and a Channel Divinity).
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1924,6 +1929,7 @@ Using the feature takes `cost` points (1 when absent) from a pool: `pool` is the
 | `reserve` | text (picked: reserve) | no |  |
 | `entry` | entry id (feature, trait, feat) | no |  |
 | `cost` | number (integer, min 1, max 9) | no |  |
+| `own` | `first` or `too` | no |  |
 
 #### `resource`
 

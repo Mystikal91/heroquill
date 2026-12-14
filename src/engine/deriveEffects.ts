@@ -10,7 +10,6 @@ type EffectResults = Pick<
   | "critRange"
   | "attacksPerAction"
   | "rollDice"
-  | "checkBoosts"
   | "selfHeals"
   | "proficientSkillFloor"
   | "grantedSpells"
@@ -21,6 +20,8 @@ type EffectResults = Pick<
 > & {
   /** Damage features add to attacks (Divine Strike), at the step the level reached. */
   featureDamage: ExtraDamage[];
+  /** The sheet's `checkBoosts`, with the name of the value that sizes the die still to be read. */
+  checkBoosts: (DerivedSheet["checkBoosts"][number] & { size?: string })[];
 };
 
 interface EffectsInput {
@@ -69,7 +70,14 @@ export function effectResults(input: EffectsInput): EffectResults {
     ),
     checkBoosts: sourced.flatMap(({ effect, source }) =>
       effect.type === "checkBoost"
-        ? [{ feature: source, dice: effect.dice, spends: effect.spends }]
+        ? [
+            {
+              feature: source,
+              dice: effect.dice,
+              spends: effect.spends,
+              ...(effect.size && { size: effect.size }),
+            },
+          ]
         : [],
     ),
     selfHeals: Object.fromEntries(
