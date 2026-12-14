@@ -1112,8 +1112,131 @@ describe("classes and archetypes", () => {
     expect(uses("either")).toEqual([{ type: "uses", term: 1, recharge: "short" }]);
     // "Per day" is a long rest.
     expect(uses("daily")).toEqual([{ type: "uses", term: 2, recharge: "long" }]);
-    // A shared pool, a use per turn, a count that grows with the level or one the element does not give: left to the person.
-    for (const slug of ["pooled", "turny", "stepped", "unknown"]) expect(uses(slug)).toEqual([]);
+    // Stats without a kind of bonus add up: one more use at the 9th level, another at the 13th.
+    expect(uses("stepped")).toEqual([
+      { type: "uses", term: 1, recharge: "long", minLevel: 9 },
+      { type: "uses", term: 2, recharge: "long", minLevel: 13 },
+    ]);
+    // A shared pool, a use per turn or a count the element does not give: left to the person.
+    for (const slug of ["pooled", "turny", "unknown"]) expect(uses(slug)).toEqual([]);
+  });
+
+  it("counts the dice of a pool, with the steps of the level as Aurora adds them up", () => {
+    const feature = (id: string, usage: string, rules: string, text = "") => `
+      <element name="${id}" type="Class Feature" source="Test Book" id="ID_T_${id.toUpperCase()}">
+        <description><p>Text.</p></description>
+        <sheet usage="${usage}"><description>${text}</description></sheet>
+        <rules>${rules}</rules>
+      </element>`;
+    const set = wrap(`
+      ${feature(
+        "Psionic",
+        "{{rogue:psionic power:dice amount}}d{{rogue:psionic power:dice size}}/Long Rest",
+        `<stat name="rogue:psionic power:dice size" value="6" bonus="base" />
+         <stat name="rogue:psionic power:dice size" value="8" level="5" bonus="base" />
+         <stat name="rogue:psionic power:dice amount" value="4" bonus="base" />
+         <stat name="rogue:psionic power:dice amount" value="6" level="5" bonus="base" />
+         <stat name="rogue:psionic power:dice amount" value="8" level="9" bonus="base" />`,
+        "You regain 1 expended die when you finish a Short Rest.",
+      )}
+      ${feature(
+        "Superiority",
+        "{{superiority dice:amount}}d{{superiority dice:size}}/Short Rest",
+        `<stat name="superiority dice:amount" value="4" />
+         <stat name="superiority dice:amount" value="1" level="7" />
+         <stat name="superiority dice:amount" value="1" level="15" />
+         <stat name="superiority dice:size" value="8" bonus="size" />`,
+      )}
+      ${feature(
+        "Tasha",
+        "{{psionic power:dice:amount}}d{{psionic power:dice:size}}/Long Rest",
+        `<stat name="soul knife:proficiency" value="proficiency" />
+         <stat name="soul knife:proficiency" value="proficiency" />
+         <stat name="psionic power:dice:amount" value="soul knife:proficiency" bonus="base" />`,
+        "As a bonus action, you can regain one expended die, but you can’t do so again until you finish a short or long rest.",
+      )}
+      ${feature(
+        "Warding",
+        "{{warding flare:count}}/Long Rest",
+        `<stat name="warding flare:count" value="1" bonus="base" />
+         <stat name="warding flare:count" value="wisdom:modifier" bonus="base" />`,
+      )}
+      ${feature(
+        "Harness",
+        "{{harness divine power:usage}}/Long Rest",
+        `<stat name="harness divine power:usage" value="1" bonus="base" />
+         <stat name="harness divine power:usage" value="2" bonus="base" requirements="[level:cleric:6]" />
+         <stat name="harness divine power:usage" value="3" bonus="base" requirements="[level:cleric:18]" />`,
+      )}
+      <element name="Improved" type="Class Feature" source="Test Book" id="ID_T_IMPROVED">
+        <description><p>Text.</p></description>
+        <rules><stat name="superiority dice:size" value="10" bonus="size" level="10" /></rules>
+      </element>
+      ${feature("Healing", "{{level:druid}}d6/Long Rest", "")}
+      ${feature("Technique", "1d{{superior technique:size}}/Short Rest", "")}
+      ${feature("Rests", "1/1d4 Long Rests", "")}
+      <element name="Brawler" type="Class" source="Test Book" id="ID_T_CLASS_BRAWLER">
+        <description><p>A fighter.</p></description>
+        <setters><set name="hd">d8</set></setters>
+        <rules>
+          <grant type="Class Feature" id="ID_T_PSIONIC" level="3" /><grant type="Class Feature" id="ID_T_SUPERIORITY" level="3" />
+          <grant type="Class Feature" id="ID_T_TASHA" level="3" /><grant type="Class Feature" id="ID_T_HEALING" level="2" />
+          <grant type="Class Feature" id="ID_T_TECHNIQUE" level="1" /><grant type="Class Feature" id="ID_T_RESTS" level="1" />
+          <grant type="Class Feature" id="ID_T_WARDING" level="1" /><grant type="Class Feature" id="ID_T_HARNESS" level="2" />
+        </rules>
+      </element>`);
+    const made = parseAurora([set], { ...options, index: new Map(), nameOf: (id) => id });
+    const effects = (slug: string) =>
+      made.entries.find((e) => e.id.endsWith(`feature/${slug}`))?.effects ?? [];
+    const uses = (slug: string) => effects(slug).filter((e) => e.type === "uses");
+    // The 2024 dice: the base highest of what the level reached, and one die back on a short rest.
+    expect(uses("psionic")).toEqual(
+      [4, 6, 8].map((term, i) => ({
+        type: "uses",
+        term,
+        recharge: "long",
+        minLevel: [1, 5, 9][i],
+        shortRegain: 1,
+      })),
+    );
+    // The size of the die is a number the feature shows.
+    expect(effects("psionic")).toContainEqual({
+      type: "featureValue",
+      name: "rogue:psionic power:dice size",
+      term: 8,
+      minLevel: 5,
+      bonus: "base",
+    });
+    // A die that another feature makes bigger is not shown: each feature would show its own size.
+    expect(
+      effects("superiority").filter((e) => e.type === "featureValue" && /size$/.test(e.name)),
+    ).toEqual([]);
+    // The 2014 Battle Master: 4 dice, one more at the 7th and one more at the 15th level.
+    expect(uses("superiority")).toEqual([
+      { type: "uses", term: 4, recharge: "short" },
+      { type: "uses", term: 1, recharge: "short", minLevel: 7 },
+      { type: "uses", term: 2, recharge: "short", minLevel: 15 },
+    ]);
+    // Tasha's Soulknife: a stat named after two of the proficiency bonus; the bonus action is not a short rest.
+    expect(uses("tasha")).toEqual([
+      { type: "uses", term: { of: "proficiency" }, recharge: "long" },
+      { type: "uses", term: { of: "proficiency" }, recharge: "long" },
+    ]);
+    expect(uses("healing")).toEqual([
+      { type: "uses", term: { classLevel: "druid" }, recharge: "long" },
+    ]);
+    expect(uses("technique")).toEqual([{ type: "uses", term: 1, recharge: "short" }]);
+    expect(uses("rests")).toEqual([]);
+    // Levels written as requirements of a class level are steps too: 1, 2 at the 6th, 3 at the 18th.
+    expect(uses("harness")).toEqual([
+      { type: "uses", term: 1, recharge: "long", minLevel: 1 },
+      { type: "uses", term: 2, recharge: "long", minLevel: 6 },
+      { type: "uses", term: 3, recharge: "long", minLevel: 18 },
+    ]);
+    // The highest of 1 and the Wisdom modifier: the modifier, at least once.
+    expect(uses("warding")).toEqual([
+      { type: "uses", term: { mod: "wis" }, recharge: "long", min: 1 },
+    ]);
   });
 
   it("counts a spell cast once between rests one time, not twice, when the usage says it too", () => {
@@ -1172,12 +1295,19 @@ describe("classes and archetypes", () => {
       ${trait("Surge", "Sorcery Point")}
       ${trait("Maneuver", "Superiority Die")}
       ${trait("Turny", "1/Turn")}
+      ${trait("Focus", "Focus Point")}
+      ${trait("Cloak", "3 Focus Points")}
+      ${trait("Mercy", "5 Focus Points — 1/Long Rest")}
+      ${trait("Twin", "2 Sorcery Points")}
+      ${trait("Bastion", "1-5 Sorcery Points")}
       <element name="Folk" type="Race" source="Test Book" id="ID_T_FOLK">
         <description><p>Folk.</p></description>
         <rules>
           <grant type="Racial Trait" id="ID_T_BURST" /><grant type="Racial Trait" id="ID_T_PRAYER" />
           <grant type="Racial Trait" id="ID_T_SURGE" /><grant type="Racial Trait" id="ID_T_MANEUVER" />
-          <grant type="Racial Trait" id="ID_T_TURNY" />
+          <grant type="Racial Trait" id="ID_T_TURNY" /><grant type="Racial Trait" id="ID_T_FOCUS" />
+          <grant type="Racial Trait" id="ID_T_CLOAK" /><grant type="Racial Trait" id="ID_T_MERCY" />
+          <grant type="Racial Trait" id="ID_T_TWIN" /><grant type="Racial Trait" id="ID_T_BASTION" />
         </rules>
       </element>`);
     const made = parseAurora([set], options);
@@ -1189,6 +1319,19 @@ describe("classes and archetypes", () => {
     // A pool the app does not have, and a use per turn, spend nothing.
     expect(spends("maneuver")).toEqual([]);
     expect(spends("turny")).toEqual([]);
+    // The 2024 monk's Focus Points, and the number of points the usage writes before the name.
+    expect(spends("focus")).toEqual([{ type: "spends", pool: "focus" }]);
+    expect(spends("cloak")).toEqual([{ type: "spends", pool: "focus", cost: 3 }]);
+    expect(spends("mercy")).toEqual([{ type: "spends", pool: "focus", cost: 5 }]);
+    expect(spends("twin")).toEqual([{ type: "spends", pool: "sorceryPoints", cost: 2 }]);
+    // A range is chosen at the table: one point, the person spends the rest.
+    expect(spends("bastion")).toEqual([{ type: "spends", pool: "sorceryPoints" }]);
+    // The part after the dash is a count of its own.
+    expect(byId(made, "imp1:trait/mercy").effects).toContainEqual({
+      type: "uses",
+      term: 1,
+      recharge: "long",
+    });
   });
 
   it("marks the fighting style Two-Weapon Fighting of a book", () => {

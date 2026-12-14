@@ -4,7 +4,7 @@ import { slugify } from "./xml";
 
 /** The last words of a stat that is a number (or text) a feature shows: `breath weapon:dc`. */
 const FEATURE_VALUE_NAME =
-  /(?::|^.+ )(?:dc|usages?|hp|temp hp|temporary hp|damage|damage type|range|distance|value|amount|creatures|creature-count|count|dice count|dice|num die|lift|plane|cantrip|objects|charges|attack)$/;
+  /(?::|^.+ )(?:dc|usages?|hp|temp hp|temporary hp|damage|damage type|range|distance|value|amount|creatures|creature-count|count|dice count|dice|dice size|dice:size|die:size|num die|lift|plane|cantrip|objects|charges|attack)$/;
 
 /** Names whose value is a word (a damage type, a plane), not a number. */
 const TEXT_VALUE_NAME = /(?:damage type|plane|cantrip)$/;
@@ -20,10 +20,24 @@ export function featureValueOf(rule: Rule): FeatureTerm | undefined {
     return undefined;
   // A value that depends on what is worn or on a variant of an item is not one number.
   if (rule.attrs.hasAttribute("equipped") || rule.attrs.hasAttribute("alt")) return undefined;
+  // The size of a die that a later feature makes bigger (the Battle Master's d8, d10 with Improved
+  // Combat Superiority): the values of a feature add up only within it, so it would stay a d8.
+  if (DIE_SIZE.test(name) && grownElsewhere(rule.attrs, name)) return undefined;
   const value = rule.value.trim();
   return (
     termOfWord(value) ??
     (TEXT_VALUE_NAME.test(name) && /^[A-Za-z ]+$/.test(value) ? { text: value } : undefined)
+  );
+}
+
+/** The name of the size of a die (`psionic power:dice size`, `superiority dice:size`). */
+const DIE_SIZE = /\bdic?e[: ]size$/;
+
+/** Whether another element of the same file has a stat of this name. */
+function grownElsewhere(stat: Element, name: string): boolean {
+  const own = stat.closest("element");
+  return Array.from(stat.ownerDocument.getElementsByTagName("stat")).some(
+    (s) => s.closest("element") !== own && (s.getAttribute("name") ?? "").toLowerCase() === name,
   );
 }
 
@@ -41,43 +55,204 @@ function termOfWord(value: string): FeatureTerm | undefined {
   return undefined;
 }
 
-/** What the `usage` of a sheet says: how many times (a number or a stat's name) and the rest ("day" is a long rest). */
-const USAGE_TEXT =
-  /^(\d+|\{\{\s*([^{}]+?)\s*\}\})\s*\/\s*(long rest|short rest|long or short rest|short or long rest|day)\.?$/i;
-
 /**
- * The limited uses a feature says it has between rests: `1/Long Rest`, or a count that a stat of
- * the element gives (`{{divine sense:count}}/Long Rest`: 1 plus the Charisma modifier). The name of
- * a shared pool (`Ki`), a kind of action or a use per turn is not a count of the feature and gives
- * nothing, and neither does a count that changes with the level (the stats add up there, and the
- * sheet cannot tell a step from a total): the person sets those in the sheet.
+ * What the `usage` of a sheet says: how many times (a number or a stat's name), for a pool of dice
+ * the size of the die after a `d` (`{{psionic power:dice amount}}d{{psionic power:dice size}}`, read
+ * as the number of dice), and the rest ("day" is a long rest).
  */
-export function usesOf(el: Element): Effect[] {
+const USAGE_TEXT =
+  /^(\d+|\{\{\s*([^{}]+?)\s*\}\})(?:\s*d\s*(?:\d+|\{\{[^{}]+\}\}))?\s*\/\s*(long rest|short rest|long or short rest|short or long rest|day)\.?$/i;
+
+/** The stats that count what the class itself counts (rages, Wild Shape, Channel Divinity...), by the first part of their name. */
+const CLASS_COUNTERS = new Set([
+  "rage",
+  "barbarian rage",
+  "wild shape",
+  "bardic inspiration",
+  "channel divinity",
+  "ki",
+  "focus",
+  "focus points",
+  "sorcery points",
+]);
+
+/** The sheet's text says that a short rest gives one use back (the 2024 Soulknife and Psi Warrior: one die). */
+const SHORT_REGAIN_TEXT = /\bregain (?:1|one) expended [^.]*?\bwhen you finish a short rest\b/i;
+
+/** The `usage` of the sheet of an element, or of a part of it, in pieces (`5 Focus Points — 1/Long Rest`). */
+function usageParts(el: Element): string[] {
   const sheet = el.querySelector(":scope > sheet");
   const text = [sheet, ...(sheet?.querySelectorAll("[usage]") ?? [])]
     .map((node) => node?.getAttribute("usage"))
     .find(Boolean);
-  const found = text?.trim().match(USAGE_TEXT);
+  return (text ?? "")
+    .split("—")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+/**
+ * The limited uses a feature says it has between rests: `1/Long Rest`, a count that a stat of the
+ * element gives (`{{divine sense:count}}/Long Rest`: 1 plus the Charisma modifier), or the number of
+ * dice of a pool (`4d6/Long Rest`: four dice to spend). The name of a shared pool (`Ki`), a kind of
+ * action or a use per turn is not a count of the feature and gives nothing: the person sets those in
+ * the sheet. A count that changes with the level becomes steps (see `countTerms`).
+ */
+export function usesOf(el: Element): Effect[] {
+  const found = usageParts(el)
+    .map((part) => part.match(USAGE_TEXT))
+    .find(Boolean);
   if (!found) return [];
   // "Long or short rest" comes back on the short one.
   const rest = /short|\bor\b/i.test(found[3] ?? "") ? "short" : "long";
-  const effect = (term: FeatureTerm): Effect => ({ type: "uses", term, recharge: rest });
+  const description = el.querySelector(":scope > sheet > description")?.textContent ?? "";
+  const shortRegain = rest === "long" && SHORT_REGAIN_TEXT.test(description);
+  const effect = (term: FeatureTerm, minLevel?: number, min?: number): Effect => ({
+    type: "uses",
+    term,
+    recharge: rest,
+    ...(minLevel !== undefined && { minLevel }),
+    ...(min !== undefined && { min }),
+    ...(shortRegain && { shortRegain: 1 }),
+  });
   if (found[2] === undefined) return [effect(Number(found[1]))];
   const name = found[2].toLowerCase();
-  const stats = readRules(el).filter((r) => r.tag === "stat" && r.name.toLowerCase() === name);
-  if (stats.length > 0) {
-    if (stats.some((r) => r.level !== undefined || r.attrs.hasAttribute("alt"))) return [];
-    const terms = stats.map((r) => termOfWord(r.value.trim()));
-    return terms.every((t) => t !== undefined) ? terms.map((t) => effect(t as FeatureTerm)) : [];
-  }
+  // A subclass that restates a counter of the class (the Moon druid's `{{wild shape:uses}}`) would count it twice.
+  if (CLASS_COUNTERS.has((name.split(":")[0] ?? "").replace(/-/g, " ").trim())) return [];
+  const count = countTerms(el, name);
+  return count ? count.terms.map(({ term, minLevel }) => effect(term, minLevel, count.min)) : [];
+}
+
+type CountTerms = { terms: { term: FeatureTerm; minLevel?: number }[]; min?: number };
+
+/**
+ * The terms of a count that the stats of an element named `name` give, as Aurora adds them up:
+ * stats without a kind of `bonus` add up, and of those with the same `bonus` only the highest counts.
+ * Those that come at a level become steps that hold the whole of what comes with the levels at that
+ * level (the engine adds the last step reached to the terms without a level): the 2014 Battle Master's
+ * 4 dice, +1 at the 7th and +1 at the 15th give 4 and the steps 1 and 2; the 2024 one's 4, 5 at the
+ * 7th and 6 at the 15th, all of the bonus `base`, give the steps 4, 5 and 6. A stat whose value is the
+ * name of other stats of the element stands for those (the Soulknife of Tasha's: twice the
+ * proficiency bonus). A number and a term of the same `bonus` are the term with that number as the
+ * least (`min`). Nothing when a term cannot be read or a term that is not a number comes with a
+ * level, or with a variant (`alt`).
+ */
+function countTerms(el: Element, name: string): CountTerms | undefined {
+  const all = readRules(el).filter((r) => r.tag === "stat");
+  const named = (n: string) => all.filter((r) => r.name.toLowerCase() === n);
+  const stats = named(name);
   // `{{proficiency}}` and `{{wisdom:modifier}}` name the value itself.
-  const term = termOfWord(name);
-  return term === undefined ? [] : [effect(term)];
+  if (stats.length === 0) {
+    const term = termOfWord(name);
+    return term === undefined ? undefined : { terms: [{ term }] };
+  }
+  if (stats.some((r) => r.attrs.hasAttribute("alt"))) return undefined;
+  // The level a stat comes at: its `level`, or a requirement of a level in a class (Harness Divine
+  // Power: `[level:cleric:6]`). Any other requirement is not a count the sheet can tell. The class
+  // is not kept: the step counts the level of the class that gives the feature, or of the whole
+  // character when no class does (Harness Divine Power comes from an optional feature), so a
+  // multiclass character may get a step early; the person can set the uses in the sheet.
+  const levels = new Map<Rule, number | undefined>();
+  for (const r of stats) {
+    const wanted = r.requirements.trim();
+    const at = wanted.match(/^\[level:[^:\]]+:(\d+)\]$/);
+    if (wanted && !at) return undefined;
+    levels.set(r, r.level ?? (at?.[1] ? Number(at[1]) : undefined));
+  }
+  const levelOf = (r: Rule) => levels.get(r);
+  const termsOf = (r: Rule): FeatureTerm[] | undefined => {
+    const word = r.value.trim();
+    const term = termOfWord(word);
+    if (term !== undefined) return [term];
+    const refs = word.toLowerCase() === name ? [] : named(word.toLowerCase());
+    const plain = refs.every(
+      (s) =>
+        s.level === undefined &&
+        !s.requirements.trim() &&
+        !s.attrs.hasAttribute("bonus") &&
+        !s.attrs.hasAttribute("alt"),
+    );
+    const terms = refs.map((s) => termOfWord(s.value.trim()));
+    return refs.length > 0 && plain && terms.every((t) => t !== undefined)
+      ? (terms as FeatureTerm[])
+      : undefined;
+  };
+  const plain: FeatureTerm[] = [];
+  // Numbers that come at a level, with the kind of bonus they share (none: they add up).
+  const stepped: { level: number; value: number; bonus: string | undefined }[] = [];
+  const groups = new Map<string, Rule[]>();
+  for (const r of stats) {
+    const bonus = r.attrs.getAttribute("bonus") ?? undefined;
+    if (bonus !== undefined) groups.set(bonus, [...(groups.get(bonus) ?? []), r]);
+    else {
+      const level = levelOf(r);
+      if (level === undefined) {
+        const terms = termsOf(r);
+        if (!terms) return undefined;
+        plain.push(...terms);
+        continue;
+      }
+      const value = termOfWord(r.value.trim());
+      if (typeof value !== "number") return undefined;
+      stepped.push({ level, value, bonus });
+    }
+  }
+  let min: number | undefined;
+  for (const [bonus, members] of groups) {
+    const [only] = members;
+    if (members.length === 1 && only && levelOf(only) === undefined) {
+      const terms = only ? termsOf(only) : undefined;
+      if (!terms) return undefined;
+      plain.push(...terms);
+      continue;
+    }
+    if (members.every((r) => levelOf(r) === undefined)) {
+      // The highest of a number and one term that is not: the term, at least that number (Warding
+      // Flare: the Wisdom modifier, at least once).
+      const terms = members.map((r) => termOfWord(r.value.trim()));
+      const numbers = terms.filter((t): t is number => typeof t === "number");
+      const others = terms.filter((t) => typeof t !== "number");
+      if (others.length === 0) plain.push(Math.max(...numbers));
+      else if (others.length === 1 && others[0] !== undefined && min === undefined) {
+        plain.push(others[0]);
+        min = Math.max(...numbers);
+      } else return undefined;
+      continue;
+    }
+    for (const r of members) {
+      const value = termOfWord(r.value.trim());
+      if (typeof value !== "number") return undefined;
+      stepped.push({ level: levelOf(r) ?? 1, value, bonus });
+    }
+  }
+  // The least applies to the whole count, so only to a count of that one term.
+  if (min !== undefined)
+    return plain.length === 1 && stepped.length === 0
+      ? { terms: plain.map((term) => ({ term })), min }
+      : undefined;
+  const result: { term: FeatureTerm; minLevel?: number }[] = plain.map((term) => ({ term }));
+  const steps = [...new Set(stepped.map((s) => s.level))].sort((a, b) => a - b);
+  let last = 0;
+  for (const level of steps) {
+    const reached = stepped.filter((s) => s.level <= level);
+    const best = new Map<string, number>();
+    let total = 0;
+    for (const s of reached) {
+      if (s.bonus === undefined) total += s.value;
+      else best.set(s.bonus, Math.max(best.get(s.bonus) ?? Number.NEGATIVE_INFINITY, s.value));
+    }
+    for (const value of best.values()) total += value;
+    if (total !== last) result.push({ term: total, minLevel: level });
+    last = total;
+  }
+  return { terms: result };
 }
 
 /** The pools of the class that Aurora names in a `usage`, as the kind of resource the app has for them. */
 const SPEND_POOL_NAMES: Record<string, SpendPool> = {
   ki: "ki",
+  "focus point": "focus",
+  "focus points": "focus",
   "channel divinity": "channelDivinity",
   "sorcery point": "sorceryPoints",
   "sorcery points": "sorceryPoints",
@@ -87,17 +262,20 @@ const SPEND_POOL_NAMES: Record<string, SpendPool> = {
 
 /**
  * The pool a feature takes points from, when its `usage` is the name of one the class has
- * (`<sheet usage="Ki">`): the feature then spends from that counter. Aurora does not say how many,
- * and the text is not read for it, so it takes one; the person can change that. A pool the app does
- * not have (Superiority Die, Channel Arcana) gives nothing.
+ * (`<sheet usage="Ki">`, `usage="3 Focus Points"`): the feature then spends from that counter, as many
+ * points as the number before the name says, else one; the person can change that. A range
+ * (`1-5 Sorcery Points`) is one point too. A pool the app does not have (Superiority Die, Channel
+ * Arcana) gives nothing.
  */
 export function spendsOf(el: Element): Effect[] {
-  const sheet = el.querySelector(":scope > sheet");
-  const text = [sheet, ...(sheet?.querySelectorAll("[usage]") ?? [])]
-    .map((node) => node?.getAttribute("usage"))
-    .find(Boolean);
-  const pool = text ? SPEND_POOL_NAMES[text.trim().toLowerCase()] : undefined;
-  return pool ? [{ type: "spends", pool }] : [];
+  for (const part of usageParts(el)) {
+    const found = part.toLowerCase().match(/^(?:(\d+)(?:\s*-\s*\d+)?\s+)?(.+)$/);
+    const pool = found?.[2] ? SPEND_POOL_NAMES[found[2].trim()] : undefined;
+    if (!pool) continue;
+    const cost = found?.[1] !== undefined && !/-/.test(part) ? Number(found[1]) : 1;
+    return [{ type: "spends", pool, ...(cost > 1 && cost <= 9 && { cost }) }];
+  }
+  return [];
 }
 
 /**

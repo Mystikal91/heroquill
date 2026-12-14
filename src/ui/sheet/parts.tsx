@@ -95,7 +95,9 @@ export function featureValueLabel({ name, value }: FeatureValue): string {
     .replace(/:/g, " ")
     .replace(/\b(dc|hp)\b/g, (w) => w.toUpperCase())
     .trim();
-  return `${words.charAt(0).toUpperCase()}${words.slice(1)}: ${value}`;
+  // The size of a die is shown as a die: "Psionic power dice size: d8".
+  const shown = /^\d+$/.test(value) && /\bdic?e[: ]size$/.test(name) ? `d${value}` : value;
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}: ${shown}`;
 }
 
 /** The numbers a feature shows (a save DC, dice, a range), worked out for the character. */

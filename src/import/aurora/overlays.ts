@@ -38,8 +38,13 @@ function plainFeatureValues(effects: Effect[]): Effect[] {
       e.type === "featureValue" && typeof e.term === "object" && "text" in e.term ? [e.name] : [],
     ),
   );
+  // The size of a die: the entry of the app has its dice already (the breath weapon's).
   return effects.filter(
-    (e) => e.type === "featureValue" && !words.has(e.name) && !AURORA_DATA_ERRORS.has(e.name),
+    (e) =>
+      e.type === "featureValue" &&
+      !words.has(e.name) &&
+      !AURORA_DATA_ERRORS.has(e.name) &&
+      !/\bdic?e[: ]size$/.test(e.name),
   );
 }
 
@@ -56,8 +61,13 @@ function missingKinds(own: Effect[], mapped: Effect[]): Effect[] {
   const freeCast = own.some(
     (e) => (e.type === "choice" || e.type === "grantSpell") && (e.free || e.atWill),
   );
+  // A count that grows with the level is one the class table of the app keeps (rages), if any.
+  const stepped = mapped.some((e) => e.type === "uses" && e.minLevel !== undefined);
   return mapped.filter(
-    (e) => ADDED_KINDS.has(e.type) && !kinds.has(e.type) && !(e.type === "uses" && freeCast),
+    (e) =>
+      ADDED_KINDS.has(e.type) &&
+      !kinds.has(e.type) &&
+      !(e.type === "uses" && (freeCast || stepped)),
   );
 }
 
