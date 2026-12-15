@@ -23,6 +23,20 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.47.1",
+    date: "2026-12-15",
+    notes: [
+      {
+        kind: "fix",
+        en: "Fixed a bug where anyone coming back to an expired online table was told that its code did not exist: the app now explains that the table is over and that a new code is needed, to the DM too.",
+        it: "Risolto un bug per cui chi rientrava in un tavolo online scaduto leggeva che il codice non esisteva: ora l'app spiega che il tavolo è finito e che serve un nuovo codice, anche al master.",
+        fr: "Correction d'un bug : en revenant à une table en ligne expirée, on lisait que son code n'existait pas. L'application explique maintenant que la table est terminée et qu'il faut un nouveau code, au MJ aussi.",
+        de: "Ein Fehler wurde behoben: Wer an einen abgelaufenen Online-Tisch zurückkehrte, las, dass es den Code nicht gibt. Jetzt erklärt die App, dass der Tisch beendet ist und ein neuer Code nötig ist, auch dem SL.",
+        es: "Corregido un error por el que quien volvía a una mesa en línea caducada leía que el código no existía: ahora la aplicación explica que la mesa ha terminado y que hace falta un código nuevo, también al DM.",
+      },
+    ],
+  },
+  {
     version: "1.47.0",
     date: "2026-12-14",
     notes: [
