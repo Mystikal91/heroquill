@@ -27,7 +27,7 @@ vi.mock("../relay/client", () => ({
   },
 }));
 
-import { dbGet } from "../storage/db";
+import { dbGet, dbPut } from "../storage/db";
 import {
   DEFAULT_NAMES,
   addPlayersToFight,
@@ -58,7 +58,7 @@ import {
   updateEncounter,
 } from "./dm";
 import { onlineSettings } from "./dmSettings";
-import { closeTable, openTable, tableCode } from "./table";
+import { closeTable, openTable, switchTable, tableCode, tableExpired } from "./table";
 import { takeUndo, undoOffer } from "./undo";
 
 const dmLine = () =>
@@ -517,5 +517,21 @@ describe("what the DM's screen sends to the players", () => {
     await selectCampaign(second);
     for (let n = 0; n < lines.length; n++)
       expect(JSON.stringify(sentOn(n))).not.toContain("Secret dragon");
+  });
+
+  it("says that the last table expired, until a new one is opened", async () => {
+    const opened = lines.length;
+    const old = { code: "ABCDEF", secret: "s", touched: Date.now() - 13 * 3_600_000 };
+    await dbPut("meta", old, "table:away");
+    await switchTable("away");
+    expect(tableExpired.value).toBe(true);
+    await switchTable("never");
+    expect(tableExpired.value).toBe(false);
+    await switchTable("away");
+    expect(tableExpired.value).toBe(true);
+    expect(lines).toHaveLength(opened);
+    await openTable("away");
+    expect(tableExpired.value).toBe(false);
+    expect(tableCode.value).not.toBe("ABCDEF");
   });
 });

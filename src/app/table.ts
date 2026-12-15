@@ -35,6 +35,8 @@ export const tableCode = signal<string | undefined>(undefined);
 export const tableState = signal<LinkState>("connecting");
 /** Why the room ended the table, when it did. */
 export const tableBye = signal<ByeReason | undefined>(undefined);
+/** The last table of the open campaign expired while the DM was away: the next one has another code. */
+export const tableExpired = signal(false);
 export const tableView = signal<DmTable>(emptyTable());
 /** Lines from players the DM has not seen yet: the pill in the header shows how many. */
 export const tableUnread = signal(0);
@@ -66,6 +68,7 @@ function stop() {
   owner = undefined;
   tableCode.value = undefined;
   tableBye.value = undefined;
+  tableExpired.value = false;
   tableView.value = emptyTable();
   sentView = "";
   wanted = undefined;
@@ -141,7 +144,8 @@ export async function switchTable(campaignId: string) {
   // Another campaign was opened, or a table, while this one was looked for.
   if (turn !== switches) return;
   if (!saved || Date.now() - saved.touched > LIFETIME_MS) {
-    if (saved) void dbDelete("meta", key(campaignId));
+    // What was saved stays until a new table takes its place, so the DM is told however often the app is reopened.
+    tableExpired.value = saved !== undefined;
     return;
   }
   connect(campaignId, saved);

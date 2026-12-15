@@ -3125,5 +3125,8 @@
   "fxhelp.baseSpeed": "Una velocidad a pie que sustituye a una más baja, antes de los bonos.",
   "hb.o.noShield": "Sin escudo",
   "fd.alsoFor": "También para",
-  "sheet.bonusAttack": "acción adicional"
+  "sheet.bonusAttack": "acción adicional",
+  "table.ended.expired": "La mesa ha caducado tras 12 horas sin actividad. Pide el nuevo código a tu DM.",
+  "table.ended.gone": "La mesa en la que estabas ya no existe: el DM la cerró, o caducó tras 12 horas sin actividad. Pídele el nuevo código.",
+  "dm.table.expired": "La mesa anterior ha caducado. Abre una nueva y da el nuevo código a tus jugadores."
 }

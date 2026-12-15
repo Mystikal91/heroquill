@@ -151,6 +151,8 @@ export const joinedCode = signal<string | undefined>(read()?.code);
 export const playerState = signal<LinkState>("connecting");
 /** Why the room sent the player away, when it did. */
 export const playerBye = signal<ByeReason | undefined>(undefined);
+/** The table that ended had given this device a seat: without a room now, its code was not mistyped. */
+export const wasSeated = signal(false);
 export const dmOnline = signal(false);
 export const trackerView = signal<TrackerView | undefined>(undefined);
 export const initiativeAsked = signal(false);
@@ -374,6 +376,7 @@ function connect(saved: Saved) {
       playerState.value = state;
       if (state === "ended") {
         playerBye.value = bye;
+        wasSeated.value = saved.seat !== undefined;
         stopWatching?.();
         stopWatching = undefined;
         clearFight();

@@ -33,6 +33,7 @@ import {
   myTurn,
   tableRequest,
   trackerView,
+  wasSeated,
 } from "./playerTable";
 import { character, content, sheet } from "./store";
 
@@ -103,6 +104,18 @@ describe("the player's side of the table", () => {
     welcome();
     end("closed");
     expect(seat()).toBeUndefined();
+  });
+
+  it("tells a table that is over from a code that was never one", () => {
+    const end = (bye: ByeReason) => (line.options as LinkOptions).onState("ended", bye);
+    // The app opens again on the seat it had, and the room is gone.
+    joinTable("ABCDEF");
+    end("no-room");
+    expect(wasSeated.value).toBe(true);
+    // The same code typed again by hand is only a code.
+    joinTable("ABCDEF");
+    end("no-room");
+    expect(wasSeated.value).toBe(false);
   });
 
   it("clears the fight and what was asked when the table is closed, and hears the next table", async () => {

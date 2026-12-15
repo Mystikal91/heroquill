@@ -18,6 +18,7 @@ import {
   tellDm,
   trackerView,
   unreadFromDm,
+  wasSeated,
 } from "../app/playerTable";
 import { ui } from "../i18n/ui";
 import type { ByeReason, TrackerView } from "../relay/protocol";
@@ -82,15 +83,17 @@ export function TableChipFace({
   );
 }
 
-const endedKey = (bye: ByeReason | undefined) => {
+const endedKey = (bye: ByeReason | undefined, seated: boolean) => {
   switch (bye) {
     case "closed":
-    case "expired":
       return "table.ended.closed";
+    case "expired":
+      return "table.ended.expired";
     case "kicked":
       return "table.ended.kicked";
     case "no-room":
-      return "table.ended.noRoom";
+      // The app came back by itself to a table that is over; a code typed by hand may just be wrong.
+      return seated ? "table.ended.gone" : "table.ended.noRoom";
     case "full":
       return "table.ended.full";
     default:
@@ -244,7 +247,7 @@ export function PlayerTableChip() {
         {!joined || ended ? (
           <>
             <h2 class="popover-heading">{ui("dm.table.title")}</h2>
-            {ended && <p>{ui(endedKey(playerBye.value))}</p>}
+            {ended && <p>{ui(endedKey(playerBye.value, wasSeated.value))}</p>}
             <p class="muted">{ui("table.join.intro")}</p>
             <form
               class="table-join-form"

@@ -3125,5 +3125,8 @@
   "fxhelp.baseSpeed": "Eine Bewegungsrate zu Fuß, die eine niedrigere ersetzt, vor den Boni.",
   "hb.o.noShield": "Ohne Schild",
   "fd.alsoFor": "Auch für",
-  "sheet.bonusAttack": "Bonusaktion"
+  "sheet.bonusAttack": "Bonusaktion",
+  "table.ended.expired": "Der Tisch ist nach 12 Stunden ohne Aktivität abgelaufen. Frag deinen SL nach dem neuen Code.",
+  "table.ended.gone": "Den Tisch, an dem du warst, gibt es nicht mehr: Der SL hat ihn geschlossen, oder er ist nach 12 Stunden ohne Aktivität abgelaufen. Frag nach dem neuen Code.",
+  "dm.table.expired": "Der vorherige Tisch ist abgelaufen. Öffne einen neuen und gib deinen Spielern den neuen Code."
 }

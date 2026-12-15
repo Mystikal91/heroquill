@@ -13,6 +13,7 @@ import {
   seatOpen,
   tableBye,
   tableCode,
+  tableExpired,
   tablePanel,
   tableState,
   tableUnread,
@@ -552,6 +553,7 @@ export function TableDrawer() {
         {!code || state === "ended" ? (
           <div class="tbl-intro">
             {state === "ended" && code && <p>{endedText()}</p>}
+            {!code && tableExpired.value && <p>{ui("dm.table.expired")}</p>}
             <p class="muted">{ui("dm.table.intro")}</p>
             {code && !isFinal(tableBye.value) && (
               <button type="button" class="primary" onClick={() => void reconnectTable(camp.id)}>

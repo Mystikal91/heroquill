@@ -3125,5 +3125,8 @@
   "fxhelp.baseSpeed": "A walking speed that replaces a lower one, before the bonuses.",
   "hb.o.noShield": "No shield",
   "fd.alsoFor": "Also for",
-  "sheet.bonusAttack": "bonus action"
+  "sheet.bonusAttack": "bonus action",
+  "table.ended.expired": "The table has expired after 12 hours without activity. Ask your DM for the new code.",
+  "table.ended.gone": "The table you were at is gone: the DM closed it, or it expired after 12 hours without activity. Ask them for the new code.",
+  "dm.table.expired": "The previous table has expired. Open a new one and give your players the new code."
 }
