@@ -459,6 +459,9 @@ def fill(
     else:
         report["facts differ"] += 1
         facts = {"languages": rest[-2]} if len(rest) >= 2 else {}
+    # The translated books print the immunities of the will-o'-wisp before its resistances.
+    if slug == "will-o-wisp" and "resistances" in facts and "immunities" in facts:
+        facts["resistances"], facts["immunities"] = facts["immunities"], facts["resistances"]
     for field_name in ("vulnerabilities", "resistances", "immunities"):
         if facts.get(field_name):
             out[f"{slug}.{field_name}"] = facts[field_name]
