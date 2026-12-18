@@ -7,6 +7,7 @@ import {
   startingWealthOf,
 } from "../data/startingEquipment";
 import { srd51Index } from "../test/srd51";
+import { srd52Index } from "../test/srd52";
 import { categoryItems, noPicks, resolveStarting, slotKeys, takenOption } from "./startingGear";
 
 const entry = (id: string) => {
@@ -80,6 +81,33 @@ describe("the starting equipment of the classes of the SRD", () => {
   it("asks nothing of the acolyte but a holy symbol", () => {
     const acolyte = startingChoicesOf(entry("srd51:background/acolyte"));
     expect(acolyte).toEqual([{ options: [{ items: [{ category: "holy-symbols", count: 1 }] }] }]);
+  });
+});
+
+describe("the 2024 starting equipment", () => {
+  const holy = { category: "holy-symbols", count: 1 };
+  const partsOf = (id: string) => {
+    const found = srd52Index.get(id);
+    if (!found) throw new Error(id);
+    return startingChoicesOf(found).flatMap((c) => c.options.flatMap((o) => o.items));
+  };
+
+  it("gives the Cleric, the Paladin and the Acolyte a holy symbol to pick, not an item that does not exist", () => {
+    for (const id of ["srd52:class/cleric", "srd52:class/paladin", "srd52:background/acolyte"])
+      expect(partsOf(id), id).toContainEqual(holy);
+    expect(categoryItems("holy-symbols", srd52Index, "srd52")).toEqual([
+      "srd52:item/amulet",
+      "srd52:item/emblem",
+      "srd52:item/reliquary",
+    ]);
+  });
+
+  it("only names items that are in the SRD", () => {
+    for (const e of srd52Index.values()) {
+      if (e.kind !== "class" && e.kind !== "background") continue;
+      for (const part of partsOf(e.id))
+        if ("item" in part) expect(srd52Index.has(part.item), `${e.id}: ${part.item}`).toBe(true);
+    }
   });
 });
 

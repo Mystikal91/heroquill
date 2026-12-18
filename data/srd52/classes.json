@@ -1524,8 +1524,8 @@
                     "quantity": 1
                   },
                   {
-                    "item": "srd52:item/holy-symbols",
-                    "quantity": 1
+                    "category": "holy-symbols",
+                    "count": 1
                   },
                   {
                     "item": "srd52:item/priests-pack",
@@ -3522,8 +3522,8 @@
                     "quantity": 6
                   },
                   {
-                    "item": "srd52:item/holy-symbols",
-                    "quantity": 1
+                    "category": "holy-symbols",
+                    "count": 1
                   },
                   {
                     "item": "srd52:item/priests-pack",
