@@ -3,6 +3,7 @@ import type { Content } from "../content/browser";
 import type { PendingChoice } from "../engine/choices";
 import { HOUSE_FEAT_SOURCE } from "../engine/houseRules";
 import { ORIGIN_LANGUAGES_SOURCE } from "../engine/originLanguages";
+import { heldOutsideChoice } from "../engine/spellsHeld";
 import { type UiKey, signed, ui } from "../i18n/ui";
 import { type ChoiceOrigin, characterOrigins, choiceOrigin } from "./choiceOrigin";
 import { needLabel } from "./needLabel";
@@ -55,6 +56,7 @@ function MenuPicks({ choice }: { choice: PendingChoice }) {
   const s = sheet.value;
   if (!c || !s) return null;
   const name = (id: string) => c.name(id);
+  const held = heldOutsideChoice(s, c.index, choice);
   const sorted = [...choice.options].sort((a, b) => name(a).localeCompare(name(b)));
   // What to explain under a pick: the entry itself, or for a weapon mastery the property of the weapon.
   const about = (id: string | undefined) =>
@@ -94,13 +96,17 @@ function MenuPicks({ choice }: { choice: PendingChoice }) {
                 .map((id) => {
                   // An option whose requirement is not met is there, greyed, with what it asks for.
                   const need = choice.needs?.[id];
-                  const blocked = need !== undefined && !need.met && id !== own;
-                  const asks = blocked ? needLabel(c, ruleset, id, need.expression) : "";
+                  const unmet = need !== undefined && !need.met && id !== own;
+                  const asks = held.has(id)
+                    ? ui("choice.alreadyHave")
+                    : unmet
+                      ? needLabel(c, ruleset, id, need.expression)
+                      : "";
                   // A weapon says which mastery it gives: that is what the pick is about.
                   const gives = choice.grants === "mastery" ? about(id) : undefined;
                   const label = gives ? `${name(id)} · ${name(gives)}` : name(id);
                   return (
-                    <option key={id} value={id} disabled={blocked}>
+                    <option key={id} value={id} disabled={unmet || held.has(id)}>
                       {asks ? `${label} (${asks})` : label}
                     </option>
                   );
@@ -147,7 +153,7 @@ export function Choices({ only }: { only?: ChoiceOrigin }) {
     });
   };
 
-  // Proficiencies and languages already held (from fixed effects or other choices) cannot be
+  // Proficiencies, languages and spells already held (from fixed effects or other choices) cannot be
   // picked again for nothing; they stay visible but disabled.
   const alreadyHeld = (choice: PendingChoice, option: string) => {
     if (choice.selected.includes(option)) return false;
@@ -158,6 +164,7 @@ export function Choices({ only }: { only?: ChoiceOrigin }) {
       const [category, target = ""] = option.split(":");
       return (s.proficiencies[category as keyof typeof s.proficiencies] ?? []).includes(target);
     }
+    if (choice.grants === "spell") return heldOutsideChoice(s, c.index, choice).has(option);
     return false;
   };
 

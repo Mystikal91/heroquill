@@ -5,6 +5,7 @@ import type { Content } from "../content/browser";
 import type { ClassSpells } from "../engine/character";
 import type { SpellcastingResult } from "../engine/derive";
 import type { SpellPick } from "../engine/spells";
+import { heldOutsideList } from "../engine/spellsHeld";
 import { ui } from "../i18n/ui";
 import { SpellInfoButton } from "./spells/SpellInfo";
 
@@ -34,6 +35,11 @@ export function SpellList({ classId, list, title, pick, filter, c }: ListProps) 
     : 0;
   const barred = (id: string) =>
     Boolean(limit && outsideLeft <= 0 && !limit.schools.includes(schoolOf(id)));
+
+  // A spell the character has from a feat, the species or another class would be a wasted pick.
+  const elsewhere = sheet.value
+    ? heldOutsideList(sheet.value, c.index, classId, list)
+    : new Set<string>();
 
   const toggle = (spell: string, on: boolean) => {
     updateCharacter((d) => {
@@ -78,7 +84,8 @@ export function SpellList({ classId, list, title, pick, filter, c }: ListProps) 
               .filter((id) => levelOf(c, id) === level)
               .map((id) => {
                 const checked = pick.chosen.includes(id);
-                const blocked = !checked && (full || barred(id));
+                const held = !checked && elsewhere.has(id);
+                const blocked = held || (!checked && (full || barred(id)));
                 return (
                   <li key={id}>
                     <label class={blocked ? "disabled" : ""}>
@@ -88,7 +95,10 @@ export function SpellList({ classId, list, title, pick, filter, c }: ListProps) 
                         disabled={blocked}
                         onChange={(e) => toggle(id, e.currentTarget.checked)}
                       />
-                      {c.name(id)}
+                      <span>
+                        {c.name(id)}
+                        {held && <span class="muted"> ({ui("choice.alreadyHave")})</span>}
+                      </span>
                     </label>
                     <SpellInfoButton id={id} />
                   </li>

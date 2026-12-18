@@ -23,6 +23,11 @@ export interface PendingChoice {
   ritual?: boolean;
   /** A choice of spells that are among those the class's table says it knows. */
   countsAsKnown?: boolean;
+  /**
+   * A choice of spells that only adds a way to cast them (at will, once without a slot, as a ritual), so a spell the
+   * character has already is a fair pick: Spell Mastery, Signature Spells, the 2014 Magic Initiate.
+   */
+  addsCasting?: boolean;
   /** For a choice of features: what each option asks for, when it asks for something. */
   needs?: Record<string, OptionNeed>;
   /** Picks that are valid options, at most `choose` of them. */
@@ -205,6 +210,17 @@ function grantEffect(choice: ChoiceEffect, option: string): Effect {
   }
 }
 
+/**
+ * Whether a choice of spells only adds a way to cast them (see `PendingChoice.addsCasting`). Signature Spells is the
+ * one that gives the cast back on a short rest. In 2024 a spell that a feat or a book gives is always prepared, and
+ * the slots cast it too; in 2014 it is mostly cast once a day, or as a ritual, unless it is among the spells known.
+ */
+function addsCasting(choice: ChoiceEffect, ruleset: string | undefined): boolean {
+  if (choice.grants !== "spell") return false;
+  if (choice.atWill || choice.rest === "short") return true;
+  return ruleset !== "srd52" && !choice.countsAsKnown;
+}
+
 /** Walks without an end come only from requirements that contradict one another; a chain is settled long before. */
 const MAX_PASSES = 16;
 
@@ -324,6 +340,7 @@ function walkEffects(
       ...(choice.value !== undefined && { value: choice.value }),
       ...(choice.ritual && { ritual: true }),
       ...(choice.countsAsKnown && { countsAsKnown: true }),
+      ...(addsCasting(choice, ruleset) && { addsCasting: true }),
       options,
       selected,
       remaining: choice.choose - selected.length,

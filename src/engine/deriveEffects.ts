@@ -13,6 +13,7 @@ type EffectResults = Pick<
   | "selfHeals"
   | "proficientSkillFloor"
   | "grantedSpells"
+  | "lastingSpells"
   | "weaponMasteries"
   | "atWillSpells"
   | "spellHealing"
@@ -106,6 +107,18 @@ export function effectResults(input: EffectsInput): EffectResults {
       ...new Set(
         sourced.flatMap(({ effect, source }) =>
           effect.type === "grantSpell" && reached(effect, source, levelOf) ? [effect.spell] : [],
+        ),
+      ),
+    ],
+    lastingSpells: [
+      ...new Set(
+        sourced.flatMap(({ effect, source }) =>
+          effect.type === "grantSpell" &&
+          ruleset === "srd52" &&
+          !effect.atWill &&
+          reached(effect, source, levelOf)
+            ? [effect.spell]
+            : [],
         ),
       ),
     ],

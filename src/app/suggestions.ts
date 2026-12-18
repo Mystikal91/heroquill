@@ -1,6 +1,7 @@
 import { ABILITIES, type Ability } from "../data/schema";
 import { STANDARD_ARRAY, applyAbilityMethod, standardPointBuy } from "../engine/abilityScores";
 import type { PendingChoice } from "../engine/choices";
+import { enoughWithout, heldElsewhere } from "../engine/spellsHeld";
 import { abilityPriority, suggestAllPicks, suggestSpells, suggestedBase } from "../engine/suggest";
 import { character, content, sheet, updateCharacter } from "./store";
 
@@ -122,19 +123,40 @@ export function fillSpellsForMe() {
   const level = (id: string) => (c.index.get(id)?.data.level as number) ?? 0;
   const name = (id: string) => c.name(id);
   for (const lists of [["cantrips", "known"], ["prepared"]] as const) {
-    const casters = sheet.value?.spellcasters ?? [];
-    const adds: { classId: string; list: "cantrips" | "known" | "prepared"; ids: string[] }[] = [];
+    const s = sheet.value;
+    if (!s) return;
+    // A wizard prepares only from the book: the book is filled last, to avoid what the others know, and the wizard
+    // prepares first, so the others leave those spells alone.
+    const bookFirst = lists.some((list) => list === "prepared") ? -1 : 1;
+    const hasBook = (x: (typeof s.spellcasters)[number]) =>
+      Number(x.lists.preparation === "spellbook");
+    const casters = [...s.spellcasters].sort((a, b) => bookFirst * (hasBook(a) - hasBook(b)));
+    const adds: {
+      classId: string;
+      list: "cantrips" | "known" | "prepared";
+      ids: string[];
+      book: boolean;
+    }[] = [];
     for (const caster of casters)
       for (const list of lists) {
         const pick = caster.lists[list];
         if (!pick) continue;
+        // Not what the character has from elsewhere, nor what this round gives to another class (a spellbook gives
+        // nothing until its spells are prepared), as long as the rest can fill the list.
+        const held = new Set([
+          ...heldElsewhere(s, c.index, caster.classId),
+          ...adds.filter((a) => a.classId !== caster.classId && !a.book).flatMap((a) => a.ids),
+        ]);
+        const pool = enoughWithout(held, pick.pool, pick.chosen, pick.allowed)
+          ? pick.pool.filter((id) => !held.has(id))
+          : pick.pool;
         const limit = pick.restriction;
         const schoolOf = (id: string) => String(c.index.get(id)?.data.school ?? "");
         // Spells of other schools fill only the picks the limit leaves them.
         const outside = (id: string) => Boolean(limit && !limit.schools.includes(schoolOf(id)));
         const ids = suggestSpells(
           caster.classId,
-          pick.pool,
+          pool,
           pick.chosen,
           pick.allowed,
           level,
@@ -142,7 +164,8 @@ export function fillSpellsForMe() {
           outside,
           limit ? limit.free - pick.chosen.filter(outside).length : undefined,
         );
-        if (ids.length > 0) adds.push({ classId: caster.classId, list, ids });
+        const book = list === "known" && caster.lists.preparation === "spellbook";
+        if (ids.length > 0) adds.push({ classId: caster.classId, list, ids, book });
       }
     if (adds.length === 0) continue;
     updateCharacter((d) => {

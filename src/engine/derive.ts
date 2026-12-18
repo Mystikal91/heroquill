@@ -230,6 +230,11 @@ export interface DerivedSheet extends EquipmentResult, ChecksResult {
   /** Spells granted outright or by a choice (e.g. a High Elf cantrip). */
   grantedSpells: string[];
   /**
+   * The granted spells of 2024 that the character's slots cast too, so picking them again in a class would be
+   * wasted: not those cast at will. None in 2014, where a spell given so is mostly cast once a day.
+   */
+  lastingSpells: string[];
+  /**
    * The ability, save DC and attack bonus of granted spells whose entry names their ability (`spellAbility`: the
    * one picked for Magic Initiate or an elven lineage), one for each spell; the bonuses to spell attacks and DCs
    * of items and features are in.
