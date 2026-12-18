@@ -23,6 +23,20 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.47.2",
+    date: "2026-12-18",
+    notes: [
+      {
+        kind: "fix",
+        en: "Fixed a bug where the Versatile trait of the 2024 Human showed only the origin feats of the SRD: after those you now also find the origin feats you create in the Homebrew studio or import, such as the Musician of the Player's Handbook.",
+        it: "Risolto un bug per cui il tratto Versatile dell'Umano 2024 mostrava solo i talenti di origine dell'SRD: ora, dopo quelli, compaiono anche i talenti di origine che crei nello Studio homebrew o che importi, per esempio il Musician del Manuale del Giocatore.",
+        fr: "Correction d'un bug : le trait Polyvalente de l'Humain 2024 ne montrait que les dons d'origine du SRD. Après ceux-ci, tu trouves maintenant aussi les dons d'origine que tu crées dans l'Atelier homebrew ou que tu importes, par exemple le Musicien du Manuel des joueurs.",
+        de: "Ein Fehler wurde behoben: Das Merkmal Vielseitig des Menschen 2024 zeigte nur die Herkunftstalente des SRD. Danach findest du jetzt auch die Herkunftstalente, die du in der Homebrew-Werkstatt erstellst oder importierst, etwa den Musiker aus dem Spielerhandbuch.",
+        es: "Corregido un error por el que el rasgo Versátil del Humano 2024 mostraba solo las dotes de origen del SRD: ahora, después de esas, aparecen también las dotes de origen que creas en el Taller homebrew o que importas, por ejemplo el Músico del Manual del Jugador.",
+      },
+    ],
+  },
+  {
     version: "1.47.1",
     date: "2026-12-15",
     notes: [
