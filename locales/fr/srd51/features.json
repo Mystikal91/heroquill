@@ -735,5 +735,12 @@
   "wizard-ability-score-improvement-5.name": "Amélioration de caractéristique",
   "wizard-ability-score-improvement-5.desc": "Lorsque vous atteignez le niveau 4 (puis à nouveau aux niveaux 8, 12, 16 et 19), vous pouvez augmenter de 2 la valeur de caractéristique de votre choix, ou augmenter de 1 deux valeurs de caractéristique de votre choix. Conformément à la règle habituelle, cette aptitude ne vous permet pas de porter une valeur au-delà de 20.",
   "signature-spell.name": "Sorts de prédilection",
-  "signature-spell.desc": "Arrivé au niveau 20, vous recevez la maîtrise de deux sorts puissants que vous pouvez lancer sans réel effort. Choisissez deux sorts de magicien du 3e niveau de votre grimoire comme sorts de prédilection. Ces sorts sont toujours considérés comme préparés, sans toutefois être décomptés des sorts que vous pouvez préparer. Vous pouvez lancer chacun d’eux une fois au 3e niveau sans avoir à dépenser d’emplacement de sort. Après cela, vous devez terminer un repos court ou long avant de pouvoir les relancer sans emplacement.\n\nSi vous souhaitez les lancer à un niveau supérieur, vous devez dépenser un emplacement de sort."
+  "signature-spell.desc": "Arrivé au niveau 20, vous recevez la maîtrise de deux sorts puissants que vous pouvez lancer sans réel effort. Choisissez deux sorts de magicien du 3e niveau de votre grimoire comme sorts de prédilection. Ces sorts sont toujours considérés comme préparés, sans toutefois être décomptés des sorts que vous pouvez préparer. Vous pouvez lancer chacun d’eux une fois au 3e niveau sans avoir à dépenser d’emplacement de sort. Après cela, vous devez terminer un repos court ou long avant de pouvoir les relancer sans emplacement.\n\nSi vous souhaitez les lancer à un niveau supérieur, vous devez dépenser un emplacement de sort.",
+  "domain-spells-1.name": "Sorts de domaine",
+  "channel-divinity-turn-undead.name": "Conduit divin : chemin de la tombe",
+  "circle-of-the-land.name": "Cercle de la terre",
+  "patient-defense.name": "Défense patiente",
+  "patient-defense.desc": "Vous pouvez dépenser 1 point ki pour utiliser l'action Esquiver via une action bonus au cours de votre tour.",
+  "step-of-the-wind.name": "Déplacement aérien",
+  "step-of-the-wind.desc": "Vous pouvez dépenser 1 point ki pour utiliser l'action Se Désengager ou l'action Foncer via une action bonus au cours de votre tour, de plus votre distance de saut est doublée pour le tour."
 }
