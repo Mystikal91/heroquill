@@ -298,6 +298,27 @@ describe("Magic Initiate (2024)", () => {
     expect(versatile?.options).toContain("srd52:feat/magic-initiate");
     expect(versatile?.options.some((o) => o.startsWith("srd52:feat/magic-initiate-"))).toBe(false);
   });
+
+  it("Versatile also offers an origin feat that a pack adds (Musician), not one of another category", () => {
+    const index = new Map(bothIndex);
+    const feat = (slug: string, category: string) =>
+      index.set(`home:feat/${slug}`, {
+        id: `home:feat/${slug}`,
+        kind: "feat",
+        effects: [],
+        data: { category },
+      });
+    feat("musician", "origin");
+    feat("tough-general", "general");
+    feat("alert", "origin");
+    const key = "srd52:trait/versatile/versatile-feat";
+    const options = deriveSheet(make("human"), index).choices.find((x) => x.key === key)?.options;
+    expect(options).toContain("home:feat/musician");
+    expect(options).not.toContain("home:feat/tough-general");
+    expect(options).toContain("srd52:feat/alert");
+    // A pack's feat of the name an SRD one has is not offered twice.
+    expect(options).not.toContain("home:feat/alert");
+  });
 });
 
 describe("the spellcasting ability of the 2024 lineages and legacies", () => {

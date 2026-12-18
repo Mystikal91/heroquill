@@ -990,7 +990,8 @@
             "srd52:feat/magic-initiate",
             "srd52:feat/savage-attacker",
             "srd52:feat/skilled"
-          ]
+          ],
+          "featCategory": "origin"
         }
       ],
       "data": {}

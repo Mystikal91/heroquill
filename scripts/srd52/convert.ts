@@ -466,6 +466,8 @@ function convertSpecies(raw: RawSource, table: Map<string, string>): [Converted,
           choose: 1,
           grants: "feat",
           from: featIdsOf(raw, "origin"),
+          // A pack's origin feat (Musician, which the SRD leaves out) is offered after the SRD ones.
+          featCategory: "origin",
         });
       }
       const how = TRAIT_ACTIVATION[trait.index];
