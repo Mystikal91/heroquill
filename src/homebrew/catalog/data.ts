@@ -574,13 +574,29 @@ const OWN_FIELDS: Record<EntryKind, FieldSpec[]> = {
     field(
       "dc",
       object(
-        field("dcType", object(field("index", text, { required: true })), { required: true }),
-        field("dcSuccess", text),
+        field("dcType", object(field("index", oneOf(...ABILITIES), { required: true })), {
+          required: true,
+        }),
+        field("dcSuccess", {
+          type: "text",
+          options: ["none", "half", "other"],
+          words: "hb.success",
+        }),
         field("desc", text),
       ),
     ),
     field("healAtSlotLevel", { type: "record", of: dice, levels: "slot" }),
-    field("areaOfEffect", object(field("type", text), field("size", number))),
+    field(
+      "areaOfEffect",
+      object(
+        field("type", {
+          type: "text",
+          options: ["cone", "cube", "cylinder", "emanation", "line", "sphere"],
+          words: "spells.area",
+        }),
+        field("size", number),
+      ),
+    ),
   ],
   item: ITEM,
   property: [field("mastery", bool, { doc: "A weapon mastery property of the 2024 rules." })],

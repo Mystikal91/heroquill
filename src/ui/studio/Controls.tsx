@@ -810,10 +810,13 @@ function PlainFieldControl({
             label={label}
             value={typeof value === "string" && value !== "" ? value : undefined}
             options={withCurrent(
-              type.options.map((id) => ({ id, label: optionLabel(id) })),
+              type.options.map((id) => ({ id, label: optionLabel(id, type.words) })),
               value,
             )}
-            blank={optional ? ui("form.none") : undefined}
+            // One that must be there but is not yet says so: the first of the menu would look like picked.
+            blank={
+              optional || typeof value !== "string" || value === "" ? ui("form.none") : undefined
+            }
             onChange={(v) => onChange(v === undefined || v === "" ? undefined : v)}
           />
         );
@@ -900,7 +903,21 @@ function PlainFieldControl({
     }
     case "list":
       return <ListControl label={label} of={type.of} value={value} onChange={onChange} />;
-    case "object":
+    case "object": {
+      // The rules write some words as `{ index: "wis" }`: one menu, not a box with a menu in it.
+      const [only] = type.fields;
+      if (only?.key === "index" && type.fields.length === 1)
+        return (
+          <PlainFieldControl
+            label={label}
+            type={only.type}
+            value={isObject(value) ? value.index : undefined}
+            optional={optional}
+            onChange={(next) =>
+              onChange(next === undefined || next === "" ? undefined : { index: next })
+            }
+          />
+        );
       return (
         <ObjectControl
           label={label}
@@ -911,6 +928,7 @@ function PlainFieldControl({
           onRemove={onRemove}
         />
       );
+    }
     case "record":
       return <RecordControl label={label} type={type} value={value} onChange={onChange} />;
     case "union": {

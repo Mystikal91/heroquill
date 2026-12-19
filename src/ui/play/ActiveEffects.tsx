@@ -71,7 +71,7 @@ export function effectLine(effect: Effect): string {
     case "carryingCapacity":
       return `${ui("fx.carryingCapacity")}: \u00d7${effect.value}`;
     case "rollDie":
-      return `${ui("fx.rollDie")}: d${effect.die} (${effect.on.map(optionLabel).join(", ")})`;
+      return `${ui("fx.rollDie")}: d${effect.die} (${effect.on.map((on) => optionLabel(on)).join(", ")})`;
     default:
       return summarize(effect);
   }

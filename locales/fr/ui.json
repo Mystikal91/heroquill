@@ -3128,5 +3128,8 @@
   "sheet.bonusAttack": "action bonus",
   "table.ended.expired": "La table a expiré après 12 heures sans activité. Demandez le nouveau code à votre MJ.",
   "table.ended.gone": "La table où vous étiez n'existe plus : le MJ l'a fermée, ou elle a expiré après 12 heures sans activité. Demandez-lui le nouveau code.",
-  "dm.table.expired": "La table précédente a expiré. Ouvrez-en une nouvelle et donnez le nouveau code à vos joueurs."
+  "dm.table.expired": "La table précédente a expiré. Ouvrez-en une nouvelle et donnez le nouveau code à vos joueurs.",
+  "hb.success.none": "Aucun effet",
+  "hb.success.half": "Moitié des dégâts",
+  "hb.success.other": "Autre effet"
 }

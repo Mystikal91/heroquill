@@ -22,8 +22,13 @@ export function fieldLabel(key: string): string {
   return has(text) ? ui(text) : humanize(key);
 }
 
-/** What an option of a choice is called: an ability by its name, a known word by its text, else the word made readable. */
-export function optionLabel(id: string): string {
+/**
+ * What an option of a choice is called: an ability by its name, a known word by its text, else the word made readable.
+ * `words` is where the field keeps its own names, when the word means something else elsewhere.
+ */
+export function optionLabel(id: string, words?: string): string {
+  const own = `${words}.${id}`;
+  if (words && has(own)) return ui(own);
   if ((ABILITIES as readonly string[]).includes(id))
     return content.value?.name(`srd51:ability/${id}`) ?? id.toUpperCase();
   const text = `hb.o.${id}`;

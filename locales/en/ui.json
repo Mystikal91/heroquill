@@ -3128,5 +3128,8 @@
   "sheet.bonusAttack": "bonus action",
   "table.ended.expired": "The table has expired after 12 hours without activity. Ask your DM for the new code.",
   "table.ended.gone": "The table you were at is gone: the DM closed it, or it expired after 12 hours without activity. Ask them for the new code.",
-  "dm.table.expired": "The previous table has expired. Open a new one and give your players the new code."
+  "dm.table.expired": "The previous table has expired. Open a new one and give your players the new code.",
+  "hb.success.none": "No effect",
+  "hb.success.half": "Half damage",
+  "hb.success.other": "Something else"
 }

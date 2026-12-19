@@ -13,6 +13,8 @@ export type FieldType =
       pick?: "damage" | "color" | "column" | "reserve" | "weaponProf" | "armorProf";
       /** A closed list the editor offers as a menu; a text the data already has outside it is kept as it is. */
       options?: readonly string[];
+      /** Where the names of the options are, when the same word means something else elsewhere: `spells.area`. */
+      words?: string;
     }
   | { type: "number"; integer?: boolean; min?: number; max?: number; unit?: "distance" | "weight" }
   | { type: "boolean" }

@@ -1234,12 +1234,12 @@ it by hand. Run `npm run docs:pack` to update it.
 | `damage[].damageAtCharacterLevel` | record of dice (`1d8`, `2d6+3`) by character level (1-20) | no |  |
 | `dc` | object { dcType, dcSuccess?, desc? } | no |  |
 | `dc.dcType` | object { index } | **yes** |  |
-| `dc.dcType.index` | text | **yes** |  |
-| `dc.dcSuccess` | text | no |  |
+| `dc.dcType.index` | `str` or `dex` or `con` or `int` or `wis` or `cha` (a menu) | **yes** |  |
+| `dc.dcSuccess` | `none` or `half` or `other` (a menu) | no |  |
 | `dc.desc` | text | no |  |
 | `healAtSlotLevel` | record of dice (`1d8`, `2d6+3`) by spell slot level (1-9) | no |  |
 | `areaOfEffect` | object { type?, size? } | no |  |
-| `areaOfEffect.type` | text | no |  |
+| `areaOfEffect.type` | `cone` or `cube` or `cylinder` or `emanation` or `line` or `sphere` (a menu) | no |  |
 | `areaOfEffect.size` | number | no |  |
 | `ruleset` | `srd51` or `srd52` | no | The edition the entry is written for, when a book has it in both (the Sage of 2014 and of 2024): only a character of that edition is offered it. Without it, an entry of a pack is offered in both. |
 

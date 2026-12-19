@@ -3128,5 +3128,8 @@
   "sheet.bonusAttack": "azione bonus",
   "table.ended.expired": "Il tavolo è scaduto dopo 12 ore senza attività. Chiedi al master il nuovo codice.",
   "table.ended.gone": "Il tavolo a cui eri non c'è più: il master l'ha chiuso, oppure è scaduto dopo 12 ore senza attività. Chiedigli il nuovo codice.",
-  "dm.table.expired": "Il tavolo precedente è scaduto. Aprine uno nuovo e dai il nuovo codice ai giocatori."
+  "dm.table.expired": "Il tavolo precedente è scaduto. Aprine uno nuovo e dai il nuovo codice ai giocatori.",
+  "hb.success.none": "Nessun effetto",
+  "hb.success.half": "Metà danni",
+  "hb.success.other": "Altro effetto"
 }

@@ -3128,5 +3128,8 @@
   "sheet.bonusAttack": "acción adicional",
   "table.ended.expired": "La mesa ha caducado tras 12 horas sin actividad. Pide el nuevo código a tu DM.",
   "table.ended.gone": "La mesa en la que estabas ya no existe: el DM la cerró, o caducó tras 12 horas sin actividad. Pídele el nuevo código.",
-  "dm.table.expired": "La mesa anterior ha caducado. Abre una nueva y da el nuevo código a tus jugadores."
+  "dm.table.expired": "La mesa anterior ha caducado. Abre una nueva y da el nuevo código a tus jugadores.",
+  "hb.success.none": "Sin efecto",
+  "hb.success.half": "Mitad de daño",
+  "hb.success.other": "Otro efecto"
 }
