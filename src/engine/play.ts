@@ -252,14 +252,17 @@ export function setResourceUsed(play: PlayState, id: string, used: number, max: 
   return { ...play, resourcesUsed: { ...play.resourcesUsed, [id]: clamp(used, 0, max) } };
 }
 
-/** Starts concentrating on a spell, which ends any concentration already going. */
+/** Starts concentrating on a spell, which ends any concentration already going, with the effect of that spell. */
 export function startConcentration(
   play: PlayState,
   spell: string,
   /** The rounds the spell lasts, when they can be counted: they run out and end it. */
   rounds?: number,
 ): PlayState {
-  const next: PlayState = { ...withoutRounds(play, ["concentration"]), concentration: spell };
+  const before = play.concentration;
+  // Concentrating again on the same spell keeps its effect on.
+  const free = before && named(before) !== named(spell) ? endConcentration(play) : play;
+  const next: PlayState = { ...withoutRounds(free, ["concentration"]), concentration: spell };
   return rounds ? setRounds(next, "concentration", rounds) : next;
 }
 
@@ -377,10 +380,11 @@ const playedSpell = (
   index: { has(id: string): boolean },
 ): string => (ruleset === "srd52" ? spellFor2024(id, index) : id);
 
+/** The 2014 spell and the 2024 one of the same name go together (see `activeSpellsOf`). */
+const named = (spell: string) => spell.replace(/^srd51:/, "srd52:");
+
 /** Turns the effect of a spell on or off on the sheet (Mage Armor...): a long rest turns them all off. */
 export function setSpellActive(play: PlayState, id: string, on: boolean): PlayState {
-  // The 2014 spell and the 2024 one of the same name go together (see `activeSpellsOf`).
-  const named = (s: string) => s.replace(/^srd51:/, "srd52:");
   const others = (play.activeSpells ?? []).filter((s) => named(s) !== named(id));
   const next = on ? [...others, id] : others;
   const { activeSpells: _old, ...rest } = play;

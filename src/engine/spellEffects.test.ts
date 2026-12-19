@@ -140,4 +140,17 @@ describe("keeping a spell on", () => {
     );
     expect(endConcentration(other).activeSpells).toEqual([MAGE_ARMOR]);
   });
+
+  it("ends when the concentration goes to another spell, and stays when it starts again on the same", () => {
+    const BLESS = "srd51:spell/bless";
+    const on = [BLESS, MAGE_ARMOR, FAITH].reduce((p, id) => setSpellActive(p, id, true), play());
+    const held = startConcentration(on, BLESS, 10);
+    expect(held.activeSpells).toEqual([BLESS, MAGE_ARMOR, FAITH]);
+    const moved = startConcentration(held, FAITH);
+    expect(moved).toMatchObject({ concentration: FAITH, activeSpells: [MAGE_ARMOR, FAITH] });
+    expect(moved.rounds).toBeUndefined();
+    expect(startConcentration(held, BLESS, 10).activeSpells).toEqual(held.activeSpells);
+    // The same spell under its 2024 id.
+    expect(startConcentration(held, "srd52:spell/bless").activeSpells).toContain(BLESS);
+  });
 });

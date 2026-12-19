@@ -60,6 +60,14 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         kind: "fix",
+        en: "Fixed a bug where moving your concentration to another spell left the effect of the old one on: going from Bless to Shield of Faith, for example, the d4 of Bless now ends by itself.",
+        it: "Risolto un bug per cui, passando la concentrazione a un altro incantesimo, l'effetto di quello vecchio restava attivo: passando per esempio da Benedizione a Scudo della fede, il d4 di Benedizione ora finisce da solo.",
+        fr: "Correction d'un bug : en passant ta concentration à un autre sort, l'effet de l'ancien restait actif. Si tu passes par exemple de Bénédiction à Bouclier de la foi, le d4 de Bénédiction prend maintenant fin tout seul.",
+        de: "Ein Fehler wurde behoben: Wenn du deine Konzentration auf einen anderen Zauber verlegt hast, blieb die Wirkung des alten aktiv. Wechselst du zum Beispiel von Segnen zu Schild des Glaubens, endet der W4 von Segnen jetzt von selbst.",
+        es: "Corregido un error por el que, al pasar la concentración a otro conjuro, el efecto del anterior seguía activo: al pasar por ejemplo de Bendición a Escudo de fe, el d4 de Bendición ahora termina solo.",
+      },
+      {
+        kind: "fix",
         en: "Fixed a bug where the 2024 Cleric, Paladin and Acolyte received a holy symbol that was not among the items: now you choose between amulet, emblem and reliquary.",
         it: "Risolto un bug per cui il Chierico, il Paladino e l'Accolito del 2024 ricevevano un simbolo sacro che non esisteva tra gli oggetti: ora scegli tu tra amuleto, emblema e reliquiario.",
         fr: "Correction d'un bug : le Clerc, le Paladin et l'Acolyte de 2024 recevaient un symbole sacré qui n'existait pas parmi les objets. Tu choisis maintenant entre amulette, emblème et reliquaire.",
