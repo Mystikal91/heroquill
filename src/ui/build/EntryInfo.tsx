@@ -39,7 +39,12 @@ const proficiencies = (effects: Effect[], category: Proficiency["category"]) =>
 
 /** "Choose 2: Arcana, History..." for the proficiency a class or background lets you pick. */
 function choiceLines(effects: Effect[]): string[] {
-  return effects
+  const increases = effects.flatMap((e) =>
+    e.type === "abilityIncrease" && e.abilities.length >= 3
+      ? [`${ui("choice.kind.increaseWay")}: ${e.abilities.map((a) => label("save", a)).join(", ")}`]
+      : [],
+  );
+  const choices = effects
     .filter((e): e is Choice => e.type === "choice")
     .flatMap((e) => {
       if (e.grants === "language")
@@ -64,6 +69,7 @@ function choiceLines(effects: Effect[]): string[] {
         }),
       ];
     });
+  return [...increases, ...choices];
 }
 
 function Facts({ rows }: { rows: [string, string | undefined][] }) {

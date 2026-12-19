@@ -38,6 +38,13 @@ function optionLabel(c: Content, ruleset: string, choice: PendingChoice, option:
     case "feat":
     case "mastery":
       return c.name(option);
+    case "increaseWay": {
+      // Which abilities it is about, unless it is about all of them.
+      const among = choice.among ?? [];
+      const names = among.map((a) => c.name(`${ruleset}:ability/${a}`)).join(", ");
+      const way = ui(option === "2-1" ? "choice.increase.two" : "choice.increase.three");
+      return among.length < 6 ? `${way} (${names})` : way;
+    }
     case "size":
       return ["tiny", "small", "medium", "large"].includes(option)
         ? ui(`hb.o.${option}` as UiKey)

@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Personality",
   "studio.tab.backgroundFeature": "Feature",
   "studio.bg2014": "In the 2014 rules a background gives two skills, tools or languages, a feature and a personality (traits, ideals, bonds, flaws). Fill in what your book has.",
-  "studio.bg2024": "In the 2024 rules a background gives three ability scores to raise, an origin feat, skills and a tool: the scores are here, the rest is in the effects (the feat with “Gives a trait/feat”).",
+  "studio.bg2024": "In the 2024 rules a background gives three ability scores to raise, an origin feat, skills and a tool: they all go in the effects (the scores with “Ability score increase”, the feat with “Gives a trait/feat”).",
   "studio.tab.startingGear": "Starting gear",
   "studio.gear.fixed": "Always has",
   "studio.gear.fixedHint": "What a character starts with, without choosing.",
@@ -3131,5 +3131,11 @@
   "dm.table.expired": "The previous table has expired. Open a new one and give your players the new code.",
   "hb.success.none": "No effect",
   "hb.success.half": "Half damage",
-  "hb.success.other": "Something else"
+  "hb.success.other": "Something else",
+  "fx.abilityIncrease": "Ability score increase (+2/+1)",
+  "fxhelp.abilityIncrease": "The increase of a 2024 background. Tick the abilities it can raise: the player takes +2 to one and +1 to another, or +1 to three of them.",
+  "studio.increaseFew": "Tick at least three abilities: with fewer the effect gives nothing.",
+  "choice.kind.increaseWay": "Ability score increase",
+  "choice.increase.two": "+2 to one ability, +1 to another",
+  "choice.increase.three": "+1 to three abilities"
 }

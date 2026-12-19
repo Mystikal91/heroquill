@@ -40,7 +40,7 @@ function sizeChoices(feature: Entry, table: Record<string, unknown> | undefined)
 /** An effect without the choices it offers, also those behind a requirement. */
 function withoutChoices(effects: readonly Effect[]): Effect[] {
   return effects.flatMap((e): Effect[] => {
-    if (e.type === "choice") return [];
+    if (e.type === "choice" || e.type === "abilityIncrease") return [];
     if (e.type === "when") return [{ ...e, effects: withoutChoices(e.effects) }];
     return [e];
   });

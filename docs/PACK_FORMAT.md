@@ -631,7 +631,8 @@ features of the subclass count only once the character has reached their level.
 A `background` has `desc`, the background feature (`featureName` and `featureDesc`), the tables of
 personality traits, ideals, bonds and flaws, and effects for the skill and tool proficiencies,
 languages and starting equipment (`data.startingEquipment`, `data.startingChoices`). A 2024
-background lists its three abilities in `data.abilityScores` and gives its feat with an effect,
+background raises its three abilities with an effect, `{ "type": "abilityIncrease", "abilities": ["int", "wis",
+"cha"] }` (`data.abilityScores` only lists them: it changes nothing on the sheet), and gives its feat with one,
 `{ "type": "trait", "id": "pack:feat/..." }`. A `data.feat` of an older pack becomes that effect when the pack
 is read, unless the background already gives a feat by an effect.
 
@@ -1513,7 +1514,7 @@ it by hand. Run `npm run docs:pack` to update it.
 
 ### Effects
 
-43 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
+44 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
 
 #### `flag`
 
@@ -1540,6 +1541,14 @@ Raises an ability score by `value`. With `max` the bonus never takes the score p
 | `ability` | `str` or `dex` or `con` or `int` or `wis` or `cha` | **yes** |  |
 | `value` | number | **yes** |  |
 | `max` | number | no |  |
+
+#### `abilityIncrease`
+
+The ability increase of a 2024 background, among the `abilities` listed (three for a background; all six for an increase that goes anywhere): the person takes +2 to one and +1 to another, or +1 to three of them. With exactly three abilities the second way leaves nothing to pick. Fewer than three give nothing. An entry may have more than one, each with picks of its own: two can raise the same ability. Their picks are kept by the order the effects are written in, so do not reorder them in a pack that is in use.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `abilities` | list of `str` or `dex` or `con` or `int` or `wis` or `cha` | **yes** |  |
 
 #### `proficiency`
 

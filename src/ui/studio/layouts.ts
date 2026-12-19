@@ -26,10 +26,15 @@ export interface Layout {
 /**
  * Fields of the data that only record where an entry came from, and that nothing in the app reads: what Aurora
  * wrote as the requirement of a feat, with its own ids (`requirements`; the app checks `requires`), and the
- * feature a 2024 SRD feat names in its prerequisite (`featureNamed`). The Studio keeps them as they are and does
+ * feature a 2024 SRD feat names in its prerequisite (`featureNamed`), the abilities a 2024 background lists
+ * (`abilityScores`: what raises them is the `abilityIncrease` effect). The Studio keeps them as they are and does
  * not offer them: changing one would change nothing.
  */
-export const RECORD_ONLY: ReadonlySet<string> = new Set(["requirements", "featureNamed"]);
+export const RECORD_ONLY: ReadonlySet<string> = new Set([
+  "requirements",
+  "featureNamed",
+  "abilityScores",
+]);
 
 const desc: [string, boolean][] = [["desc", true]];
 
@@ -66,7 +71,7 @@ export const LAYOUTS: Record<EntryKind, Layout> = {
       ["featureName", false],
       ["featureDesc", true],
     ],
-    guided: () => ["abilityScores"],
+    guided: none,
     effects: true,
     tables: [
       ["personalityTraits", 2],

@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Personalità",
   "studio.tab.backgroundFeature": "Privilegio",
   "studio.bg2014": "Nelle regole 2014 un background dà due abilità, strumenti o lingue, un privilegio e una personalità (tratti, ideali, legami, difetti). Compila quello che ha il tuo libro.",
-  "studio.bg2024": "Nelle regole 2024 un background dà tre punteggi da aumentare, un talento di origine, abilità e uno strumento: i punteggi sono qui, il resto negli effetti (il talento con “Dà un tratto/talento”).",
+  "studio.bg2024": "Nelle regole 2024 un background dà tre punteggi da aumentare, un talento di origine, abilità e uno strumento: vanno tutti negli effetti (i punteggi con “Aumento di caratteristiche”, il talento con “Dà un tratto/talento”).",
   "studio.tab.startingGear": "Equipaggiamento iniziale",
   "studio.gear.fixed": "Ha sempre",
   "studio.gear.fixedHint": "Quello con cui un personaggio comincia, senza scegliere.",
@@ -3131,5 +3131,11 @@
   "dm.table.expired": "Il tavolo precedente è scaduto. Aprine uno nuovo e dai il nuovo codice ai giocatori.",
   "hb.success.none": "Nessun effetto",
   "hb.success.half": "Metà danni",
-  "hb.success.other": "Altro effetto"
+  "hb.success.other": "Altro effetto",
+  "fx.abilityIncrease": "Aumento di caratteristiche (+2/+1)",
+  "fxhelp.abilityIncrease": "L'aumento di un background del 2024. Spunta le caratteristiche che può aumentare: chi gioca prende +2 a una e +1 a un'altra, oppure +1 a tre di esse.",
+  "studio.increaseFew": "Spunta almeno tre caratteristiche: con meno l'effetto non dà nulla.",
+  "choice.kind.increaseWay": "Aumento di caratteristiche",
+  "choice.increase.two": "+2 a una caratteristica, +1 a un'altra",
+  "choice.increase.three": "+1 a tre caratteristiche"
 }

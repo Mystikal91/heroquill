@@ -33,6 +33,10 @@ number comes from. The kinds are `abilityBonus`, `proficiency`, `trait`, `choice
   resistance, immunity or vulnerability; `when` is optional and takes the conditions about what is
   worn (`heavyArmor`, `noHeavyArmor`, `wearingShield` and the like). Those about an attack (`ranged`,
   `melee`, `dueling`) never hold for it.
+- `{ "type": "abilityIncrease", "abilities": ["int", "wis", "cha"] }` is the increase of a 2024
+  background: the person takes +2 to one of them and +1 to another, or +1 to three. The backgrounds of
+  the 2024 SRD and of Aurora keep theirs as a choice between two traits, since saved characters point
+  at those; the Studio does not offer those traits (`homebrew/abilityWays.ts`).
 - `{ "type": "abilityFloor", "ability": "str", "value": 19 }` raises an ability score to at
   least that value (Gauntlets of Ogre Power) and never lowers it.
 - `{ "type": "weaponAbility", "ability": "cha", "when": "oneHanded", "proficient": true }` lets

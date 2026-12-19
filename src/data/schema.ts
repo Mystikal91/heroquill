@@ -128,6 +128,11 @@ export const PlainEffectSchema = v.variant("type", [
     /** The most the score may reach with this bonus (a barbarian's Primal Champion: 24); 20 when absent. */
     max: v.optional(v.number()),
   }),
+  /**
+   * The ability increase of a 2024 background (and, with all six, of the species of the later 2014 books): the person takes
+   * +2 to one of `abilities` and +1 to another, or +1 to three of them. Fewer than three abilities give nothing.
+   */
+  v.object({ type: v.literal("abilityIncrease"), abilities: v.array(AbilitySchema) }),
   v.object({
     type: v.literal("proficiency"),
     category: ProficiencyCategorySchema,

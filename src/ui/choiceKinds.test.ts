@@ -14,6 +14,7 @@ const GRANTS: Record<ChoiceGrant, true> = {
   mastery: true,
   size: true,
   spellAbility: true,
+  increaseWay: true,
 };
 
 describe("the headings of the choices", () => {

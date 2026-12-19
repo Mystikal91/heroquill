@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Persönlichkeit",
   "studio.tab.backgroundFeature": "Merkmal",
   "studio.bg2014": "In den Regeln von 2014 gibt ein Hintergrund zwei Fertigkeiten, Werkzeuge oder Sprachen, ein Merkmal und eine Persönlichkeit (Züge, Ideale, Bindungen, Makel). Fülle aus, was dein Buch enthält.",
-  "studio.bg2024": "In den Regeln von 2024 gibt ein Hintergrund drei Attributswerte zum Erhöhen, ein Herkunftstalent, Fertigkeiten und ein Werkzeug: die Attributswerte stehen hier, der Rest in den Effekten (das Talent mit „Gibt ein Merkmal/Talent“).",
+  "studio.bg2024": "In den Regeln von 2024 gibt ein Hintergrund drei Attributswerte zum Erhöhen, ein Herkunftstalent, Fertigkeiten und ein Werkzeug: alles kommt in die Effekte (die Attributswerte mit „Attributserhöhung“, das Talent mit „Gibt ein Merkmal/Talent“).",
   "studio.tab.startingGear": "Startausrüstung",
   "studio.gear.fixed": "Hat immer",
   "studio.gear.fixedHint": "Womit ein Charakter beginnt, ohne zu wählen.",
@@ -3131,5 +3131,11 @@
   "dm.table.expired": "Der vorherige Tisch ist abgelaufen. Öffne einen neuen und gib deinen Spielern den neuen Code.",
   "hb.success.none": "Keine Wirkung",
   "hb.success.half": "Halber Schaden",
-  "hb.success.other": "Andere Wirkung"
+  "hb.success.other": "Andere Wirkung",
+  "fx.abilityIncrease": "Attributserhöhung (+2/+1)",
+  "fxhelp.abilityIncrease": "Die Erhöhung eines Hintergrunds von 2024. Hake die Attribute an, die sie erhöhen kann: +2 auf eines und +1 auf ein anderes oder +1 auf drei davon.",
+  "studio.increaseFew": "Hake mindestens drei Attribute an: Mit weniger bewirkt der Effekt nichts.",
+  "choice.kind.increaseWay": "Attributserhöhung",
+  "choice.increase.two": "+2 auf ein Attribut, +1 auf ein anderes",
+  "choice.increase.three": "+1 auf drei Attribute"
 }

@@ -3,7 +3,8 @@ import en from "../../../locales/en/ui.json";
 import { tintOf } from "../../app/playStates";
 import { describeOrigins } from "../../app/searchGroups";
 import { content } from "../../app/store";
-import { selectedEntry, studioLanguage } from "../../app/studio";
+import { selectedEntry, studioLanguage, workingPack } from "../../app/studio";
+import { withoutAbilityWays } from "../../homebrew/abilityWays";
 import type { FieldSpec, FieldType } from "../../homebrew/catalog";
 import { packColumns } from "../../homebrew/levelTables";
 import { addWord } from "../../homebrew/words";
@@ -570,7 +571,7 @@ function ColumnPick({
 /** The options of a menu, with the value already written kept in it when the list does not know it. */
 export function withCurrent(options: Option[], value: unknown): Option[] {
   return typeof value === "string" && value !== "" && !options.some((o) => o.id === value)
-    ? [...options, { id: value, label: value }]
+    ? [...options, { id: value, label: content.value?.name(value) ?? value }]
     : options;
 }
 
@@ -578,11 +579,12 @@ export function withCurrent(options: Option[], value: unknown): Option[] {
 function refOptions(kinds: readonly string[] | undefined, mastery?: boolean): Option[] {
   // A pack is written for any table: what it points at is offered from both editions.
   // The kinds together in one order of names (traits, features and feats of "Gives a trait/feat"), not one after another.
-  const all = (kinds ?? [])
+  const index = content.value?.index;
+  const every = (kinds ?? [])
     .flatMap((kind) => entriesOfKindAnyEdition(kind))
     .sort((a, b) => a.label.localeCompare(b.label));
+  const all = index ? withoutAbilityWays(every, index, workingPack()?.id) : every;
   if (mastery === undefined) return all;
-  const index = content.value?.index;
   const isMastery = (id: string) => index?.get(id)?.data.mastery === true;
   // The masteries are a rule of 2024: they are offered whatever the edition of the open sheet.
   if (mastery)

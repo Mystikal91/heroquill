@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Personalidad",
   "studio.tab.backgroundFeature": "Rasgo",
   "studio.bg2014": "En las reglas de 2014 un trasfondo da dos habilidades, herramientas o idiomas, un rasgo y una personalidad (rasgos, ideales, vínculos, defectos). Rellena lo que tenga tu libro.",
-  "studio.bg2024": "En las reglas de 2024 un trasfondo da tres puntuaciones que subir, una dote de origen, habilidades y una herramienta: las puntuaciones están aquí, el resto en los efectos (la dote con «Da un rasgo/dote»).",
+  "studio.bg2024": "En las reglas de 2024 un trasfondo da tres puntuaciones que subir, una dote de origen, habilidades y una herramienta: todo va en los efectos (las puntuaciones con «Aumento de características», la dote con «Da un rasgo/dote»).",
   "studio.tab.startingGear": "Equipo inicial",
   "studio.gear.fixed": "Siempre tiene",
   "studio.gear.fixedHint": "Con lo que un personaje empieza, sin elegir.",
@@ -3131,5 +3131,11 @@
   "dm.table.expired": "La mesa anterior ha caducado. Abre una nueva y da el nuevo código a tus jugadores.",
   "hb.success.none": "Sin efecto",
   "hb.success.half": "Mitad de daño",
-  "hb.success.other": "Otro efecto"
+  "hb.success.other": "Otro efecto",
+  "fx.abilityIncrease": "Aumento de características (+2/+1)",
+  "fxhelp.abilityIncrease": "El aumento de un trasfondo de 2024. Marca las características que puede subir: quien juega elige +2 a una y +1 a otra, o +1 a tres de ellas.",
+  "studio.increaseFew": "Marca al menos tres características: con menos el efecto no da nada.",
+  "choice.kind.increaseWay": "Aumento de características",
+  "choice.increase.two": "+2 a una característica, +1 a otra",
+  "choice.increase.three": "+1 a tres características"
 }

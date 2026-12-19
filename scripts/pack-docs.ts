@@ -79,6 +79,8 @@ const NOTES: Record<EffectType, string> = {
   flag: 'Sets a name that `when.requires` can ask for, for a rule that says "this is held" without being an entry. It counts only where the effect itself applies, so a flag inside a `when` is set only while that holds.',
   abilityBonus:
     "Raises an ability score by `value`. With `max` the bonus never takes the score past it, nor lowers a higher one (`max: 20` for a belt's “+2, to a maximum of 20”, 24 for a barbarian's Primal Champion; the higher maximums come first). Without it the bonus adds in full (an ability score increase) and the sheet warns above 20.",
+  abilityIncrease:
+    "The ability increase of a 2024 background, among the `abilities` listed (three for a background; all six for an increase that goes anywhere): the person takes +2 to one and +1 to another, or +1 to three of them. With exactly three abilities the second way leaves nothing to pick. Fewer than three give nothing. An entry may have more than one, each with picks of its own: two can raise the same ability. Their picks are kept by the order the effects are written in, so do not reorder them in a pack that is in use.",
   proficiency:
     "Proficiency in one thing. `category` is `skill`, `save`, `weapon`, `armor`, `tool` or `language`; `target` is the slug of an entry of the matching kind (`arcana`, `smiths-tools`, `simple-weapons`, `common`) or, for a save, an ability (`wis`).",
   trait:

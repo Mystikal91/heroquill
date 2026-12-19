@@ -36,6 +36,11 @@ const meta = (group: EffectGroup, level: FieldLevel, doc: string): EffectMeta =>
  */
 export const EFFECT_META: Record<EffectType, EffectMeta> = {
   abilityBonus: meta("scores", "guided", "Raises an ability score."),
+  abilityIncrease: meta(
+    "scores",
+    "guided",
+    "The increase of a 2024 background: +2 and +1, or +1 to three abilities.",
+  ),
   abilityFloor: meta("scores", "advanced", "Sets a score to at least a value."),
   armorClassFloor: meta("body", "advanced", "An armor class that cannot be lower than a value."),
   speedMultiplier: meta("body", "advanced", "Every speed is multiplied (Haste doubles it)."),

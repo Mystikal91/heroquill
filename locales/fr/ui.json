@@ -2445,7 +2445,7 @@
   "studio.tab.personality": "Personnalité",
   "studio.tab.backgroundFeature": "Capacité",
   "studio.bg2014": "Dans les règles 2014, un historique donne deux compétences, outils ou langues, une capacité et une personnalité (traits, idéaux, liens, défauts). Remplissez ce que contient votre livre.",
-  "studio.bg2024": "Dans les règles 2024, un historique donne trois caractéristiques à augmenter, un don d'origine, des compétences et un outil : les caractéristiques sont ici, le reste dans les effets (le don avec « Donne un trait/don »).",
+  "studio.bg2024": "Dans les règles 2024, un historique donne trois caractéristiques à augmenter, un don d'origine, des compétences et un outil : tout va dans les effets (les caractéristiques avec « Augmentation de caractéristiques », le don avec « Donne un trait/don »).",
   "studio.tab.startingGear": "Équipement de départ",
   "studio.gear.fixed": "A toujours",
   "studio.gear.fixedHint": "Ce avec quoi un personnage commence, sans choisir.",
@@ -3131,5 +3131,11 @@
   "dm.table.expired": "La table précédente a expiré. Ouvrez-en une nouvelle et donnez le nouveau code à vos joueurs.",
   "hb.success.none": "Aucun effet",
   "hb.success.half": "Moitié des dégâts",
-  "hb.success.other": "Autre effet"
+  "hb.success.other": "Autre effet",
+  "fx.abilityIncrease": "Augmentation de caractéristiques (+2/+1)",
+  "fxhelp.abilityIncrease": "L'augmentation d'un historique de 2024. Coche les caractéristiques concernées : le joueur prend +2 à l'une et +1 à une autre, ou +1 à trois d'entre elles.",
+  "studio.increaseFew": "Coche au moins trois caractéristiques : avec moins, l'effet ne donne rien.",
+  "choice.kind.increaseWay": "Augmentation de caractéristiques",
+  "choice.increase.two": "+2 à une caractéristique, +1 à une autre",
+  "choice.increase.three": "+1 à trois caractéristiques"
 }
