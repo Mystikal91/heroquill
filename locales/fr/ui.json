@@ -3132,7 +3132,7 @@
   "hb.success.none": "Aucun effet",
   "hb.success.half": "Moitié des dégâts",
   "hb.success.other": "Autre effet",
-  "fx.abilityIncrease": "Augmentation de caractéristiques (+2/+1 ou +1/+1/+1)",
+  "fx.abilityIncrease": "Augmentation de caractéristiques au choix",
   "fxhelp.abilityIncrease": "L'augmentation d'un historique de 2024. Coche les caractéristiques concernées : le joueur prend +2 à l'une et +1 à une autre, ou +1 à trois d'entre elles. Un personnage avec les règles 2014 n'en reçoit rien.",
   "studio.increaseFew": "Coche au moins trois caractéristiques : avec moins, l'effet ne donne rien.",
   "choice.kind.increaseWay": "Augmentation de caractéristiques",

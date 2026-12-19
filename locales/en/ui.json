@@ -3132,7 +3132,7 @@
   "hb.success.none": "No effect",
   "hb.success.half": "Half damage",
   "hb.success.other": "Something else",
-  "fx.abilityIncrease": "Ability score increase (+2/+1 or +1/+1/+1)",
+  "fx.abilityIncrease": "Ability score increase of choice",
   "fxhelp.abilityIncrease": "The increase of a 2024 background. Tick the abilities it can raise: the player takes +2 to one and +1 to another, or +1 to three of them. A character with the 2014 rules gets nothing from it.",
   "studio.increaseFew": "Tick at least three abilities: with fewer the effect gives nothing.",
   "choice.kind.increaseWay": "Ability score increase",

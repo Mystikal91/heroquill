@@ -3132,7 +3132,7 @@
   "hb.success.none": "Sin efecto",
   "hb.success.half": "Mitad de daño",
   "hb.success.other": "Otro efecto",
-  "fx.abilityIncrease": "Aumento de características (+2/+1 o +1/+1/+1)",
+  "fx.abilityIncrease": "Aumento de características a elegir",
   "fxhelp.abilityIncrease": "El aumento de un trasfondo de 2024. Marca las características que puede subir: quien juega elige +2 a una y +1 a otra, o +1 a tres de ellas. A un personaje con las reglas de 2014 no le da nada.",
   "studio.increaseFew": "Marca al menos tres características: con menos el efecto no da nada.",
   "choice.kind.increaseWay": "Aumento de características",
