@@ -23,6 +23,68 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.48.0",
+    date: "2026-12-19",
+    notes: [
+      {
+        kind: "feature",
+        en: "The spells you import from Aurora can now be rolled like those of the SRD: when their text is clear, Play gives you the buttons to hit, for damage and for healing and the saving throw DC, with dice that grow with your level or with the slot. Toll the Dead, for example, has both its d8 and its d12. If you already have an Aurora pack, update it to get them: one click if it came from an address, otherwise choose its files again.",
+        it: "Gli incantesimi che importi da Aurora ora si tirano come quelli dell'SRD: quando il testo è chiaro, in Gioca trovi i pulsanti per colpire, per i danni e per le cure e la CD del tiro salvezza, con i dadi che crescono con il livello o con lo slot. Toll the Dead, per esempio, ha sia il d8 sia il d12. Se hai già un pacchetto di Aurora, aggiornalo per averli: basta un clic se viene da un indirizzo, altrimenti scegli di nuovo i suoi file.",
+        fr: "Les sorts que tu importes d'Aurora se lancent maintenant aux dés comme ceux du SRD : quand leur texte est clair, Jouer te donne les boutons pour toucher, pour les dégâts et pour les soins et le DD du jet de sauvegarde, avec des dés qui augmentent avec ton niveau ou avec l'emplacement. Toll the Dead, par exemple, a son d8 et son d12. Si tu as déjà un pack d'Aurora, mets-le à jour pour les avoir : un clic suffit s'il vient d'une adresse, sinon choisis à nouveau ses fichiers.",
+        de: "Die Zauber, die du aus Aurora importierst, lassen sich jetzt würfeln wie die des SRD: Wenn ihr Text eindeutig ist, findest du in Spielen die Schaltflächen für Angriff, Schaden und Heilung und den SG des Rettungswurfs, mit Würfeln, die mit deiner Stufe oder dem Zauberplatz wachsen. Toll the Dead hat zum Beispiel seinen W8 und seinen W12. Wenn du schon ein Aurora-Paket hast, aktualisiere es, um sie zu bekommen: Ein Klick genügt, wenn es von einer Adresse stammt, sonst wähle seine Dateien erneut aus.",
+        es: "Los conjuros que importas de Aurora ahora se tiran como los del SRD: cuando su texto es claro, en Jugar tienes los botones para impactar, para el daño y para la curación y la CD de la tirada de salvación, con dados que crecen con tu nivel o con el espacio. Toll the Dead, por ejemplo, tiene su d8 y su d12. Si ya tienes un paquete de Aurora, actualízalo para tenerlos: basta un clic si viene de una dirección; si no, elige de nuevo sus archivos.",
+      },
+      {
+        kind: "improvement",
+        en: "2024 characters now find the spells of your imported books in the lists of their class, beside those of the SRD: a 2024 Cleric can pick Toll the Dead, for example. The Eldritch Knight and the Arcane Trickster of the 2014 books, on a 2024 character, pick from the 2024 Wizard's list, and the spells you had already chosen stay in their place.",
+        it: "I personaggi 2024 ora trovano gli incantesimi dei libri che importi nelle liste della loro classe, accanto a quelli dell'SRD: un Chierico 2024, per esempio, può scegliere Toll the Dead. Il Cavaliere Mistico e il Mistificatore Arcano dei libri 2014, su un personaggio 2024, scelgono dalla lista del Mago 2024, e gli incantesimi che avevi già scelto restano al loro posto.",
+        fr: "Les personnages 2024 trouvent maintenant les sorts des livres que tu importes dans les listes de leur classe, à côté de ceux du SRD : un Clerc 2024 peut par exemple choisir Toll the Dead. L'Eldritch Knight et l'Arcane Trickster des livres de 2014, sur un personnage 2024, choisissent dans la liste du Magicien 2024, et les sorts que tu avais déjà choisis restent à leur place.",
+        de: "Charaktere von 2024 finden die Zauber der Bücher, die du importierst, jetzt in den Listen ihrer Klasse, neben denen des SRD: Ein Kleriker von 2024 kann zum Beispiel Toll the Dead wählen. Der Eldritch Knight und der Arcane Trickster der Bücher von 2014 wählen bei einem Charakter von 2024 aus der Liste des Magiers von 2024, und die Zauber, die du schon gewählt hattest, bleiben an ihrem Platz.",
+        es: "Los personajes 2024 ahora encuentran los conjuros de los libros que importas en las listas de su clase, junto a los del SRD: un Clérigo 2024, por ejemplo, puede elegir Toll the Dead. El Eldritch Knight y el Arcane Trickster de los libros de 2014, en un personaje 2024, eligen de la lista del Mago 2024, y los conjuros que ya habías elegido siguen en su sitio.",
+      },
+      {
+        kind: "improvement",
+        en: 'No more wasted spells: if your character already has a cantrip, or a spell they can cast with their own slots, you now see it marked "already have" and you do not pick it a second time. "Choose for me" avoids them too, so every choice gives you something new.',
+        it: 'Niente più incantesimi sprecati: se il tuo personaggio ha già un trucchetto, o un incantesimo che può lanciare con i suoi slot, ora lo vedi come "già posseduto" e non lo scegli una seconda volta. Anche "Scegli per me" li evita, così ogni scelta ti dà qualcosa di nuovo.',
+        fr: "Plus de sorts gaspillés : si ton personnage a déjà un sort mineur, ou un sort qu'il peut lancer avec ses emplacements, tu le vois maintenant marqué « déjà acquis » et tu ne le choisis pas une seconde fois. « Choisir pour moi » les évite aussi, et chaque choix t'apporte quelque chose de nouveau.",
+        de: "Keine verschwendeten Zauber mehr: Wenn dein Charakter einen Zaubertrick schon hat, oder einen Zauber, den er mit seinen Zauberplätzen wirken kann, siehst du ihn jetzt als „bereits vorhanden“ und wählst ihn kein zweites Mal. Auch „Für mich wählen“ lässt sie aus, so bringt dir jede Wahl etwas Neues.",
+        es: "Se acabaron los conjuros desperdiciados: si tu personaje ya tiene un truco, o un conjuro que puede lanzar con sus espacios, ahora lo ves como «ya lo tienes» y no lo eliges una segunda vez. «Elegir por mí» también los evita, y así cada elección te da algo nuevo.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where the damage button of an unarmed strike, and of any attack with fixed damage, did nothing: the total now goes into the history like any other roll.",
+        it: "Risolto un bug per cui il pulsante dei danni del colpo senz'armi, e di ogni attacco con un danno fisso, non faceva nulla: ora il totale finisce nella cronologia come ogni altro tiro.",
+        fr: "Correction d'un bug : le bouton des dégâts de la frappe à mains nues, et de toute attaque aux dégâts fixes, ne faisait rien. Le total va maintenant dans l'historique comme tout autre jet.",
+        de: "Ein Fehler wurde behoben: Die Schaltfläche für den Schaden des waffenlosen Schlags und jedes Angriffs mit festem Schaden tat nichts. Die Summe kommt jetzt wie jeder andere Wurf in den Verlauf.",
+        es: "Corregido un error por el que el botón de daño del ataque sin armas, y de cualquier ataque con daño fijo, no hacía nada: ahora el total va al historial como cualquier otra tirada.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where the 2024 Cleric, Paladin and Acolyte received a holy symbol that was not among the items: now you choose between amulet, emblem and reliquary.",
+        it: "Risolto un bug per cui il Chierico, il Paladino e l'Accolito del 2024 ricevevano un simbolo sacro che non esisteva tra gli oggetti: ora scegli tu tra amuleto, emblema e reliquiario.",
+        fr: "Correction d'un bug : le Clerc, le Paladin et l'Acolyte de 2024 recevaient un symbole sacré qui n'existait pas parmi les objets. Tu choisis maintenant entre amulette, emblème et reliquaire.",
+        de: "Ein Fehler wurde behoben: Kleriker, Paladin und Akolyth von 2024 bekamen ein heiliges Symbol, das es unter den Gegenständen nicht gab. Jetzt wählst du zwischen Amulett, Emblem und Reliquie.",
+        es: "Corregido un error por el que el Clérigo, el Paladín y el Acólito de 2024 recibían un símbolo sagrado que no existía entre los objetos: ahora eliges entre amuleto, emblema y relicario.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where some 2024 spells had their texts swapped: Sacred Flame and Shocking Grasp in Italian, French and Spanish; Ray of Frost and Shocking Grasp, Enhance Ability and Spider Climb in German.",
+        it: "Risolto un bug per cui alcuni incantesimi del 2024 avevano i testi scambiati: Fiamma sacra e Stretta folgorante in italiano, francese e spagnolo; Raggio di gelo e Stretta folgorante, Caratteristica potenziata e Movimenti del ragno in tedesco.",
+        fr: "Correction d'un bug : les textes de certains sorts de 2024 étaient échangés. Flamme sacrée et Poigne électrique en italien, français et espagnol ; Rayon de givre et Poigne électrique, Amélioration de caractéristique et Pattes d'araignée en allemand.",
+        de: "Ein Fehler wurde behoben: Bei einigen Zaubern von 2024 waren die Texte vertauscht. Heilige Flamme und Schockgriff auf Italienisch, Französisch und Spanisch; Kältestrahl und Schockgriff, Attribut verbessern und Spinnenklettern auf Deutsch.",
+        es: "Corregido un error por el que algunos conjuros de 2024 tenían los textos intercambiados: Llama sagrada y Agarre electrizante en italiano, francés y español; Rayo de escarcha y Agarre electrizante, Potenciar característica y Trepar cual arácnido en alemán.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where the Will-o'-Wisp had its resistances and immunities swapped in Italian, French, German and Spanish.",
+        it: "Risolto un bug per cui il Fuoco fatuo aveva resistenze e immunità scambiate in italiano, francese, tedesco e spagnolo.",
+        fr: "Correction d'un bug : le Feu follet avait ses résistances et ses immunités échangées en italien, français, allemand et espagnol.",
+        de: "Ein Fehler wurde behoben: Beim Irrlicht waren Resistenzen und Immunitäten auf Italienisch, Französisch, Deutsch und Spanisch vertauscht.",
+        es: "Corregido un error por el que el Fuego fatuo tenía las resistencias y las inmunidades intercambiadas en italiano, francés, alemán y español.",
+      },
+    ],
+  },
+  {
     version: "1.47.2",
     date: "2026-12-18",
     notes: [

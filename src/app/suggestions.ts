@@ -162,7 +162,7 @@ export function fillSpellsForMe() {
           level,
           name,
           outside,
-          limit ? limit.free - pick.chosen.filter(outside).length : undefined,
+          pick.freeLeft,
         );
         const book = list === "known" && caster.lists.preparation === "spellbook";
         if (ids.length > 0) adds.push({ classId: caster.classId, list, ids, book });

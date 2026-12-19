@@ -38,6 +38,7 @@ import { type Movement, deriveMovement, deriveSenses } from "./movement";
 import { markOptionNeeds } from "./optionNeeds";
 import { originLanguagesEntry } from "./originLanguages";
 import { OVERRIDE, forcedNumber, numberOverride } from "./overrides";
+import { activeSpellsOf } from "./play";
 import type { ClassFact, ClassResource, ExtraDamage } from "./resources";
 import { inRuleset, ownedBy, spellFor2024 } from "./rulesets";
 import { type FeatureSource, featureSources } from "./sources";
@@ -421,7 +422,7 @@ function deriveForm(
       }),
     );
   // A spell the person has turned on adds its effects while it lasts (Mage Armor's armor class).
-  const activeSpells = (character.play.activeSpells ?? []).flatMap((id) => {
+  const activeSpells = activeSpellsOf(character, index).flatMap((id) => {
     const entry = index.get(id);
     return entry && entry.effects.length > 0 ? [entry] : [];
   });

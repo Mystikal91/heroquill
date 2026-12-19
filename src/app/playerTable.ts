@@ -3,6 +3,7 @@ import * as v from "valibot";
 import { EffectSchema } from "../data/schema";
 import { exhaustionLevel, isExhaustionCondition, setExhaustion } from "../engine/exhaustion";
 import {
+  activeSpellsOf,
   addProposedEffect,
   currentHp,
   customRoundsKey,
@@ -223,7 +224,7 @@ export function currentCard(): PlayerCard | undefined {
           const rounds = play.rounds?.[customRoundsKey(e.id)];
           return { name: e.name, ...(rounds !== undefined && { rounds }) };
         }),
-      ...(play.activeSpells ?? []).map((id) => ({ name: c.name(id) })),
+      ...activeSpellsOf(character.value, c.index).map((id) => ({ name: c.name(id) })),
     ],
     conditions: [
       ...play.conditions.map((id) => c.name(id)),

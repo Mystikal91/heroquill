@@ -7,6 +7,7 @@ import { character, content } from "../../app/store";
 import { type Effect, EffectSchema } from "../../data/schema";
 import {
   BARDIC_DICE,
+  activeSpellsOf,
   addCustomEffect,
   customRoundsKey,
   removeCustomEffect,
@@ -97,7 +98,7 @@ export function ActiveEffectsList() {
   const c = content.value;
   const play = character.value.play;
   if (!c) return null;
-  const spells = play.activeSpells ?? [];
+  const spells = activeSpellsOf(character.value, c.index);
   const custom = play.customEffects ?? [];
   const bardic = play.bardicDie;
   // The 2024 rules call it Heroic Inspiration, and it rolls any die again, not only the d20.
@@ -274,7 +275,7 @@ export function AddEffectDialog() {
   const spells = open
     ? effectSpells().filter((s) => fold(s.name).includes(fold(query.trim())))
     : [];
-  const on = new Set(play.activeSpells ?? []);
+  const on = new Set(c ? activeSpellsOf(character.value, c.index) : []);
   const add = () => {
     changePlay((p) => addCustomEffect(p, name, effects));
     setName("");

@@ -1,7 +1,8 @@
 import type { Effect } from "../data/schema";
-import { type PlayState, createPlayState } from "./character";
+import { type Character, type PlayState, createPlayState } from "./character";
 import { RAGE_ROUNDS, SACRED_WEAPON_ROUNDS, SHILLELAGH_ROUNDS } from "./durations";
 import { exhaustionLevel, setExhaustion } from "./exhaustion";
+import { spellFor2024 } from "./rulesets";
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
@@ -343,9 +344,44 @@ export function setCustomEffectOn(play: PlayState, id: string, on: boolean): Pla
   };
 }
 
+/**
+ * The spells turned on, each once. One that a 2024 character turned on as the 2014 spell, before its list was the 2024
+ * one, is the 2024 spell of its name: two of them would count twice.
+ */
+export function activeSpellsOf(
+  { ruleset, play }: Pick<Character, "ruleset" | "play">,
+  index: { has(id: string): boolean },
+): string[] {
+  return [...new Set((play.activeSpells ?? []).map((id) => playedSpell(ruleset, id, index)))];
+}
+
+/** Whether a spell is turned on. Its card can hold the 2014 id on a 2024 character too (the Artificer of a pack). */
+export const isSpellActive = (
+  character: Pick<Character, "ruleset" | "play">,
+  id: string,
+  index: { has(id: string): boolean },
+): boolean => activeSpellsOf(character, index).includes(playedSpell(character.ruleset, id, index));
+
+/** Whether the character concentrates on a spell, under either of its ids. */
+export const isConcentratingOn = (
+  { ruleset, play }: Pick<Character, "ruleset" | "play">,
+  id: string,
+  index: { has(id: string): boolean },
+): boolean =>
+  play.concentration !== undefined &&
+  playedSpell(ruleset, play.concentration, index) === playedSpell(ruleset, id, index);
+
+const playedSpell = (
+  ruleset: Character["ruleset"],
+  id: string,
+  index: { has(id: string): boolean },
+): string => (ruleset === "srd52" ? spellFor2024(id, index) : id);
+
 /** Turns the effect of a spell on or off on the sheet (Mage Armor...): a long rest turns them all off. */
 export function setSpellActive(play: PlayState, id: string, on: boolean): PlayState {
-  const others = (play.activeSpells ?? []).filter((s) => s !== id);
+  // The 2014 spell and the 2024 one of the same name go together (see `activeSpellsOf`).
+  const named = (s: string) => s.replace(/^srd51:/, "srd52:");
+  const others = (play.activeSpells ?? []).filter((s) => named(s) !== named(id));
   const next = on ? [...others, id] : others;
   const { activeSpells: _old, ...rest } = play;
   return next.length > 0 ? { ...rest, activeSpells: next } : rest;

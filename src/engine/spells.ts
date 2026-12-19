@@ -17,6 +17,8 @@ export interface SpellPick {
    * spells of other schools may be at most `free` of the picks.
    */
   restriction?: { schools: string[]; free: number };
+  /** Only with a `restriction`: how many picks of the other schools are left. */
+  freeLeft?: number;
   /**
    * Only on a spellbook with free spells of some schools (`spellbookSchool`): `allowed` counts them, and the
    * `restriction` keeps the spells of other schools to the size the book has without them.
@@ -184,7 +186,12 @@ function resolvePick(
       }
     } else chosen.push(spell);
   }
-  return { allowed, chosen, pool, ...(limit && { restriction: limit.restriction }) };
+  return {
+    allowed,
+    chosen,
+    pool,
+    ...(limit && { restriction: limit.restriction, freeLeft: limit.restriction.free - outside }),
+  };
 }
 
 /**

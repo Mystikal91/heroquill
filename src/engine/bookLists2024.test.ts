@@ -91,6 +91,8 @@ describe("a 2014 subclass of a book that picks from the list of another class", 
     // Sending is of evocation in 2014 and of divination in 2024: picked before, it takes no free pick.
     const free = ["srd51:spell/sending", "srd51:spell/charm-person", "srd51:spell/sleep"];
     expect(knight("srd52", { known: free }, [], 13).known.chosen).toHaveLength(3);
+    const two = knight("srd52", { known: free.slice(0, 2) }, [], 13).known;
+    expect(two.freeLeft).toBe((two.restriction?.free ?? 0) - 1);
     const now = free.map((id) => id.replace("srd51", "srd52"));
     expect(knight("srd52", { known: now }, [], 13).known.chosen).toHaveLength(2);
     // A 2014 character keeps the 2014 ones.

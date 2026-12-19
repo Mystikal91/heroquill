@@ -31,9 +31,7 @@ export function SpellList({ classId, list, title, pick, filter, c }: ListProps) 
   // Limited to some schools: only a few picks may come from the others.
   const limit = pick.restriction;
   const schoolOf = (id: string) => String(c.index.get(id)?.data.school ?? "");
-  const outsideLeft = limit
-    ? limit.free - pick.chosen.filter((id) => !limit.schools.includes(schoolOf(id))).length
-    : 0;
+  const outsideLeft = pick.freeLeft ?? 0;
   const barred = (id: string) =>
     Boolean(limit && outsideLeft <= 0 && !limit.schools.includes(schoolOf(id)));
 

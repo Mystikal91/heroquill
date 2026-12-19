@@ -26,6 +26,8 @@ import { durationRounds } from "../../engine/durations";
 import {
   applyHealing,
   endConcentration,
+  isConcentratingOn,
+  isSpellActive,
   setSpellActive,
   slotsLeft,
   startConcentration,
@@ -209,7 +211,7 @@ function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
   const rolls = rollsAt(slotLevel);
   const choosing = rolls.scalesBySlot && slotLevels.length > 1;
 
-  const concentrating = play.concentration === id;
+  const concentrating = isConcentratingOn(character.value, id, c.index);
   const critical = criticalSpell.value === id;
   const school = data.school ? c.name(`${character.value.ruleset}:school/${data.school}`) : "";
   // "1 reaction, which you take when..." is long: the first words say how long it takes.
@@ -217,7 +219,7 @@ function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
 
   // A spell that changes a number of the sheet (Mage Armor) can be turned on while it lasts.
   const hasEffects = (c.index.get(id)?.effects.length ?? 0) > 0;
-  const active = (play.activeSpells ?? []).includes(id);
+  const active = isSpellActive(character.value, id, c.index);
   const hasActions =
     hasEffects ||
     level > 0 ||
