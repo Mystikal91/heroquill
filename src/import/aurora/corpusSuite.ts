@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Entry, type Pack, findBrokenReferences, parsePack } from "../../data/schema";
 import { createCharacter } from "../../engine/character";
 import { deriveSheet, indexPacks } from "../../engine/derive";
+import { type SpellRollData, spellRolls } from "../../engine/spellRolls";
 import { SRD51_FILES, loadSrd51Strings, srd51Index, srd51Packs } from "../../test/srd51";
 import { FEATURE_WEAPONS } from "./featureWeapons";
 import { type AuroraResult, parseAurora } from "./index";
@@ -131,6 +132,39 @@ export function corpusSuite(reverse: boolean) {
           expect((sub.data.spells as { classLevel: number }[]).map((s) => s.classLevel)).toEqual([
             1, 1, 1, 3, 3, 5, 5, 7, 7, 9, 9,
           ]);
+      });
+
+      it("reads what the spells roll from their texts", () => {
+        const spells = result.entries.filter((e) => e.kind === "spell");
+        const having = (field: string) => spells.filter((e) => e.data[field] !== undefined).length;
+        // About a third of the spells deal damage; what the text leaves in doubt has no dice.
+        expect(having("damage")).toBeGreaterThan(100);
+        expect(having("dc")).toBeGreaterThan(120);
+        expect(having("attackType")).toBeGreaterThan(15);
+        const rolls = (slug: string, characterLevel: number, slotLevel = 0) =>
+          spells
+            .filter((e) => e.id.replace(/-\d+$/, "") === `imp1:spell/${slug}`)
+            .map((e) =>
+              spellRolls(e.data as SpellRollData, { slotLevel, characterLevel, modifier: 3 }),
+            );
+        // One entry for each edition, each with a button for either die.
+        for (const r of rolls("toll-the-dead", 5)) {
+          expect(r.damage.map((d) => d.dice)).toEqual(["2d8", "2d12"]);
+          expect(r.save).toBe("wis");
+        }
+        expect(rolls("toll-the-dead", 5).length).toBeGreaterThan(0);
+        expect(rolls("arms-of-hadar", 5, 3).length).toBeGreaterThan(0);
+        for (const r of rolls("arms-of-hadar", 5, 3))
+          expect(r.damage).toEqual([{ type: "necrotic", dice: "4d6" }]);
+        // Damage the caster takes, and dice that grow in more than one way, stay in the text.
+        for (const slug of ["life-transference", "booming-blade", "shadow-blade"]) {
+          expect(rolls(slug, 5, 3).length).toBeGreaterThan(0);
+          for (const r of rolls(slug, 5, 3)) expect(r.damage).toEqual([]);
+        }
+        // Printed by two books, one without a full stop: one spell, with its dice.
+        expect(rolls("sword-burst", 5).map((r) => r.damage)).toEqual([
+          [{ type: "force", dice: "2d6" }],
+        ]);
       });
 
       it("offers the expanded spells of a patron to a warlock who has it", () => {

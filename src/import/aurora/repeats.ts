@@ -26,6 +26,11 @@ function textsByEntry(strings: Record<string, string>): Map<string, [string, str
   return found;
 }
 
+/** What a spell rolls, read from its text (`spellText.ts`). */
+const ROLLS = ["attackType", "damage", "dc", "healAtSlotLevel"];
+const rollsOf = (data: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(data).filter(([key]) => ROLLS.includes(key)));
+
 /**
  * What makes two entries the same: kind, name, text, effects and data. The raw `requirements` and `requires`
  * text is left out: a feat that can be taken again is written as copies, each asking for the
@@ -49,6 +54,8 @@ function signature(entry: Entry, texts: [string, string][] | undefined): string 
     ...data
   } = entry.data as Record<string, unknown>;
   if (entry.kind !== "spell") Object.assign(data, { classes: _classes });
+  // The rolls come from the text, and a printing that lacks a full stop can have fewer of them read.
+  else for (const key of ROLLS) delete data[key];
   if (entry.kind !== "feat") Object.assign(data, { category: _category, builtIn: _builtIn });
   return JSON.stringify([entry.kind, entry.parent ?? null, entry.effects, data, body]);
 }
@@ -183,7 +190,10 @@ export function mergeRepeats(ctx: Context): number {
         ...((to.data.classes as string[] | undefined) ?? []),
         ...((from.data.classes as string[] | undefined) ?? []),
       ]);
-      to.data = { ...to.data, classes: [...classes] };
+      const own = rollsOf(to.data);
+      const other = rollsOf(from.data);
+      const more = Object.keys(other).length > Object.keys(own).length;
+      to.data = { ...to.data, ...(more && other), classes: [...classes] };
     }
     drop(ctx, replace);
     merged += replace.size;
