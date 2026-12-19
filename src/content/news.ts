@@ -23,6 +23,28 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.49.1",
+    date: "2026-12-19",
+    notes: [
+      {
+        kind: "improvement",
+        en: 'In the Homebrew studio, the effect for 2024 backgrounds is now called "Ability score increase of choice", so it is clear that the player decides how to spread the points: +2 to one and +1 to another, or +1 to three.',
+        it: "Nello Studio homebrew l'effetto per i background 2024 ora si chiama \"Aumento di caratteristiche a scelta\", così è chiaro che è chi gioca a decidere come distribuire i punti: +2 a una e +1 a un'altra, oppure +1 a tre.",
+        fr: "Dans l'Atelier homebrew, l'effet pour les historiques de 2024 s'appelle maintenant « Augmentation de caractéristiques au choix » : il est ainsi clair que c'est la personne qui joue qui décide comment répartir les points, +2 à l'une et +1 à une autre, ou +1 à trois.",
+        de: "In der Homebrew-Werkstatt heißt der Effekt für Hintergründe von 2024 jetzt „Attributserhöhung nach Wahl“. So ist klar, dass beim Spielen entschieden wird, wie die Punkte verteilt werden: +2 auf eines und +1 auf ein anderes oder +1 auf drei.",
+        es: "En el Taller homebrew, el efecto para los trasfondos de 2024 ahora se llama «Aumento de características a elegir», así queda claro que quien juega decide cómo repartir los puntos: +2 a una y +1 a otra, o +1 a tres.",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where, on a phone, the long name of an effect in the Homebrew studio could widen the page: now it goes on two lines.",
+        it: "Risolto un bug per cui, sul telefono, il nome lungo di un effetto nello Studio homebrew poteva allargare la pagina: ora va a capo.",
+        fr: "Correction d'un bug : sur téléphone, le nom long d'un effet dans l'Atelier homebrew pouvait élargir la page. Il passe maintenant à la ligne.",
+        de: "Ein Fehler wurde behoben: Auf dem Handy konnte der lange Name eines Effekts in der Homebrew-Werkstatt die Seite verbreitern. Jetzt wird er umbrochen.",
+        es: "Corregido un error por el que, en el móvil, el nombre largo de un efecto en el Taller homebrew podía ensanchar la página: ahora pasa a la línea siguiente.",
+      },
+    ],
+  },
+  {
     version: "1.49.0",
     date: "2026-12-19",
     notes: [
