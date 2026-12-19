@@ -2,7 +2,14 @@ import type { Ability, CreatureSize, Effect, Entry, ProficiencyCategory } from "
 import type { PackIndex } from "./derive";
 import type { OptionNeed } from "./optionNeeds";
 import { evaluateRequirements } from "./requirements";
-import { inEdition, localizeSpells, offeredIn, onSpellList, writtenForOther } from "./rulesets";
+import {
+  inEdition,
+  localizeSpells,
+  offeredIn,
+  onSpellList,
+  repeatsSrd52Spell,
+  writtenForOther,
+} from "./rulesets";
 import { type Warning, warn } from "./warnings";
 
 type ChoiceEffect = Extract<Effect, { type: "choice" }>;
@@ -144,16 +151,16 @@ function optionsOf(
       choice.spellClass && ruleset === "srd52"
         ? inEdition(choice.spellClass, ruleset, index)
         : choice.spellClass;
-    return [...index.values()]
-      .filter((e) => {
-        if (e.kind !== "spell" || !offered(e)) return false;
-        const level = typeof e.data.level === "number" ? e.data.level : 0;
-        if (choice.spellLevel !== undefined && level !== choice.spellLevel) return false;
-        if (choice.spellUpTo !== undefined && level > choice.spellUpTo) return false;
-        if (choice.ritual && e.data.ritual !== true) return false;
-        return !spellClass || onSpellList(e, spellClass, index, picks.includes(e.id));
-      })
-      .map((e) => e.id);
+    const found = [...index.values()].filter((e) => {
+      if (e.kind !== "spell" || !offered(e)) return false;
+      const level = typeof e.data.level === "number" ? e.data.level : 0;
+      if (choice.spellLevel !== undefined && level !== choice.spellLevel) return false;
+      if (choice.spellUpTo !== undefined && level > choice.spellUpTo) return false;
+      if (choice.ritual && e.data.ritual !== true) return false;
+      return !spellClass || onSpellList(e, spellClass, index, picks.includes(e.id));
+    });
+    const ids = new Set(found.map((e) => e.id));
+    return found.filter((e) => picks.includes(e.id) || !repeatsSrd52Spell(e, ids)).map((e) => e.id);
   }
   // A language "of your choice": every one a person can learn, of the app and of the packs loaded. The secret
   // languages (Druidic, Thieves' Cant) and the monsters' ones of a book are not; a language without a type is.

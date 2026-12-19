@@ -2,7 +2,7 @@ import { type ClassData, subclassData } from "../data/progression";
 import type { Entry } from "../data/schema";
 import type { ClassSpells } from "./character";
 import type { PackIndex } from "./derive";
-import { onSpellList, spellFor2024, srdEditionOf, writtenForOther } from "./rulesets";
+import { inEdition, onSpellList, spellFor2024, srdEditionOf, writtenForOther } from "./rulesets";
 import { subclassDataOn, subclassReached } from "./subclass";
 import { type Warning, warn } from "./warnings";
 
@@ -98,6 +98,29 @@ function classSpellPool(
     .map((e) => e.id);
 }
 
+/**
+ * The list of a class that a book names (the one an Eldritch Knight picks from, one a feature adds): a 2024 class
+ * (`twin`) reads the 2024 list of the 2014 class named. A pick made from the 2014 list stays, as the 2024 spell of its
+ * name when there is one, also where the 2024 list lost it.
+ */
+function namedClassPool(
+  index: PackIndex,
+  classId: string,
+  min: number,
+  max: number,
+  twin: boolean,
+  edition: string | undefined,
+  picked: ReadonlySet<string> | undefined,
+): string[] {
+  const list = twin ? inEdition(classId, "srd52", index) : classId;
+  const pool = classSpellPool(index, list, min, max, edition, picked);
+  if (list === classId) return pool;
+  const kept = classSpellPool(index, classId, min, max, edition, picked)
+    .map((id) => spellFor2024(id, index))
+    .filter((id) => picked?.has(id));
+  return [...new Set([...pool, ...kept])];
+}
+
 /** The spells a patron adds to the list, within the levels the class can cast. */
 function expandedPool(
   index: PackIndex,
@@ -127,7 +150,7 @@ function addedPool(
 ): string[] {
   const ids = added.flatMap((a) => [
     ...a.spells,
-    ...a.fromClasses.flatMap((c) => classSpellPool(index, c, min, max, edition, picked)),
+    ...a.fromClasses.flatMap((c) => namedClassPool(index, c, min, max, twin, edition, picked)),
   ]);
   return ids
     .map((id) => (twin ? spellFor2024(id, index) : id))
@@ -186,12 +209,21 @@ export function highestSpellLevel(data: ClassData, level: number): number {
 
 /** The spell lists of one casting class at its current level (call only once it can cast). */
 export function deriveSpellLists(input: Input): SpellLists {
-  const { classId, data, level, abilityModifier, picks, index, subclass, warnings } = input;
+  const { classId, data, level, abilityModifier, index, subclass, warnings } = input;
   const added = input.added ?? [];
   const casting = data.spellcasting;
   if (!casting) throw new Error(`${classId} is not a spellcasting class`);
   // The spells the subclass of a book names are those of the 2014 SRD: a 2024 class takes the 2024 spells.
   const twin = srdEditionOf(input.ownerId ?? classId) === "srd52";
+  // A 2014 spell picked before the list was the 2024 one is the 2024 spell of its name.
+  const now = (spells: string[]) => [
+    ...new Set(twin ? spells.map((s) => spellFor2024(s, index)) : spells),
+  ];
+  const picks = input.picks && {
+    cantrips: now(input.picks.cantrips),
+    known: now(input.picks.known),
+    prepared: now(input.picks.prepared),
+  };
   const held = new Set([
     ...(picks?.cantrips ?? []),
     ...(picks?.known ?? []),
@@ -227,7 +259,7 @@ export function deriveSpellLists(input: Input): SpellLists {
       row.cantripsKnown,
       free([
         ...new Set([
-          ...classSpellPool(index, classId, 0, 0, input.ruleset, held),
+          ...namedClassPool(index, classId, 0, 0, twin, input.ruleset, held),
           ...expandedPool(index, adding, 0, 0, twin),
           ...addedPool(
             index,
@@ -247,7 +279,7 @@ export function deriveSpellLists(input: Input): SpellLists {
 
   const leveled = [
     ...new Set([
-      ...classSpellPool(index, classId, 1, maxSpellLevel, input.ruleset, held),
+      ...namedClassPool(index, classId, 1, maxSpellLevel, twin, input.ruleset, held),
       ...expandedPool(index, adding, 1, maxSpellLevel, twin),
       ...addedPool(index, added, 1, maxSpellLevel, twin, input.ruleset, held),
     ]),
@@ -264,7 +296,16 @@ export function deriveSpellLists(input: Input): SpellLists {
       schools.length > 0
         ? {
             restriction: { schools, free: FREE_SCHOOL_LEVELS.filter((l) => l <= level).length },
-            schoolOf: (spell) => String(index.get(spell)?.data.school ?? ""),
+            schoolOf: (spell) => {
+              // A spell picked as the 2014 one keeps its place if 2024 moved it to another school (Sending).
+              const before = (input.picks?.known ?? []).find(
+                (s) => s !== spell && twin && spellFor2024(s, index) === spell,
+              );
+              const school = String(index.get(before ?? "")?.data.school ?? "");
+              return schools.includes(school)
+                ? school
+                : String(index.get(spell)?.data.school ?? "");
+            },
           }
         : undefined,
     );

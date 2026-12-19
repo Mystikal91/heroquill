@@ -655,7 +655,8 @@ classes whose spell list the spell is on (ids of `class` entries; the Wizard is
 `srd51:class/wizard`). A 2014 class stands for the 2024 class of the same name too, so a spell for
 `srd51:class/wizard` is also offered to a 2024 Wizard, unless the 2024 SRD has a spell with the same
 slug on that class's list: then the SRD's is offered alone. `srd52:class/wizard` is the 2024 class
-only. A spell with an empty `classes` is on no list and cannot be picked by a class, though it can
+only. A 2014 class named by a casting subclass (`list`) or by `fromClasses` is read in the same way:
+a 2024 class gets the 2024 list. A spell with an empty `classes` is on no list and cannot be picked by a class, though it can
 still be granted.
 
 A spell may have `effects` (a `modifier` of the armor class or the speed, an `unarmoredDefense`, a `defense`...): in Play a button on the spell, "In effect", turns them on as if the character held them, until a long rest, until it is turned off, or until the concentration on that spell ends. Mage Armor, Shield of Faith, Shield, Barkskin (an `armorClassFloor`), Longstrider, Haste (a `speedMultiplier`), Aid, Bless and Guidance (a `rollDie`) of the SRD have them.

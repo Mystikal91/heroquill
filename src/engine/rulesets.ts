@@ -152,10 +152,21 @@ export function onSpellList(
   const classes = classesOfSpell(spell);
   if (classes.includes(classId)) return true;
   if (isSrdId(spell.id) || !classes.some((c) => ownedBy(c, classId))) return false;
-  // The second version of a name in a pack is numbered (`hex-2`).
-  const slug = (spell.id.split("/")[1] ?? "").replace(/-\d+$/, "");
-  return kept || !classesOfSpell(index.get(`srd52:spell/${slug}`)).includes(classId);
+  return kept || !classesOfSpell(index.get(srd52Namesake(spell.id))).includes(classId);
 }
+
+/** The id the 2024 SRD would give to a pack's spell. The second version of a name in a pack is numbered (`hex-2`). */
+const srd52Namesake = (id: string): string =>
+  `srd52:spell/${(id.split("/")[1] ?? "").replace(/-\d+$/, "")}`;
+
+/**
+ * Whether a pack's spell would repeat one of the 2024 SRD in a list that offers the spells of every class: `offered`
+ * has the SRD's, and the pack does not write its own for a 2024 class.
+ */
+export const repeatsSrd52Spell = (spell: EntryLike, offered: ReadonlySet<string>): boolean =>
+  !isSrdId(spell.id) &&
+  offered.has(srd52Namesake(spell.id)) &&
+  !classesOfSpell(spell).some((c) => typeof c === "string" && srdEditionOf(c) === "srd52");
 
 const classesOfSpell = (spell: EntryLike | undefined): unknown[] =>
   Array.isArray(spell?.data.classes) ? spell.data.classes : [];

@@ -4,6 +4,7 @@ import { character, content, sheet, updateCharacter } from "../app/store";
 import type { Content } from "../content/browser";
 import type { ClassSpells } from "../engine/character";
 import type { SpellcastingResult } from "../engine/derive";
+import { spellFor2024 } from "../engine/rulesets";
 import type { SpellPick } from "../engine/spells";
 import { heldOutsideList } from "../engine/spellsHeld";
 import { ui } from "../i18n/ui";
@@ -42,12 +43,15 @@ export function SpellList({ classId, list, title, pick, filter, c }: ListProps) 
     : new Set<string>();
 
   const toggle = (spell: string, on: boolean) => {
+    // A 2014 spell that a 2024 character picked before is shown as the 2024 one, and goes with it.
+    const others = (ids: string[]) =>
+      ids.filter((s) => s !== spell && spellFor2024(s, c.index) !== spell);
     updateCharacter((d) => {
       const entry = d.spells[classId] ?? { cantrips: [], known: [], prepared: [] };
       d.spells[classId] = entry;
-      entry[list] = on ? [...entry[list], spell] : entry[list].filter((s) => s !== spell);
+      entry[list] = on ? [...entry[list], spell] : others(entry[list]);
       // Dropping a spell from the spellbook also un-prepares it.
-      if (list === "known" && !on) entry.prepared = entry.prepared.filter((s) => s !== spell);
+      if (list === "known" && !on) entry.prepared = others(entry.prepared);
     });
   };
 
