@@ -19,6 +19,7 @@ import {
   FieldControl,
   type Option,
   SelectBox,
+  apart,
   focusNewItem,
   withCurrent,
 } from "./Controls";
@@ -130,7 +131,9 @@ function choiceOptions(grants: string): { id: string; label: string }[] | undefi
     case "spell":
       return studioEntriesOfKind("spell");
     case "trait":
-      return withoutAbilityWays(studioEntriesOfKind("trait"), c.index, workingPack()?.id);
+      return apart(
+        withoutAbilityWays(entriesOfKindAnyEdition("trait"), c.index, workingPack()?.id),
+      );
     case "abilityBonus":
     case "spellAbility":
       return ABILITIES.map((id) => ({ id, label: optionLabel(id) }));

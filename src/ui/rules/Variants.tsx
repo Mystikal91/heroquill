@@ -1,9 +1,8 @@
+import { giversOf } from "../../app/givers";
 import type { SearchKind } from "../../app/search";
 import type { HitGroup, Origin } from "../../app/searchGroups";
 import { describeOrigins } from "../../app/searchGroups";
 import { content } from "../../app/store";
-import type { Content } from "../../content/browser";
-import type { Effect } from "../../data/schema";
 import { type UiKey, ui } from "../../i18n/ui";
 import { Paragraphs } from "../sheet/parts";
 import { EntryDetail } from "./EntryDetail";
@@ -15,29 +14,6 @@ const levelsText = (levels: number[]) =>
   levels.length === 1
     ? ui("rules.level", { n: levels[0] ?? 0 })
     : ui("rules.levels", { n: levels.join(", ") });
-
-/** The kinds of entry that hand out traits and features: what a trait with no class of its own belongs to. */
-const GIVERS = new Set(["species", "subspecies", "background", "feat", "class", "subclass"]);
-
-const giversOfTrait = new WeakMap<object, Map<string, string[]>>();
-
-/** For each trait or feature, the ids of the entries whose effects give it (a species, a feat...). */
-function giversOf(c: Content, id: string): string[] {
-  let map = giversOfTrait.get(c.index);
-  if (!map) {
-    map = new Map();
-    const walk = (owner: string, effects: Effect[]) => {
-      for (const effect of effects) {
-        if (effect.type === "when") walk(owner, effect.effects);
-        else if (effect.type === "trait")
-          map?.set(effect.id, [...(map.get(effect.id) ?? []), owner]);
-      }
-    };
-    for (const entry of c.index.values()) if (GIVERS.has(entry.kind)) walk(entry.id, entry.effects);
-    giversOfTrait.set(c.index, map);
-  }
-  return map.get(id) ?? [];
-}
 
 /**
  * What an entry belongs to: the class (and subclass) and the level it comes at; a trait, the species or
@@ -51,7 +27,7 @@ export function originsOf(id: string): Origin[] {
   const sub = typeof data.subclass === "string" ? data.subclass : undefined;
   const level = typeof data.level === "number" ? data.level : undefined;
   if (owner) return [{ who: sub ? `${c.name(owner)} · ${c.name(sub)}` : c.name(owner), level }];
-  const givers = giversOf(c, id);
+  const givers = giversOf(c.index, id);
   if (givers.length > 0) return givers.map((giver) => ({ who: c.name(giver) }));
   const pack = id.split(":")[0];
   return pack === "srd51" || pack === "srd52" ? [{ who: ui(`edition.${pack}.name`) }] : [];

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import en from "../../../locales/en/ui.json";
+import { giversOf } from "../../app/givers";
 import { tintOf } from "../../app/playStates";
 import { describeOrigins } from "../../app/searchGroups";
 import { content } from "../../app/store";
@@ -20,6 +21,7 @@ import { moved, useReorder } from "./Reorder";
 import { LONG_LIST, SearchSelect } from "./SearchSelect";
 import { fieldLabel, humanize, optionLabel } from "./labels";
 import { useEdit, useMetric, usePack } from "./scope";
+import { tellApart } from "./tellApart";
 import { wordOptions } from "./wordOptions";
 
 export { humanize };
@@ -595,6 +597,17 @@ function refOptions(kinds: readonly string[] | undefined, mastery?: boolean): Op
   return all.filter((o) => !isMastery(o.id));
 }
 
+/** The options of a menu that lists every entry by itself: those with the same name say what tells them apart. */
+export function apart(options: Option[]): Option[] {
+  const c = content.value;
+  if (!c) return options;
+  return tellApart(options, {
+    owners: (id) => giversOf(c.index, id).map((owner) => c.name(owner)),
+    source: sourceOf,
+    text: (id) => c.text(id, "desc") ?? "",
+  });
+}
+
 /** What a variant of a name is, as the Rules page says it: what it applies to, and where it is from. */
 function variantLabel(id: string): string {
   const levels = (list: number[]) =>
@@ -1003,7 +1016,7 @@ function ListControl({
       <ChipPicker
         label={label}
         value={items.filter((x): x is string => typeof x === "string")}
-        options={refOptions(of.kinds, of.mastery)}
+        options={apart(refOptions(of.kinds, of.mastery))}
         onChange={set}
       />
     );

@@ -68,6 +68,9 @@ export const WEAPON_ABILITIES: Record<string, Effect> = {
   },
 };
 
+/** The name of a way of working out armor class, which is written with `ac:` before it or without. */
+const formulaName = (name: string): string => name.toLowerCase().replace(/^ac:/, "");
+
 /**
  * Reads the stats of one element into `mapped`. Some of them only make sense together (the saves,
  * the skills), so `finish` is called when every rule has been read.
@@ -88,18 +91,36 @@ export function statReader(source: Source, mapped: MappedRules, item: boolean | 
   const formulas = new Set(
     readRules(source.el)
       .filter((r) => r.tag === "stat" && r.name.toLowerCase() === "ac:calculation")
-      .map((r) => r.value.toLowerCase().replace(/^ac:/, "")),
+      .map((r) => formulaName(r.value)),
   );
+
+  /**
+   * The names that a formula takes its parts from, each with the formula: the scales of Volo's lizardfolk are
+   * `natural armor lizardfolk`, which is the sum of its own `...:base` and `...:dexterity`.
+   */
+  const partsOf = new Map<string, string>();
+  {
+    const stats = readRules(source.el)
+      .filter((r) => r.tag === "stat")
+      .map((r) => ({ name: formulaName(r.name), value: formulaName(r.value) }));
+    const names = new Set(stats.map((s) => s.name));
+    for (const s of stats)
+      if (formulas.has(s.name) && s.value !== s.name && names.has(s.value))
+        partsOf.set(s.value, s.name);
+  }
 
   /** A rule of `ac:...` or of a formula: the base or the ability of it, or the order to use it. */
   const armorStat = (rule: Rule): boolean => {
     const name = rule.name.toLowerCase();
-    const label = name.replace(/^ac:/, "");
+    const written = formulaName(name);
+    // A formula that names one of its parts: the part is read by its own rule.
+    if (formulas.has(written) && partsOf.get(formulaName(rule.value)) === written) return true;
+    const label = partsOf.get(written) ?? written;
     if (!name.startsWith("ac:") && !formulas.has(label)) return false;
     const bonus = rule.attrs.getAttribute("bonus");
     const named = formulas.has(label);
     if (label === "calculation") {
-      const part = armorParts.get(rule.value.toLowerCase().replace(/^ac:/, ""));
+      const part = armorParts.get(formulaName(rule.value));
       if (!part || part.base === undefined) return false;
       const equipped = rule.attrs.getAttribute("equipped") ?? "";
       // The sheet adds Dexterity by itself, so it is left out of the list; a formula without it

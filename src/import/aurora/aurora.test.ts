@@ -1589,6 +1589,33 @@ describe("classes and archetypes", () => {
     expect(made.duplicates).toBe(0);
   });
 
+  it("reads an armor class formula that is the sum of parts with a name of their own", () => {
+    const made = parseAurora(
+      [
+        wrap(`
+      <element name="Scalefolk" type="Race" source="Test Book" id="ID_T_SCALEFOLK">
+        <description><p>Scales.</p></description>
+        <rules><grant type="Racial Trait" id="ID_T_SCALES" /></rules>
+      </element>
+      <element name="Scales" type="Racial Trait" source="Test Book" id="ID_T_SCALES">
+        <description><p>Armor.</p></description>
+        <rules>
+          <stat name="ac:natural armor scales:base" value="13" />
+          <stat name="ac:natural armor scales:dexterity" value="dexterity:modifier" />
+          <stat name="ac:natural armor scales" value="ac:natural armor scales:base" />
+          <stat name="ac:natural armor scales" value="ac:natural armor scales:dexterity" />
+          <stat name="ac:calculation" value="ac:natural armor scales" bonus="calculation" equipped="[armor:none]" />
+        </rules>
+      </element>`),
+      ],
+      options,
+    );
+    expect(byId(made, "imp1:trait/scales").effects).toEqual([
+      { type: "unarmoredDefense", base: 13, add: [], shield: true },
+    ]);
+    expect(made.unsupportedBy.ID_T_SCALES).toBeUndefined();
+  });
+
   it("reads armor class formulas written without base and ability, attunement and bonuses to skills", () => {
     const set = wrap(`
       <element name="Plated Robe" type="Magic Item" source="Test Book" id="ID_T_ROBE">
