@@ -23,6 +23,20 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.48.1",
+    date: "2026-12-19",
+    notes: [
+      {
+        kind: "fix",
+        en: "Fixed a bug where, in the Homebrew studio, the saving throw ability of a spell, what happens on a success and the shape of its area had to be typed by hand, and any word other than the expected one was not recognized by the app: now you pick them from a menu.",
+        it: "Risolto un bug per cui nello Studio homebrew la caratteristica del tiro salvezza di un incantesimo, l'effetto con un successo e la forma dell'area andavano scritti a mano, e bastava una parola diversa da quella attesa perché l'app non li riconoscesse: ora li scegli da un menu.",
+        fr: "Correction d'un bug : dans l'Atelier homebrew, la caractéristique du jet de sauvegarde d'un sort, l'effet en cas de réussite et la forme de la zone devaient être écrits à la main, et il suffisait d'un mot différent de celui attendu pour que l'application ne les reconnaisse pas. Tu les choisis maintenant dans un menu.",
+        de: "Ein Fehler wurde behoben: In der Homebrew-Werkstatt mussten das Attribut des Rettungswurfs eines Zaubers, die Wirkung bei einem Erfolg und die Form des Wirkungsbereichs von Hand geschrieben werden, und schon ein anderes Wort als das erwartete genügte, damit die App sie nicht erkannte. Jetzt wählst du sie aus einem Menü.",
+        es: "Corregido un error por el que en el Taller homebrew la característica de la tirada de salvación de un conjuro, el efecto si se supera y la forma del área había que escribirlos a mano, y bastaba una palabra distinta de la esperada para que la aplicación no los reconociera: ahora los eliges en un menú.",
+      },
+    ],
+  },
+  {
     version: "1.48.0",
     date: "2026-12-19",
     notes: [
