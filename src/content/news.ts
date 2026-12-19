@@ -23,6 +23,52 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.49.0",
+    date: "2026-12-19",
+    notes: [
+      {
+        kind: "feature",
+        en: 'Creating a 2024 background in the Homebrew studio now takes only a few clicks: add the effect "Ability score increase" and tick the abilities you want. The player then chooses between +2 to one and +1 to another, or +1 to three, and reads at once which abilities they are. The same background can also serve 2014 characters, who get everything else. If you had written the abilities in the old field of the background, which did not change the sheet, add this effect.',
+        it: "Creare un background 2024 nello Studio homebrew ora è questione di pochi clic: aggiungi l'effetto \"Aumento di caratteristiche\" e spunta quelle che vuoi. Chi gioca sceglie poi se prendere +2 a una e +1 a un'altra oppure +1 a tre, leggendo subito di quali si tratta. Lo stesso background può servire anche ai personaggi 2014, che ricevono tutto il resto. Se avevi indicato le caratteristiche nel vecchio campo del background, che non cambiava la scheda, aggiungi questo effetto.",
+        fr: "Créer un historique de 2024 dans l'Atelier homebrew ne demande plus que quelques clics : ajoute l'effet « Augmentation de caractéristiques » et coche celles que tu veux. La personne qui joue choisit ensuite entre +2 à l'une et +1 à une autre, ou +1 à trois d'entre elles, et lit tout de suite desquelles il s'agit. Le même historique peut aussi servir aux personnages de 2014, qui reçoivent tout le reste. Si tu avais indiqué les caractéristiques dans l'ancien champ de l'historique, qui ne changeait pas la fiche, ajoute cet effet.",
+        de: "Einen Hintergrund von 2024 erstellst du in der Homebrew-Werkstatt jetzt mit wenigen Klicks: Füge den Effekt „Attributserhöhung“ hinzu und hake die gewünschten Attribute an. Beim Spielen wählt man dann +2 auf eines und +1 auf ein anderes oder +1 auf drei und liest sofort, um welche es geht. Derselbe Hintergrund kann auch Charakteren von 2014 dienen, die alles Übrige erhalten. Wenn du die Attribute im alten Feld des Hintergrunds angegeben hattest, das den Bogen nicht veränderte, füge diesen Effekt hinzu.",
+        es: "Crear un trasfondo de 2024 en el Taller homebrew ahora es cuestión de unos pocos clics: añade el efecto «Aumento de características» y marca las que quieras. Quien juega elige después entre +2 a una y +1 a otra, o +1 a tres, y lee enseguida de cuáles se trata. El mismo trasfondo puede servir también a los personajes de 2014, que reciben todo lo demás. Si habías indicado las características en el antiguo campo del trasfondo, que no cambiaba la hoja, añade este efecto.",
+      },
+      {
+        kind: "improvement",
+        en: 'In the Homebrew studio you no longer have to guess which trait you are picking: when several traits have the same name, you read beside it which feat or species they belong to, for example "Wisdom (Inspiring Leader)".',
+        it: 'Nello Studio homebrew non devi più indovinare quale tratto stai scegliendo: quando più tratti hanno lo stesso nome, accanto leggi a quale talento o specie appartengono, per esempio "Wisdom (Inspiring Leader)".',
+        fr: "Dans l'Atelier homebrew, tu n'as plus à deviner quel trait tu choisis : quand plusieurs traits portent le même nom, tu lis à côté à quel don ou à quelle espèce ils appartiennent, par exemple « Wisdom (Inspiring Leader) ».",
+        de: "In der Homebrew-Werkstatt musst du nicht mehr raten, welches Merkmal du auswählst: Wenn mehrere Merkmale denselben Namen haben, liest du daneben, zu welchem Talent oder welcher Spezies sie gehören, zum Beispiel „Wisdom (Inspiring Leader)“.",
+        es: "En el Taller homebrew ya no tienes que adivinar qué rasgo estás eligiendo: cuando varios rasgos tienen el mismo nombre, al lado lees a qué dote o especie pertenecen, por ejemplo «Wisdom (Inspiring Leader)».",
+      },
+      {
+        kind: "improvement",
+        en: "The preview of a background with the new increase starts from the 2024 rules and, if the abilities are three, shows you at once how the scores change.",
+        it: "L'anteprima di un background con il nuovo aumento parte dalle regole 2024 e, se le caratteristiche sono tre, ti mostra subito come cambiano i punteggi.",
+        fr: "L'aperçu d'un historique avec la nouvelle augmentation part des règles de 2024 et, si les caractéristiques sont trois, te montre tout de suite comment les valeurs changent.",
+        de: "Die Vorschau eines Hintergrunds mit der neuen Erhöhung beginnt mit den Regeln von 2024 und zeigt dir bei drei Attributen sofort, wie sich die Werte ändern.",
+        es: "La vista previa de un trasfondo con el nuevo aumento parte de las reglas de 2024 y, si las características son tres, te muestra enseguida cómo cambian las puntuaciones.",
+      },
+      {
+        kind: "fix",
+        en: 'Fixed a bug where, with an increase of "+2 to one ability, +1 to another", the +1 could move by itself when you changed the +2, above all after "Choose for me".',
+        it: 'Risolto un bug per cui, con un aumento "+2 a una caratteristica, +1 a un\'altra", il +1 poteva spostarsi da solo quando cambiavi il +2, soprattutto dopo "Scegli per me".',
+        fr: "Correction d'un bug : avec une augmentation « +2 à une caractéristique, +1 à une autre », le +1 pouvait se déplacer tout seul quand tu changeais le +2, surtout après « Choisir pour moi ».",
+        de: "Ein Fehler wurde behoben: Bei einer Erhöhung „+2 auf ein Attribut, +1 auf ein anderes“ konnte die +1 von selbst wandern, wenn du die +2 geändert hast, vor allem nach „Für mich wählen“.",
+        es: "Corregido un error por el que, con un aumento de «+2 a una característica, +1 a otra», el +1 podía moverse solo al cambiar el +2, sobre todo después de «Elegir por mí».",
+      },
+      {
+        kind: "fix",
+        en: "Fixed a bug where the Lizardfolk of Volo's Guide imported from Aurora did not have its natural armor: now its AC is 13 + Dexterity. If you already have the Aurora pack, update it.",
+        it: "Risolto un bug per cui il Lizardfolk di Volo's Guide importato da Aurora non aveva la sua armatura naturale: ora la CA è 13 + Destrezza. Se hai già il pacchetto di Aurora, aggiornalo.",
+        fr: "Correction d'un bug : le Lizardfolk de Volo's Guide importé d'Aurora n'avait pas son armure naturelle. Sa CA est maintenant de 13 + Dextérité. Si tu as déjà le paquet d'Aurora, mets-le à jour.",
+        de: "Ein Fehler wurde behoben: Der aus Aurora importierte Lizardfolk aus Volo's Guide hatte seine natürliche Rüstung nicht. Jetzt beträgt seine RK 13 + Geschicklichkeit. Wenn du das Aurora-Paket schon hast, aktualisiere es.",
+        es: "Corregido un error por el que el Lizardfolk de Volo's Guide importado de Aurora no tenía su armadura natural: ahora su CA es 13 + Destreza. Si ya tienes el paquete de Aurora, actualízalo.",
+      },
+    ],
+  },
+  {
     version: "1.48.1",
     date: "2026-12-19",
     notes: [
