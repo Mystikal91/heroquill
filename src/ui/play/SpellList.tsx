@@ -6,6 +6,7 @@ import {
   changePlay,
   concentrationAlert,
   rollCheck,
+  rollDamage,
   rollDiceText,
   vitals,
 } from "../../app/play";
@@ -379,7 +380,7 @@ function SpellCard({ row, s }: { row: SpellRow; s: DerivedSheet }) {
                 class="card-btn card-roll card-damage"
                 data-damage={part.type}
                 onClick={() => {
-                  rollDiceText(`${name} (${damageLabel(part, dice)})`, dice);
+                  rollDamage(`${name} (${damageLabel(part, dice)})`, dice);
                   criticalSpell.value = undefined;
                 }}
               >

@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals";
 import { useState } from "preact/hooks";
 import { critDice, critLabel } from "../../app/houseRules";
-import { changePlay, criticalExtra, criticalWeapon, rollCheck, rollDiceText } from "../../app/play";
+import { changePlay, criticalExtra, criticalWeapon, rollCheck, rollDamage } from "../../app/play";
 import { character, content, sheet } from "../../app/store";
 import { SACRED_WEAPON_ROUNDS_2024 } from "../../engine/durations";
 import { type AttackResult, SACRED_WEAPON, allAttacks } from "../../engine/equipment";
@@ -105,7 +105,7 @@ function AttackCard({ a }: { a: AttackResult }) {
   const hurt = (dice: string, what?: string) => {
     const text = critical ? critDice(dice) : dice;
     const label = `${name} - ${ui("play.damageRoll")}${what ? ` (${what})` : ""}`;
-    rollDiceText(critical ? `${label} (${critLabel()})` : label, text);
+    rollDamage(critical ? `${label} (${critLabel()})` : label, text);
     if (critical) criticalWeapon.value = undefined;
     damageDue.value = undefined;
   };
@@ -279,7 +279,7 @@ export function AttackCards() {
 function rollExtra(label: string, dice: string) {
   const critical = criticalExtra.value;
   const text = critical ? critDice(dice) : dice;
-  rollDiceText(critical ? `${label} (${critLabel()})` : label, text);
+  rollDamage(critical ? `${label} (${critLabel()})` : label, text);
 }
 
 /** The dice of Divine Smite with a slot of this level. */

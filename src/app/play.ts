@@ -417,6 +417,19 @@ export function rollDiceText(label: string, text: string): DiceRoll | undefined 
 }
 
 /**
+ * The damage of an attack: its dice, or a plain number (the `1+3` of an unarmed strike), which goes in the history as
+ * it is. False when the text is neither, and nothing was recorded.
+ */
+export function rollDamage(label: string, text: string): boolean {
+  if (rollDiceText(label, text)) return true;
+  const flat = text.replace(/\s+/g, "");
+  if (!/^[+-]?\d+([+-]\d+)*$/.test(flat)) return false;
+  const total = (flat.match(/[+-]?\d+/g) ?? []).reduce((sum, n) => sum + Number(n), 0);
+  addLog({ label, detail: flat, total: Math.max(0, total) });
+  return true;
+}
+
+/**
  * Spends Heroic Inspiration (2024) to roll one die of a roll again: the new face counts and the total changes. Not
  * for the d20 of a check, which has its own button (`rerollWithInspiration`).
  */
