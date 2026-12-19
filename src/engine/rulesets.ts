@@ -135,3 +135,27 @@ export function ownedBy(owner: unknown, classId: string): boolean {
   const slug = /^srd52:class\/(.+)$/.exec(classId)?.[1];
   return slug !== undefined && owner === `srd51:class/${slug}`;
 }
+
+/**
+ * Whether a spell is on the list a class picks from. The spell of a book names the 2014 classes whatever its edition
+ * (the importer writes them so): the 2024 class of the same name has it too, but for a spell that the 2024 SRD has on
+ * that class's list itself (the warlock's Hex, not in the 2014 SRD), which is offered alone. The spells of an SRD stay
+ * on the lists of their edition.
+ * `kept` is for a pick the character already made, which stays beside the SRD's.
+ */
+export function onSpellList(
+  spell: EntryLike,
+  classId: string,
+  index: { get(id: string): EntryLike | undefined },
+  kept = false,
+): boolean {
+  const classes = classesOfSpell(spell);
+  if (classes.includes(classId)) return true;
+  if (isSrdId(spell.id) || !classes.some((c) => ownedBy(c, classId))) return false;
+  // The second version of a name in a pack is numbered (`hex-2`).
+  const slug = (spell.id.split("/")[1] ?? "").replace(/-\d+$/, "");
+  return kept || !classesOfSpell(index.get(`srd52:spell/${slug}`)).includes(classId);
+}
+
+const classesOfSpell = (spell: EntryLike | undefined): unknown[] =>
+  Array.isArray(spell?.data.classes) ? spell.data.classes : [];

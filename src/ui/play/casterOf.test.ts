@@ -18,4 +18,14 @@ describe("the class a spell is cast with", () => {
     c.spells["srd52:class/bard"] = { cantrips: [], known: [id], prepared: [id] };
     expect(casterOf(deriveSheet(c, bothIndex), id, classes)?.classId).toBe("srd52:class/bard");
   });
+
+  it("is the 2024 class of the same name for a spell of a book, which names the 2014 one", () => {
+    const c = createCharacter("srd52");
+    c.classes = [
+      { classId: "srd52:class/cleric", level: 1 },
+      { classId: "srd52:class/wizard", level: 1 },
+    ];
+    const s = deriveSheet(c, bothIndex);
+    expect(casterOf(s, "book:spell/x", ["srd51:class/wizard"])?.classId).toBe("srd52:class/wizard");
+  });
 });

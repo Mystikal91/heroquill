@@ -2,7 +2,7 @@ import type { Ability, CreatureSize, Effect, Entry, ProficiencyCategory } from "
 import type { PackIndex } from "./derive";
 import type { OptionNeed } from "./optionNeeds";
 import { evaluateRequirements } from "./requirements";
-import { localizeSpells, offeredIn, writtenForOther } from "./rulesets";
+import { inEdition, localizeSpells, offeredIn, onSpellList, writtenForOther } from "./rulesets";
 import { type Warning, warn } from "./warnings";
 
 type ChoiceEffect = Extract<Effect, { type: "choice" }>;
@@ -138,7 +138,12 @@ function optionsOf(
   if (
     choice.grants === "spell" &&
     (choice.spellLevel !== undefined || choice.spellUpTo !== undefined)
-  )
+  ) {
+    // A feature of a book names the 2014 class: a 2024 character picks from the 2024 one's list.
+    const spellClass =
+      choice.spellClass && ruleset === "srd52"
+        ? inEdition(choice.spellClass, ruleset, index)
+        : choice.spellClass;
     return [...index.values()]
       .filter((e) => {
         if (e.kind !== "spell" || !offered(e)) return false;
@@ -146,13 +151,10 @@ function optionsOf(
         if (choice.spellLevel !== undefined && level !== choice.spellLevel) return false;
         if (choice.spellUpTo !== undefined && level > choice.spellUpTo) return false;
         if (choice.ritual && e.data.ritual !== true) return false;
-        if (choice.spellClass) {
-          const classes = e.data.classes;
-          if (!Array.isArray(classes) || !classes.includes(choice.spellClass)) return false;
-        }
-        return true;
+        return !spellClass || onSpellList(e, spellClass, index, picks.includes(e.id));
       })
       .map((e) => e.id);
+  }
   // A language "of your choice": every one a person can learn, of the app and of the packs loaded. The secret
   // languages (Druidic, Thieves' Cant) and the monsters' ones of a book are not; a language without a type is.
   if (choice.grants === "language")

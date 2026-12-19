@@ -2,7 +2,7 @@ import { type ClassData, subclassData } from "../data/progression";
 import type { Entry } from "../data/schema";
 import type { ClassSpells } from "./character";
 import type { PackIndex } from "./derive";
-import { spellFor2024, srdEditionOf, writtenForOther } from "./rulesets";
+import { onSpellList, spellFor2024, srdEditionOf, writtenForOther } from "./rulesets";
 import { subclassDataOn, subclassReached } from "./subclass";
 import { type Warning, warn } from "./warnings";
 
@@ -88,7 +88,7 @@ function classSpellPool(
   const found: Entry[] = [];
   for (const entry of index.values()) {
     if (entry.kind !== "spell") continue;
-    if (!(entry.data.classes as string[]).includes(classId)) continue;
+    if (!onSpellList(entry, classId, index, picked.has(entry.id))) continue;
     // A spell picked before stays, so a re-imported pack does not take a character's spells away.
     if (edition && writtenForOther(entry, edition) && !picked.has(entry.id)) continue;
     if (spellLevel(entry) >= min && spellLevel(entry) <= max) found.push(entry);

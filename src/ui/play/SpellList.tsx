@@ -30,6 +30,7 @@ import {
   slotsLeft,
   startConcentration,
 } from "../../engine/play";
+import { ownedBy } from "../../engine/rulesets";
 import { type SpellRollData, spellRolls } from "../../engine/spellRolls";
 import type { SpellLists } from "../../engine/spells";
 import { signed, ui } from "../../i18n/ui";
@@ -139,7 +140,7 @@ function classHas(lists: SpellLists, id: string): boolean {
 
 /** The class a spell is cast with: one that has it among its own (the bard's Magical Secrets), else one whose list it is on. */
 export function casterOf(s: DerivedSheet, id: string, classes: readonly string[]) {
-  const onList = s.spellcasters.filter((x) => classes.includes(x.classId));
+  const onList = s.spellcasters.filter((x) => classes.some((k) => ownedBy(k, x.classId)));
   const has = (x: (typeof onList)[number]) => classHas(x.lists, id);
   return onList.find(has) ?? s.spellcasters.find(has) ?? onList[0] ?? s.spellcasters[0];
 }
