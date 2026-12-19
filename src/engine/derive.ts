@@ -39,7 +39,7 @@ import { markOptionNeeds } from "./optionNeeds";
 import { originLanguagesEntry } from "./originLanguages";
 import { OVERRIDE, forcedNumber, numberOverride } from "./overrides";
 import type { ClassFact, ClassResource, ExtraDamage } from "./resources";
-import { inRuleset, ownedBy } from "./rulesets";
+import { inRuleset, ownedBy, spellFor2024 } from "./rulesets";
 import { type FeatureSource, featureSources } from "./sources";
 import type { SpellBonus, SpellHealing } from "./spellRolls";
 import type { SpellLists } from "./spells";
@@ -672,7 +672,10 @@ function deriveForm(
     ...traits,
     ...character.classes.flatMap((cl) => [cl.classId, cl.subclassId ?? ""]),
     ...Object.values(character.choices),
-    ...Object.values(character.spells).flatMap((l) => [...l.cantrips, ...l.known, ...l.prepared]),
+    ...Object.values(character.spells)
+      .flatMap((l) => [...l.cantrips, ...l.known, ...l.prepared])
+      // A 2014 spell picked by a 2024 character is the 2024 one too.
+      .flatMap((id) => (character.ruleset === "srd52" ? [id, spellFor2024(id, index)] : [id])),
     ...alwaysPrepared,
     ...sourced.flatMap(({ effect }) => (effect.type === "grantSpell" ? [effect.spell] : [])),
   ]);
