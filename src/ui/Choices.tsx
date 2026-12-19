@@ -74,7 +74,7 @@ function MenuPicks({ choice }: { choice: PendingChoice }) {
         : id;
   const set = (slot: number, id: string) =>
     updateCharacter((d) => {
-      const next = [...(d.selections[choice.key] ?? [])];
+      const next = [...choice.selected];
       if (id) next[slot] = id;
       else next.splice(slot, 1);
       const kept = next.filter(Boolean);
@@ -153,7 +153,9 @@ export function Choices({ only }: { only?: ChoiceOrigin }) {
 
   const toggle = (choice: PendingChoice, option: string, on: boolean) => {
     updateCharacter((d) => {
-      const current = d.selections[choice.key] ?? [];
+      // From what the choice holds now: a stored pick that no longer counts (the +1 to the ability that the +2 has
+      // taken since) has no box to untick, and would come back later.
+      const current = choice.selected;
       const next = on ? [...current, option] : current.filter((o) => o !== option);
       if (next.length === 0) delete d.selections[choice.key];
       else d.selections[choice.key] = next;

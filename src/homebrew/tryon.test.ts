@@ -50,6 +50,16 @@ describe("trying an entry on a character", () => {
     expect(fact(tryOn(entry, index, options), "movement")?.after).not.toContain("object");
   });
 
+  it("shows the ability increase of a background on the 2024 rules, and none on those of 2014", () => {
+    const { entry, index } = made("background", undefined, {
+      effects: [{ type: "abilityIncrease", abilities: ["int", "wis", "cha"] }],
+    });
+    const on2024 = tryOn(entry, index, { ...options, ruleset: "srd52" });
+    expect(fact(on2024, "ability:int")).toMatchObject({ before: "12", after: "13" });
+    expect(fact(on2024, "ability:str")?.changed).toBe(false);
+    expect(fact(tryOn(entry, index, options), "ability:int")?.changed).toBe(false);
+  });
+
   it("shows a feat that raises armor class", () => {
     const { entry, index } = made("feat", undefined, {
       effects: [{ type: "modifier", target: "ac", value: 1 }],

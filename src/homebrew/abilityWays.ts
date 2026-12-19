@@ -2,6 +2,12 @@ import type { Effect, Entry } from "../data/schema";
 
 type Index = ReadonlyMap<string, Entry>;
 
+/** Whether the effects hold an ability increase of the 2024 rules, also behind a requirement. */
+export const hasAbilityIncrease = (effects: readonly Effect[]): boolean =>
+  effects.some(
+    (e) => e.type === "abilityIncrease" || (e.type === "when" && hasAbilityIncrease(e.effects)),
+  );
+
 /** Whether the effects are one way of taking an ability increase: +2 and +1, or +1 to three abilities. */
 function isWay(effects: readonly Effect[]): boolean {
   const raised = effects.flatMap((e) =>

@@ -3133,7 +3133,7 @@
   "hb.success.half": "Metà danni",
   "hb.success.other": "Altro effetto",
   "fx.abilityIncrease": "Aumento di caratteristiche (+2/+1)",
-  "fxhelp.abilityIncrease": "L'aumento di un background del 2024. Spunta le caratteristiche che può aumentare: chi gioca prende +2 a una e +1 a un'altra, oppure +1 a tre di esse.",
+  "fxhelp.abilityIncrease": "L'aumento di un background del 2024. Spunta le caratteristiche che può aumentare: chi gioca prende +2 a una e +1 a un'altra, oppure +1 a tre di esse. A un personaggio con le regole 2014 non dà nulla.",
   "studio.increaseFew": "Spunta almeno tre caratteristiche: con meno l'effetto non dà nulla.",
   "choice.kind.increaseWay": "Aumento di caratteristiche",
   "choice.increase.two": "+2 a una caratteristica, +1 a un'altra",

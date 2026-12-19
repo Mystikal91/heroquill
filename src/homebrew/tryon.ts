@@ -69,6 +69,8 @@ export function withEntry(entry: Entry, options: TryOptions): Character | undefi
       return c;
     case "background":
       c.choices.background = entry.id;
+      // An ability increase shows as +1 to its three abilities: the way that leaves nothing to pick.
+      c.selections[`${entry.id}/increase-way`] = ["1-1-1"];
       return c;
     case "feat":
       c.feats = [entry.id];

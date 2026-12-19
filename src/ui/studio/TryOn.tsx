@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { content } from "../../app/store";
 import type { Entry } from "../../data/schema";
+import { hasAbilityIncrease } from "../../homebrew/abilityWays";
 import { SAMPLE_CLASSES, canTry, tryOn, withEntry } from "../../homebrew/tryon";
 import { type UiKey, ui } from "../../i18n/ui";
 import type { UserPackRecord } from "../../storage/packs";
@@ -23,7 +24,10 @@ function factLabel(key: string): string {
  * app's plus the entries of this pack as they are now.
  */
 export function TryOn({ record, entry }: { record: UserPackRecord; entry: Entry }) {
-  const [ruleset, setRuleset] = useState<"srd51" | "srd52">("srd51");
+  // On the 2024 rules when the entry is for them, or its ability increase would show nothing.
+  const [ruleset, setRuleset] = useState<"srd51" | "srd52">(
+    entry.data.ruleset === "srd52" || hasAbilityIncrease(entry.effects) ? "srd52" : "srd51",
+  );
   const [classId, setClassId] = useState<string>("fighter");
   const [level, setLevel] = useState(5);
   const [all, setAll] = useState(false);

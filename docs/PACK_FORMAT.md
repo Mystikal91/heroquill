@@ -1544,7 +1544,7 @@ Raises an ability score by `value`. With `max` the bonus never takes the score p
 
 #### `abilityIncrease`
 
-The ability increase of a 2024 background, among the `abilities` listed (three for a background; all six for an increase that goes anywhere): the person takes +2 to one and +1 to another, or +1 to three of them. With exactly three abilities the second way leaves nothing to pick. Fewer than three give nothing. An entry may have more than one, each with picks of its own: two can raise the same ability. Their picks are kept by the order the effects are written in, so do not reorder them in a pack that is in use.
+The ability increase of a 2024 background, among the `abilities` listed (three for a background; all six for an increase that goes anywhere): the person takes +2 to one and +1 to another, or +1 to three of them. With exactly three abilities the second way leaves nothing to pick. Fewer than three give nothing. It is a rule of 2024: a 2014 character gets nothing from it, so a background can serve both editions. An entry may have more than one, each with picks of its own: two can raise the same ability. Their picks are kept by the order the effects are written in, so do not reorder them in a pack that is in use.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |

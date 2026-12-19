@@ -12,9 +12,10 @@ function sheetWith(
   abilities: Ability[],
   selections: Record<string, string[]>,
   effects: Effect[] = [{ type: "abilityIncrease", abilities }],
+  ruleset: "srd51" | "srd52" = "srd52",
 ) {
   const background: Entry = { id: ID, kind: "background", effects, data: {} };
-  const c = createCharacter("srd52");
+  const c = createCharacter(ruleset);
   c.choices.background = ID;
   c.abilityBase = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
   c.selections = selections;
@@ -68,6 +69,15 @@ describe("abilityIncrease", () => {
 
   it("gives nothing with fewer than three abilities, one of them twice included", () => {
     expect(keys(sheetWith(["int", "wis", "int"], { [KEY]: ["1-1-1"] }))).toEqual([]);
+  });
+
+  it("gives nothing to a 2014 character, whose increases come from the species", () => {
+    const picks = { [KEY]: ["1-1-1"] };
+    const effects: Effect[] = [{ type: "abilityIncrease", abilities: ["int", "wis", "cha"] }];
+    const sheet = sheetWith([], picks, effects, "srd51");
+    expect(keys(sheet)).toEqual([]);
+    expect(scores(sheet)).toEqual([10, 10, 10, 10, 10, 10]);
+    expect(sheet.warnings.filter((w) => w.code === "invalidChoice")).toEqual([]);
   });
 
   it("warns about a way it does not know", () => {

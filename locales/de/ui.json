@@ -3133,7 +3133,7 @@
   "hb.success.half": "Halber Schaden",
   "hb.success.other": "Andere Wirkung",
   "fx.abilityIncrease": "Attributserhöhung (+2/+1)",
-  "fxhelp.abilityIncrease": "Die Erhöhung eines Hintergrunds von 2024. Hake die Attribute an, die sie erhöhen kann: +2 auf eines und +1 auf ein anderes oder +1 auf drei davon.",
+  "fxhelp.abilityIncrease": "Die Erhöhung eines Hintergrunds von 2024. Hake die Attribute an, die sie erhöhen kann: +2 auf eines und +1 auf ein anderes oder +1 auf drei davon. Ein Charakter nach den Regeln von 2014 erhält dadurch nichts.",
   "studio.increaseFew": "Hake mindestens drei Attribute an: Mit weniger bewirkt der Effekt nichts.",
   "choice.kind.increaseWay": "Attributserhöhung",
   "choice.increase.two": "+2 auf ein Attribut, +1 auf ein anderes",

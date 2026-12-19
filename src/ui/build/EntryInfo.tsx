@@ -40,7 +40,7 @@ const proficiencies = (effects: Effect[], category: Proficiency["category"]) =>
 /** "Choose 2: Arcana, History..." for the proficiency a class or background lets you pick. */
 function choiceLines(effects: Effect[]): string[] {
   const increases = effects.flatMap((e) =>
-    e.type === "abilityIncrease" && e.abilities.length >= 3
+    e.type === "abilityIncrease" && e.abilities.length >= 3 && character.value.ruleset !== "srd51"
       ? [`${ui("choice.kind.increaseWay")}: ${e.abilities.map((a) => label("save", a)).join(", ")}`]
       : [],
   );

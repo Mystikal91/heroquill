@@ -432,7 +432,11 @@ function walkEffects(
     // A book wrote the spells of the 2014 SRD: a 2024 character takes the 2024 spell of the same name.
     const effect = ruleset === "srd52" ? localizeSpells(written, index) : written;
     if (effect.type === "choice") return resolve(effect, source);
-    if (effect.type === "abilityIncrease") return increase(effect.abilities, source);
+    if (effect.type === "abilityIncrease") {
+      // A rule of 2024: in 2014 the species raises the abilities, and a background never does.
+      if (ruleset !== "srd51") increase(effect.abilities, source);
+      return;
+    }
     if (effect.type === "flag") {
       seen.add(effect.id);
       return;

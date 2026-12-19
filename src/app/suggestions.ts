@@ -94,8 +94,9 @@ export function fillChoicesForMe(only?: (choice: PendingChoice) => boolean) {
     const planned = plannedPicks(only);
     if (planned.length === 0) return;
     updateCharacter((d) => {
+      // What the choice holds now, not all that is stored: an ability that the +2 took from the +1 is dropped.
       for (const [choice, picks] of planned)
-        d.selections[choice.key] = [...(d.selections[choice.key] ?? []), ...picks];
+        d.selections[choice.key] = [...choice.selected, ...picks];
     });
   }
 }

@@ -129,8 +129,8 @@ export const PlainEffectSchema = v.variant("type", [
     max: v.optional(v.number()),
   }),
   /**
-   * The ability increase of a 2024 background (and, with all six, of the species of the later 2014 books): the person takes
-   * +2 to one of `abilities` and +1 to another, or +1 to three of them. Fewer than three abilities give nothing.
+   * The ability increase of a 2024 background: the person takes +2 to one of `abilities` and +1 to another, or +1 to
+   * three of them. Fewer than three abilities give nothing, and a 2014 character gets nothing from it.
    */
   v.object({ type: v.literal("abilityIncrease"), abilities: v.array(AbilitySchema) }),
   v.object({

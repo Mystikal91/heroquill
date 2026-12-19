@@ -22,12 +22,26 @@ vi.mock("./store", () => ({
 }));
 
 import { content } from "./store";
-import { fillSpellsForMe, spellsLeft } from "./suggestions";
+import { fillChoicesForMe, fillSpellsForMe, spellsLeft } from "./suggestions";
 
 const castBy = ({ lists }: DerivedSheet["spellcasters"][number]) => [
   ...(lists.cantrips?.chosen ?? []),
   ...((lists.preparation === "known" ? lists.known : lists.prepared)?.chosen ?? []),
 ];
+
+describe("the choices picked for me", () => {
+  it("keep no pick that the +2 of the same increase has taken from the +1", () => {
+    const c = createCharacter("srd52");
+    c.classes = [{ classId: "srd52:class/wizard", level: 1 }];
+    c.choices.background = "srd52:background/acolyte";
+    c.selections["srd52:background/acolyte/ability-increase"] = ["srd52:trait/acolyte-ability-2-1"];
+    state.character = c;
+    (content.value as unknown as { index: unknown }).index = index;
+    fillChoicesForMe((x) => x.grants === "abilityBonus");
+    expect(c.selections["srd52:trait/acolyte-ability-2-1/plus-2"]).toEqual(["int"]);
+    expect(c.selections["srd52:trait/acolyte-ability-2-1/plus-1"]).toEqual(["wis"]);
+  });
+});
 
 describe("the spells picked for me", () => {
   beforeEach(() => {
