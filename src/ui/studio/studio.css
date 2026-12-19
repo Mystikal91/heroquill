@@ -1276,8 +1276,10 @@
   margin-inline: 0;
 }
 
+/* A long name goes on two lines on a phone, instead of widening the page. */
 .studio-effect > summary > b {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 /* ---- Remove buttons: on a line of their own, at the right, never over a field ---- */
