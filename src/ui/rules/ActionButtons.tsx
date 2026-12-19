@@ -30,7 +30,7 @@ const DAMAGE_TYPES = [
 export const damageLabel = (part: DamagePart, dice: string) =>
   DAMAGE_TYPES.includes(part.type)
     ? ui(`monster.damage.${part.type}` as UiKey, { dice })
-    : `${dice} ${part.type}`;
+    : `${dice} ${part.type}`.trim();
 
 /** The rolls of the play screen: into the history, with the person's own way of rolling. */
 export const playRoller = (who: string): MonsterRoller => ({

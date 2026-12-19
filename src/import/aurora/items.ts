@@ -2,6 +2,7 @@ import type { Effect } from "../../data/schema";
 import { classIdsByName, emit } from "./emit";
 import type { Context, Source } from "./registry";
 import { mapRules } from "./rules";
+import { readSpellRolls } from "./spellText";
 import {
   description,
   number,
@@ -17,7 +18,9 @@ const PROPERTY_ALIASES: Record<string, string> = { twohanded: "two-handed" };
 
 export function importSpell(ctx: Context, source: Source): void {
   const set = setters(source.el);
-  const classes = supportsOf(source.el).flatMap((name) => classIdsByName(ctx, name));
+  const supports = supportsOf(source.el);
+  const classes = supports.flatMap((name) => classIdsByName(ctx, name));
+  const level = number(set.get("level")?.text ?? "") ?? 0;
   const components = [
     set.get("hasVerbalComponent")?.text === "true" && "V",
     set.get("hasSomaticComponent")?.text === "true" && "S",
@@ -25,6 +28,8 @@ export function importSpell(ctx: Context, source: Source): void {
   ].filter(Boolean);
 
   const text = paragraphs(source.el.querySelector(":scope > description"));
+  // A discipline of the Mystic is a list of powers, each with its own rolls: none is the spell's.
+  const rolls = supports.includes("Psionic Disciplines") ? {} : readSpellRolls(level, text);
   const higherIndex = text.findIndex((p) => /^at higher levels\.?/i.test(p));
   const higher = higherIndex >= 0 ? text.splice(higherIndex, 1)[0] : undefined;
 
@@ -32,12 +37,13 @@ export function importSpell(ctx: Context, source: Source): void {
     ctx,
     source,
     {
-      level: number(set.get("level")?.text ?? "") ?? 0,
+      level,
       school: slugify(set.get("school")?.text ?? ""),
       components,
       ritual: set.get("isRitual")?.text === "true",
       concentration: set.get("isConcentration")?.text === "true",
       classes,
+      ...rolls,
     },
     {
       desc: text.join("\n\n"),
