@@ -34,6 +34,14 @@ export const CHANGELOG: ChangelogEntry[] = [
         de: "Ein Fehler wurde behoben: In der Homebrew-Werkstatt mussten das Attribut des Rettungswurfs eines Zaubers, die Wirkung bei einem Erfolg und die Form des Wirkungsbereichs von Hand geschrieben werden, und schon ein anderes Wort als das erwartete genügte, damit die App sie nicht erkannte. Jetzt wählst du sie aus einem Menü.",
         es: "Corregido un error por el que en el Taller homebrew la característica de la tirada de salvación de un conjuro, el efecto si se supera y la forma del área había que escribirlos a mano, y bastaba una palabra distinta de la esperada para que la aplicación no los reconociera: ahora los eliges en un menú.",
       },
+      {
+        kind: "fix",
+        en: "Fixed a bug where a 2024 spell copied from an imported book showed no class in the Homebrew studio, and ticking one lost those it already had: now you see them all, of both editions, and they stay in their place. And when you start from an entry that an imported book has in both editions, you read which one is of 2014 and which of 2024.",
+        it: "Risolto un bug per cui un incantesimo del 2024 copiato da un libro importato non mostrava nessuna classe nello Studio homebrew, e spuntandone una si perdevano quelle che aveva già: ora le vedi tutte, di entrambe le edizioni, e restano al loro posto. E quando parti da una voce che un libro importato ha in entrambe le edizioni, leggi qual è quella del 2014 e quale quella del 2024.",
+        fr: "Correction d'un bug : un sort de 2024 copié d'un livre importé ne montrait aucune classe dans l'Atelier homebrew, et en cocher une faisait perdre celles qu'il avait déjà. Tu les vois maintenant toutes, des deux éditions, et elles restent à leur place. Et quand tu pars d'une entrée qu'un livre importé a dans les deux éditions, tu lis laquelle est celle de 2014 et laquelle celle de 2024.",
+        de: "Ein Fehler wurde behoben: Ein Zauber von 2024, der aus einem importierten Buch kopiert wurde, zeigte in der Homebrew-Werkstatt keine Klasse, und beim Ankreuzen einer Klasse gingen die vorhandenen verloren. Jetzt siehst du alle, aus beiden Editionen, und sie bleiben an ihrem Platz. Und wenn du von einem Eintrag ausgehst, den ein importiertes Buch in beiden Editionen hat, liest du, welcher der von 2014 und welcher der von 2024 ist.",
+        es: "Corregido un error por el que un conjuro de 2024 copiado de un libro importado no mostraba ninguna clase en el Taller homebrew, y al marcar una se perdían las que ya tenía: ahora las ves todas, de ambas ediciones, y siguen en su sitio. Y al partir de una entrada que un libro importado tiene en ambas ediciones, lees cuál es la de 2014 y cuál la de 2024.",
+      },
     ],
   },
   {
