@@ -228,7 +228,7 @@ export function SpellClasses({ record, entry }: Props) {
     <ManyBox
       label={ui("hb.f.classes")}
       value={Array.isArray(data.classes) ? (data.classes as string[]) : []}
-      options={studioEntriesOfKind("class")}
+      options={studioEntriesOfKind("class", true)}
       onChange={(v) => writeData("classes", v)}
     />
   );

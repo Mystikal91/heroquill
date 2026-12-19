@@ -60,6 +60,13 @@ describe("the menus of the Studio", () => {
     );
   });
 
+  it("offer both editions of the classes of a spell written for one, since a book names the 2014 ones", () => {
+    open("srd52");
+    const classes = studioEntriesOfKind("class", true).map((o) => o.id);
+    expect(classes).toContain("srd52:class/wizard");
+    expect(classes).toContain("srd51:class/wizard");
+  });
+
   it("give a slug once, though both editions have it", () => {
     open();
     const schools = uniqueIds(

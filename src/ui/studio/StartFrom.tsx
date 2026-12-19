@@ -11,7 +11,11 @@ function sourceOf(id: string): string {
   const pack = id.split(":")[0] ?? "";
   if (pack === "srd51") return ui("studio.source.srd51");
   if (pack === "srd52") return ui("studio.source.srd52");
-  return userPacks.value.find((p) => p.id === pack)?.name ?? pack;
+  const name = userPacks.value.find((p) => p.id === pack)?.name ?? pack;
+  // A pack that keeps a 2014 and a 2024 version of one thing says which is which.
+  const ruleset = content.value?.index.get(id)?.data.ruleset;
+  const year = ruleset === "srd51" ? "2014" : ruleset === "srd52" ? "2024" : "";
+  return year ? `${name} (${year})` : name;
 }
 
 const kindLabel = (kind: SearchKind) => ui(`search.kind.${kind}` as UiKey);

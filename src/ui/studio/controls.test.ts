@@ -3,7 +3,7 @@ import { h, render } from "preact";
 import { describe, expect, it } from "vitest";
 import { selectedEntry } from "../../app/studio";
 import { type FieldType, field } from "../../homebrew/catalog/fields";
-import { FieldControl } from "./Controls";
+import { FieldControl, ManyBox } from "./Controls";
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -79,5 +79,30 @@ describe("optional object control", () => {
       render(null, host);
       host.remove();
     }
+  });
+});
+
+describe("a list of ticks", () => {
+  it("keeps what is ticked though the list does not offer it, when another one changes", async () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const changes: string[][] = [];
+    render(
+      h(ManyBox as never, {
+        label: "Classes",
+        value: ["old:class/wizard"],
+        options: [{ id: "new:class/wizard", label: "Wizard" }],
+        onChange: (v: string[]) => changes.push(v),
+      }),
+      host,
+    );
+    await tick();
+    const boxes = [...host.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+    // The offered one first (not ticked), then the one the list did not know (ticked).
+    expect(boxes.map((b) => b.checked)).toEqual([false, true]);
+    boxes[0]?.click();
+    await tick();
+    expect(changes.at(-1)).toEqual(["new:class/wizard", "old:class/wizard"]);
+    render(null, host);
   });
 });

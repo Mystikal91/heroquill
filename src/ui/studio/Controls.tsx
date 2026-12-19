@@ -254,6 +254,13 @@ export function ManyBox({
   onChange: (value: string[]) => void;
 }) {
   const picked = new Set(value);
+  // What is already ticked but not on the list (a 2014 class on a spell of 2024) stays, and a change does not drop it.
+  const known = new Set(options.map((o) => o.id));
+  const unknown = value.filter((id) => !known.has(id));
+  const shown = [
+    ...options,
+    ...unknown.map((id) => ({ id, label: content.value?.name(id) ?? id })),
+  ];
   return (
     <fieldset class="studio-many">
       <legend>
@@ -262,7 +269,7 @@ export function ManyBox({
       </legend>
       <NoHelp>
         <div class="studio-checks">
-          {options.map((o) => (
+          {shown.map((o) => (
             <CheckBox
               key={o.id}
               label={o.label}
@@ -272,7 +279,7 @@ export function ManyBox({
                 if (on) next.add(o.id);
                 else next.delete(o.id);
                 // Keep the order of the options, not the order of the clicks.
-                onChange(options.map((x) => x.id).filter((id) => next.has(id)));
+                onChange(shown.map((x) => x.id).filter((id) => next.has(id)));
               }}
             />
           ))}
@@ -661,7 +668,8 @@ export function ChipPicker({
   options: Option[];
   onChange: (value: string[]) => void;
 }) {
-  const name = (id: string) => options.find((o) => o.id === id)?.label ?? id;
+  const name = (id: string) =>
+    options.find((o) => o.id === id)?.label ?? content.value?.name(id) ?? id;
   return (
     <fieldset class="studio-many">
       <legend>
