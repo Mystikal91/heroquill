@@ -243,6 +243,81 @@ describe("what still counts in the shape of a beast", () => {
     expect(shielded.armorClass.value).toBe(wolf([]).armorClass.value + 2);
   });
 
+  it("not a score of the mind that an item raises, while hit points and uses stay", () => {
+    const of = (beast: boolean, worn: string[]) => {
+      const c = createCharacter("srd52");
+      c.choices.species = "srd52:species/human";
+      c.classes = [
+        { classId: "srd52:class/druid", level: 5 },
+        { classId: "srd52:class/bard", level: 1 },
+      ];
+      c.abilityBase = { str: 10, dex: 10, con: 12, int: 10, wis: 14, cha: 14 };
+      c.inventory = worn.map((id) => ({ itemId: id, quantity: 1, equipped: true }));
+      if (beast)
+        c.play = {
+          ...c.play,
+          wildShape: { monster: "srd51:monster/wolf", hp: 0, max: 0, own: true },
+        };
+      return deriveSheet(c, minded);
+    };
+    const minded = new Map<string, Entry>([
+      ...index,
+      ...[
+        made("crown", [
+          { type: "abilityFloor", ability: "cha", value: 19 },
+          { type: "abilityBonus", ability: "wis", value: 2, max: 20 },
+          { type: "abilityFloor", ability: "con", value: 19 },
+        ]),
+      ].map((e) => [e.id, e] as const),
+    ]);
+    const crown = ["test:item/crown"];
+    const [standing, wolf52, bareWolf] = [of(false, crown), of(true, crown), of(true, [])];
+    expect(standing.abilities.cha.score).toBe(19);
+    expect(standing.abilities.wis.score).toBe(16);
+    expect(wolf52.abilities.cha.score).toBe(14);
+    expect(wolf52.abilities.wis.score).toBe(14);
+    expect(wolf52.abilities.con.score).toBe(12);
+    expect(wolf52.saves).toEqual(bareWolf.saves);
+    expect(wolf52.spellcasters[0]?.saveDc).toBe(bareWolf.spellcasters[0]?.saveDc);
+    // "You retain your Hit Points and Hit Point Dice", and the uses are those of the last rest.
+    expect(wolf52.hitPoints).toEqual(standing.hitPoints);
+    expect(wolf52.hitPoints.max).toBeGreaterThan(bareWolf.hitPoints.max);
+    expect(wolf52.resources).toEqual(standing.resources);
+    expect(wolf52.spellcasters.map((s) => s.lists)).toEqual(
+      standing.spellcasters.map((s) => s.lists),
+    );
+  });
+
+  it("a score that a book raised for good, not one of an item that asks for attunement", () => {
+    const wis: Effect = { type: "abilityBonus", ability: "wis", value: 2 };
+    const withItem = (attunement: boolean) => {
+      const item = made("tome", [wis]);
+      const raised = new Map(index).set(item.id, { ...item, data: { ...item.data, attunement } });
+      const c = createCharacter("srd51");
+      c.classes = [{ classId: "srd51:class/druid", level: 5 }];
+      c.inventory = [{ itemId: item.id, quantity: 1, equipped: true }];
+      const standing = deriveSheet(c, raised).abilities.wis.score;
+      c.play = assumeBeast(c.play, "srd51:monster/wolf", 11);
+      return deriveSheet(c, raised).abilities.wis.score - standing;
+    };
+    expect(withItem(false)).toBe(0);
+    expect(withItem(true)).toBe(-2);
+  });
+
+  it("the uses the person set on a trait of an item, and what spends them", () => {
+    const trait: Entry = { id: "test:trait/spark", kind: "trait", effects: [], data: {} };
+    const item = made("spark-ring", [{ type: "trait", id: trait.id }]);
+    const sparked = new Map(index).set(trait.id, trait).set(item.id, item);
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/druid", level: 5 }];
+    c.inventory = [{ itemId: item.id, quantity: 1, equipped: true }];
+    c.featureSettings = { [trait.id]: { uses: 3, recharge: "long" } };
+    const standing = deriveSheet(c, sparked);
+    expect(standing.resources.some((r) => r.max === 3)).toBe(true);
+    c.play = assumeBeast(c.play, "srd51:monster/wolf", 11);
+    expect(deriveSheet(c, sparked).resources).toEqual(standing.resources);
+  });
+
   it("not a proficiency that an item gives", () => {
     const sheet = wolf(["stone"]);
     expect(sheet.saves.cha).toEqual(wolf([]).saves.cha);

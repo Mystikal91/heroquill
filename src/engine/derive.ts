@@ -332,15 +332,30 @@ export function deriveSheet(
   const shape = character.play.wildShape;
   const beast = shape ? index.get(shape.monster) : undefined;
   const own = deriveForm(character, index, rules);
-  const sheet = beast
+  const formed = beast
+    ? withBeastChecks(
+        deriveForm(inBeastShape(character, beast), index, rules, beastBase(beast)),
+        beast,
+      )
+    : undefined;
+  const sheet = formed
     ? {
-        ...withBeastChecks(
-          deriveForm(inBeastShape(character, beast), index, rules, beastBase(beast)),
-          beast,
-        ),
+        ...formed,
         // The druid's own hit points and hit dice: the beast's Constitution does not count in them. In 2024 the druid
         // keeps them; in 2014 they wait under those of the beast.
         hitPoints: own.hitPoints,
+        // How often a feature can be used and how many spells are prepared were settled in the druid's own shape: the
+        // scores of the beast, or an item that has merged into it, do not change them for the time of the form.
+        resources: resourcesWithSettings(
+          own.resources,
+          character.featureSettings,
+          new Set([...own.traits, ...own.feats, ...own.features]),
+        ),
+        spends: own.spends,
+        spellcasters: formed.spellcasters.map((caster, i) => ({
+          ...caster,
+          lists: own.spellcasters[i]?.lists ?? caster.lists,
+        })),
         // What classes, feats and options ask of the scores is asked of the druid's own too.
         warnings: own.warnings,
         choices: own.choices,
@@ -516,7 +531,7 @@ function deriveForm(
     })),
   ];
   // In the shape of a beast, what is worn merges into it and the body is not that of the species: the first counts for
-  // nothing (armor class, movement, senses, defenses, proficiencies, bonuses to saves, checks and spells), the second
+  // nothing (ability scores, armor class, movement, senses, defenses, proficiencies, bonuses to saves, checks and spells), the second
   // not in the walking speed and the armor class of its own. A supernatural gift, which Aurora keeps among the items, is
   // not worn; and what the character also has from elsewhere (a trait of the species) stays.
   const givenBy = (entries: readonly Entry[]) => {
@@ -564,7 +579,18 @@ function deriveForm(
 
   // Abilities: the improvements of the class levels (feats take theirs first), then the scores.
   const asi = applyScoreImprovements(character, classEntries, featIds, effects, warnings);
-  const abilities = deriveAbilities(character, effects, warnings);
+  // A score that a book raised (the tomes and manuals) is the reader's own: such an item asks for no attunement, while
+  // every worn one that raises a score does.
+  const learned = new Set<Effect>(
+    wornWithEffects.flatMap((e) =>
+      e.data.attunement === false ? e.effects.filter((f) => f.type === "abilityBonus") : [],
+    ),
+  );
+  const abilities = deriveAbilities(
+    character,
+    effects.filter((e) => !merged.has(e) || learned.has(e)),
+    warnings,
+  );
   warnFeatPrerequisites(chosen, abilities, heldIds, warnings);
 
   // A character can attune to three items at once, more with some features.
