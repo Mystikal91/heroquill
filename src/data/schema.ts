@@ -515,8 +515,15 @@ export const PlainEffectSchema = v.variant("type", [
     value: v.pipe(v.number(), v.integer(), v.minValue(2), v.maxValue(20)),
     on: v.picklist(["proficientSkills"]),
   }),
-  /** Advantage on a roll the sheet makes: initiative (Feral Instinct, the Assassin, a Weapon of Warning). */
-  v.object({ type: v.literal("rollAdvantage"), on: v.picklist(["initiative"]) }),
+  /**
+   * Advantage on a roll the sheet makes: initiative (Feral Instinct, a Weapon of Warning) or the checks of a skill
+   * (`skill`: the Rod of Alertness on Perception; without it every skill).
+   */
+  v.object({
+    type: v.literal("rollAdvantage"),
+    on: v.picklist(["initiative", "skill"]),
+    skill: v.optional(v.string()),
+  }),
   /**
    * How many times a feature can be used between rests, to be ticked off in play. The terms of an
    * entry add up as those of `featureValue` do (1 + the Charisma modifier); those with a

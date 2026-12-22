@@ -296,6 +296,12 @@
   text-align: left;
 }
 
+/* The arrow of a check made with advantage or disadvantage (also in the list of skills of the Sheet). */
+.roll-mark {
+  font-size: 0.7em;
+  vertical-align: 0.1em;
+}
+
 .roll-btn b {
   font-variant-numeric: tabular-nums;
 }

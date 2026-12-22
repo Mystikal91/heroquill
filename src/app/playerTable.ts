@@ -1,6 +1,7 @@
 import { computed, effect, signal } from "@preact/signals";
 import * as v from "valibot";
 import { EffectSchema } from "../data/schema";
+import { passiveScore } from "../engine/checks";
 import { exhaustionLevel, isExhaustionCondition, setExhaustion } from "../engine/exhaustion";
 import {
   activeSpellsOf,
@@ -200,7 +201,7 @@ export function currentCard(): PlayerCard | undefined {
   const caster = s.spellcasters[0] ?? s.grantedCasting[0];
   const passive = (slug: string) => {
     const skill = s.skills.find((k) => k.id === `${character.value.ruleset}:skill/${slug}`);
-    return skill ? 10 + skill.bonus : undefined;
+    return skill && passiveScore(skill);
   };
   const investigation = passive("investigation");
   const insight = passive("insight");
@@ -546,6 +547,7 @@ function rollAsked(p: Extract<Proposal, { kind: "roll" }>): number | undefined {
       true,
       undefined,
       skill.ability,
+      skill.modes,
     ).total;
   }
   if (p.test === "save")

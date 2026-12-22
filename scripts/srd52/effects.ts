@@ -72,8 +72,10 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   ],
   "champion-improved-critical": [{ type: "critRange", min: 19 }],
   "champion-superior-critical": [{ type: "critRange", min: 18 }],
-  // Its advantage on Athletics is text.
-  "champion-remarkable-athlete": [{ type: "rollAdvantage", on: "initiative" }],
+  "champion-remarkable-athlete": [
+    { type: "rollAdvantage", on: "initiative" },
+    { type: "rollAdvantage", on: "skill", skill: "athletics" },
+  ],
 
   // ---- Barbarian. Rage and Weapon Mastery count from the class table (`rage_count`, `weapon_mastery`);
   // Danger Sense, Reckless Attack and the Brutal Strikes are text (they are about advantage).

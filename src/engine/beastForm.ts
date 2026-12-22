@@ -1,5 +1,6 @@
 import type { Entry } from "../data/schema";
 import type { Character } from "./character";
+import { passiveScore } from "./checks";
 import type { DerivedSheet } from "./derive";
 
 /** What a beast's stat block gives in place of the druid's own, for the bonuses in force to add to. */
@@ -61,6 +62,6 @@ export function withBeastChecks(sheet: DerivedSheet, beast: Entry): DerivedSheet
     ...sheet,
     skills: nextSkills,
     saves: nextSaves,
-    ...(perception && { passivePerception: 10 + perception.bonus }),
+    ...(perception && { passivePerception: passiveScore(perception) }),
   };
 }

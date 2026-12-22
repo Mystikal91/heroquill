@@ -3141,5 +3141,7 @@
   "fx.f.orExpertise": "Expertise, wenn bereits geübt (nur Fertigkeiten)",
   "sheet.initiativeAdvantage": "Vorteil auf Initiativewürfe",
   "fx.rollAdvantage": "Vorteil auf einen Wurf",
-  "fxhelp.rollAdvantage": "Die Initiative wird mit Vorteil gewürfelt."
+  "fxhelp.rollAdvantage": "Die Initiative oder die Würfe auf eine Fertigkeit werden mit Vorteil gewürfelt.",
+  "explain.part.advantage": "Vorteil",
+  "explain.part.disadvantage": "Nachteil"
 }

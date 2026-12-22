@@ -2,6 +2,7 @@ import { readItemData } from "../data/items";
 import type { Ability, Sense } from "../data/schema";
 import { beastBase } from "./beastForm";
 import type { Character } from "./character";
+import { passiveShift } from "./checks";
 import type { DerivedSheet, PackIndex } from "./derive";
 import { SACRED_WEAPON, allAttacks } from "./equipment";
 import type { Movement } from "./movement";
@@ -31,6 +32,8 @@ export type ExplainPart =
   | "expertise"
   | "halfProficiency"
   | "enhancement"
+  | "advantage"
+  | "disadvantage"
   | "other";
 
 export interface ExplainLine {
@@ -128,10 +131,22 @@ export function explain(
         index,
       );
       if (!skill) return undefined;
+      const shift = passiveShift(sheet.skills.find((s) => s.id.endsWith("/perception")));
       return {
         total: sheet.passivePerception,
         forced: skill.forced,
-        lines: [{ part: "base", value: 10 }, ...skill.lines],
+        lines: [
+          { part: "base", value: 10 },
+          ...skill.lines,
+          ...(shift
+            ? [
+                {
+                  part: shift > 0 ? ("advantage" as const) : ("disadvantage" as const),
+                  value: shift,
+                },
+              ]
+            : []),
+        ],
       };
     }
 

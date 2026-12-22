@@ -1921,11 +1921,12 @@ A die lower than `value` counts as `value` on a check (Reliable Talent: `on` is 
 
 #### `rollAdvantage`
 
-Advantage on a roll the app makes (`on` is `initiative`: Feral Instinct). A disadvantage, such as exhaustion, cancels it.
+Advantage on a roll the app makes (`on` is `initiative`, as for Feral Instinct, or `skill`: the checks of the skill in `skill`, or of every skill without it; the passive score goes up by 5). A disadvantage, such as exhaustion or noisy armor on Stealth, cancels it.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `on` | `initiative` | **yes** |  |
+| `on` | `initiative` or `skill` | **yes** |  |
+| `skill` | slug of a skill | no |  |
 
 #### `uses`
 

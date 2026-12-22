@@ -1,8 +1,10 @@
 import { character, content, shownSheet } from "../../app/store";
 import { ABILITIES } from "../../data/schema";
+import { passiveScore } from "../../engine/checks";
 import { signed, ui } from "../../i18n/ui";
 import { ExplainButton } from "../Explain";
 import { Roll } from "../Roll";
+import { RollMark } from "../RollMark";
 import { ChecksIcon } from "../play/icons";
 import { Panel, Pip } from "./parts";
 
@@ -49,7 +51,9 @@ export function Skills() {
           <li key={sk.id} data-ability={sk.ability} class={sk.proficient ? "proficient" : ""}>
             <ExplainButton target={{ kind: "skill", id: sk.id }}>
               <Pip on={sk.proficient} />
-              <span class="skill-name">{c.name(sk.id)}</span>
+              <span class="skill-name">
+                {c.name(sk.id)} <RollMark modes={sk.modes} />
+              </span>
               <small class="skill-ability">
                 {c.text(`${ch.ruleset}:ability/${sk.ability}`, "abbreviation")}
               </small>
@@ -69,7 +73,7 @@ export function Skills() {
         </div>
         <div>
           <dt>{ui("sheet.passiveInsight")}</dt>
-          <dd>{10 + (insight?.bonus ?? s.abilities.wis.modifier)}</dd>
+          <dd>{passiveScore(insight, s.abilities.wis.modifier)}</dd>
         </div>
         <div title={ui("play.martialDc")}>
           <dt>{ui("quick.martialDc")}</dt>

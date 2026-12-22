@@ -3141,5 +3141,7 @@
   "fx.f.orExpertise": "Pericia si ya se tiene la competencia (solo habilidades)",
   "sheet.initiativeAdvantage": "Ventaja en las tiradas de iniciativa",
   "fx.rollAdvantage": "Ventaja en una tirada",
-  "fxhelp.rollAdvantage": "La iniciativa se tira con ventaja."
+  "fxhelp.rollAdvantage": "La iniciativa, o las pruebas de una habilidad, se tiran con ventaja.",
+  "explain.part.advantage": "Ventaja",
+  "explain.part.disadvantage": "Desventaja"
 }

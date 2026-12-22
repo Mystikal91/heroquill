@@ -1,5 +1,7 @@
 import { ABILITIES, type Ability } from "../data/schema";
 import type { AbilityResult, PackIndex } from "./derive";
+import type { D20Mode } from "./dice";
+import { combineModes } from "./exhaustion";
 import { OVERRIDE, type Overrides, numberOverride } from "./overrides";
 
 /** Half the proficiency bonus on checks that do not use it, as features give it. */
@@ -34,12 +36,24 @@ export interface CheckResult {
 export interface SkillResult extends CheckResult {
   id: string;
   ability: Ability;
+  /** The advantages and disadvantages the character has on this check (an item, the armor worn), if any. */
+  modes?: D20Mode[];
 }
+
+/** What an advantage (+5) or a disadvantage (-5) on a check does to its passive score, in both editions. */
+export function passiveShift(skill: Pick<SkillResult, "modes"> | undefined): number {
+  const mode = combineModes(...(skill?.modes ?? []));
+  return mode === "advantage" ? 5 : mode === "disadvantage" ? -5 : 0;
+}
+
+/** The passive score of a skill; `fallback` is the bonus where the rules have no such skill. */
+export const passiveScore = (skill: SkillResult | undefined, fallback = 0): number =>
+  10 + (skill?.bonus ?? fallback) + passiveShift(skill);
 
 export interface ChecksResult {
   saves: Record<Ability, CheckResult>;
   skills: SkillResult[];
-  /** 10 + Perception bonus; 10 + Wisdom modifier if the ruleset has no Perception skill. */
+  /** 10 + Perception bonus, 5 more with advantage on it; 10 + Wisdom modifier if the ruleset has no Perception skill. */
   passivePerception: number;
 }
 
@@ -59,6 +73,8 @@ interface ChecksInput {
   saveBonus?: number;
   /** A bonus to a skill (by slug): items and features that add to skill checks. */
   skillBonus?: (slug: string) => number;
+  /** The advantages and disadvantages on the checks of a skill (by slug). */
+  skillModes?: (slug: string) => D20Mode[];
 }
 
 export function deriveChecks({
@@ -72,6 +88,7 @@ export function deriveChecks({
   overrides,
   saveBonus = 0,
   skillBonus = () => 0,
+  skillModes = () => [],
 }: ChecksInput): ChecksResult {
   const saves = {} as Record<Ability, CheckResult>;
   for (const ability of ABILITIES) {
@@ -90,6 +107,7 @@ export function deriveChecks({
     const ability = entry.data.ability as Ability;
     const slug = entry.id.split("/")[1] ?? "";
     const proficient = held.has(`skill:${slug}`);
+    const modes = skillModes(slug);
     skills.push({
       id: entry.id,
       ability,
@@ -101,6 +119,7 @@ export function deriveChecks({
             : halfBonus(halves, ability, proficiencyBonus)) +
           skillBonus(slug),
       proficient,
+      ...(modes.length > 0 && { modes }),
     });
   }
 
@@ -108,6 +127,6 @@ export function deriveChecks({
   return {
     saves,
     skills,
-    passivePerception: 10 + (perception?.bonus ?? abilities.wis.modifier),
+    passivePerception: passiveScore(perception, abilities.wis.modifier),
   };
 }

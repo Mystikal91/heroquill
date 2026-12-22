@@ -433,6 +433,12 @@ const DRAGON_RESISTANCE: Record<string, string> = {
   white: "cold",
 };
 
+/** Advantage on initiative and on Perception (the rod of alertness, the sentinel shield). */
+const ALERT: Effect[] = [
+  { type: "rollAdvantage", on: "initiative" },
+  { type: "rollAdvantage", on: "skill", skill: "perception" },
+];
+
 /**
  * The fixed numbers a magic item changes while it is worn or held, written by hand from its text; the same in the 2014
  * and the 2024 SRD. "On your person" (the luckstone, the luck blade) is read as equipped, since the sheet knows no
@@ -443,7 +449,7 @@ const DRAGON_RESISTANCE: Record<string, string> = {
  * the luck blade's saves or the berserker axe's hit points, is here), the arrow-catching shield (only against
  * ranged attacks), the defender (the person moves its bonus), the ioun stone of mastery (a proficiency bonus),
  * speeds that are a floor (boots of striding and springing) or need an action (cloak of the manta ray), and what the
- * rod of alertness does while planted or for Perception (only its advantage on initiative is here).
+ * rod of alertness does while planted.
  */
 const WORN_NUMBERS: Record<string, Effect[]> = {
   "cloak-of-protection": [modifier("ac", 1), modifier("save", 1)],
@@ -481,7 +487,7 @@ const WORN_NUMBERS: Record<string, Effect[]> = {
   "slippers-of-spider-climbing": [{ type: "movement", mode: "climb", feet: "walk" }],
   // Its +1 to attack and damage is left out, like the other named weapons; the hit points come with attunement.
   "berserker-axe": [modifier("hpPerLevel", 1)],
-  "rod-of-alertness": [{ type: "rollAdvantage", on: "initiative" }],
+  "rod-of-alertness": ALERT,
   // "If the armor normally imposes disadvantage on Stealth or has a Strength requirement, the mithral version doesn't."
   "mithral-armor": [
     { type: "flag", id: "quiet-armor" },
@@ -526,7 +532,10 @@ const WORN_NUMBERS_2024_ONLY: Record<string, Effect[]> = {
     { type: "movement", mode: "climb", feet: "walk" },
     { type: "movement", mode: "swim", feet: "walk" },
   ],
-  "sentinel-shield": [{ type: "rollAdvantage", on: "initiative" }],
+  "sentinel-shield": ALERT,
+  // The 2014 boots and cloak give it only on some of the checks (moving silently, hiding).
+  "boots-of-elvenkind": [{ type: "rollAdvantage", on: "skill", skill: "stealth" }],
+  "cloak-of-elvenkind": [{ type: "rollAdvantage", on: "skill", skill: "stealth" }],
   "weapon-of-warning": [{ type: "rollAdvantage", on: "initiative" }],
   "thunderous-greatclub": [{ type: "abilityFloor", ability: "str", value: 20 }],
   // The 2014 text of the source has no darkvision; like the resistance, it is for one who is not a dwarf.

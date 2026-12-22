@@ -4859,7 +4859,13 @@
     {
       "id": "srd52:item/boots-of-elvenkind",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "rollAdvantage",
+          "on": "skill",
+          "skill": "stealth"
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -5167,7 +5173,13 @@
     {
       "id": "srd52:item/cloak-of-elvenkind",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "rollAdvantage",
+          "on": "skill",
+          "skill": "stealth"
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7509,6 +7521,11 @@
         {
           "type": "rollAdvantage",
           "on": "initiative"
+        },
+        {
+          "type": "rollAdvantage",
+          "on": "skill",
+          "skill": "perception"
         }
       ],
       "data": {
@@ -7712,6 +7729,11 @@
         {
           "type": "rollAdvantage",
           "on": "initiative"
+        },
+        {
+          "type": "rollAdvantage",
+          "on": "skill",
+          "skill": "perception"
         }
       ],
       "data": {

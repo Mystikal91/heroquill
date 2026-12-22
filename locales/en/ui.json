@@ -3141,5 +3141,7 @@
   "fx.f.orExpertise": "Expertise if already proficient (skills only)",
   "sheet.initiativeAdvantage": "Advantage on initiative rolls",
   "fx.rollAdvantage": "Advantage on a roll",
-  "fxhelp.rollAdvantage": "Initiative is rolled with advantage."
+  "fxhelp.rollAdvantage": "Initiative, or the checks of a skill, are rolled with advantage.",
+  "explain.part.advantage": "Advantage",
+  "explain.part.disadvantage": "Disadvantage"
 }

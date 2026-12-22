@@ -516,7 +516,9 @@ function deriveForm(
     })),
   ];
   // In the shape of a beast, what is worn merges into it and the body is not that of the species: the first counts for
-  // nothing in the armor class and the movement, the second not in the walking speed and the armor class of its own.
+  // nothing (armor class, movement, senses, defenses, proficiencies, bonuses to saves, checks and spells), the second
+  // not in the walking speed and the armor class of its own. A supernatural gift, which Aurora keeps among the items, is
+  // not worn; and what the character also has from elsewhere (a trait of the species) stays.
   const givenBy = (entries: readonly Entry[]) => {
     const ids = new Set<string>();
     const add = (id: string) => {
@@ -531,7 +533,11 @@ function deriveForm(
     return ids;
   };
   const ofBody = new Set<Effect["type"]>(["speedMultiplier", "unarmoredDefense"]);
-  const worn = givenBy(shape ? wornWithEffects : []);
+  const worn = givenBy(
+    shape ? wornWithEffects.filter((e) => e.data.category !== "supernatural-gifts") : [],
+  );
+  if (worn.size > 0) for (const id of givenBy(contributing)) worn.delete(id);
+  const merged = new Set(sourced.flatMap((s) => (worn.has(s.source) ? [s.effect] : [])));
   const body = givenBy(
     shape ? chosen.filter((e) => e.kind === "species" || e.kind === "subspecies") : [],
   );
@@ -608,6 +614,7 @@ function deriveForm(
   // A feat that a species, background or class gives (or lets you pick) is listed as a feat.
   const givenFeats: string[] = [];
   for (const effect of effects) {
+    if (merged.has(effect)) continue;
     if (effect.type === "proficiency") {
       const list = proficiencies[effect.category];
       if (!list.includes(effect.target)) list.push(effect.target);
@@ -647,9 +654,9 @@ function deriveForm(
   });
 
   // Expertise doubles the proficiency bonus of skills the character is proficient in.
-  const expertise = doubledSkills(sourced, proficientIn);
+  const expertise = doubledSkills(lasting, proficientIn);
   for (const effect of effects) {
-    if (effect.type !== "expertise") continue;
+    if (effect.type !== "expertise" || merged.has(effect)) continue;
     const isSkill = index.has(`${character.ruleset}:skill/${effect.skill}`);
     if (isSkill && !held.has(`skill:${effect.skill}`))
       warn(warnings, "expertiseNeedsProficiency", {
@@ -658,7 +665,7 @@ function deriveForm(
     else if (isSkill) expertise.add(effect.skill);
   }
   const halves = effects.flatMap((e) =>
-    e.type === "halfProficiency"
+    e.type === "halfProficiency" && !merged.has(e)
       ? [
           {
             round: e.round,
@@ -701,12 +708,22 @@ function deriveForm(
     expertise,
     halves,
     overrides: character.overrides,
-    saveBonus: total(appliedModifiers(sourced, "save", saveState)),
+    saveBonus: total(appliedModifiers(lasting, "save", saveState)),
     skillBonus: (slug) =>
       total(
         // A bonus to a skill can read an ability modifier (the Thaumaturge and the Magician: Wisdom, at least +1).
-        appliedModifiers(sourced, "skill", saveState).filter((m) => !m.skill || m.skill === slug),
+        appliedModifiers(lasting, "skill", saveState).filter((m) => !m.skill || m.skill === slug),
       ),
+    skillModes: (slug) => [
+      ...lasting.flatMap(({ effect: e }) =>
+        e.type === "rollAdvantage" && e.on === "skill" && (!e.skill || e.skill === slug)
+          ? ["advantage" as const]
+          : [],
+      ),
+      ...(slug === "stealth" && equipment.armorClass.stealthDisadvantage
+        ? ["disadvantage" as const]
+        : []),
+    ],
   });
   const speciesSpeed = chosen.find((e) => e.kind === "species")?.data.speed;
   // A speed that takes the place of a lower one (the Mark of Passage's 35), but not of a beast's.
@@ -728,15 +745,15 @@ function deriveForm(
   // Armor the character is not strong enough for slows them (not a 2014 dwarf, see `HEAVY_ARMOR_SPEED`).
   const { tooHeavy } = equipment.armorClass;
   if (tooHeavy) speedMods.push({ target: "speed", value: -10, source: tooHeavy });
-  const initiativeMods = appliedModifiers(sourced, "initiative", state);
+  const initiativeMods = appliedModifiers(lasting, "initiative", state);
   const hpMods = appliedModifiers(sourced, "hpPerLevel", state);
   const hpFlat = appliedModifiers(sourced, "hp", state);
   // A bonus to the spell attack and the save DC of items and features, unless forced in Free edit.
-  const spellAttackMods = appliedModifiers(sourced, "spellAttack", state);
-  const spellDcMods = appliedModifiers(sourced, "spellDc", state);
+  const spellAttackMods = appliedModifiers(lasting, "spellAttack", state);
+  const spellDcMods = appliedModifiers(lasting, "spellDc", state);
   // A bonus to every skill is told on the sheet; one for a single skill is only in its number.
-  const skillMods = appliedModifiers(sourced, "skill", state).filter((m) => !m.skill);
-  const saveMods = appliedModifiers(sourced, "save", saveState);
+  const skillMods = appliedModifiers(lasting, "skill", state).filter((m) => !m.skill);
+  const saveMods = appliedModifiers(lasting, "save", saveState);
   for (const caster of casters) {
     if (numberOverride(character.overrides, OVERRIDE.spellAttack) === undefined)
       caster.attackBonus += total(spellAttackMods);
@@ -760,7 +777,7 @@ function deriveForm(
       : deriveMovement(lasting, state, speed, total(speedMods), speedFactor, (feet) =>
           exhaustedSpeed(tiredBy, exhaustion, feet),
         );
-  const senses = deriveSenses(sourced, state);
+  const senses = deriveSenses(lasting, state);
   // A feature of a class counts that class's levels; a trait of the species counts all of them.
   const hpBonus = hpMods.reduce((sum, m) => sum + m.value * levelOf(m.source), 0);
 
@@ -872,7 +889,11 @@ function deriveForm(
     },
     proficiencies,
     traits,
-    defenses: defensesOf(effects, state, character.extraDefenses),
+    defenses: defensesOf(
+      lasting.map((s) => s.effect),
+      state,
+      character.extraDefenses,
+    ),
     damageReductions: [...equipment.damageReductions, ...handReductions(character.extraDefenses)],
     features: [...new Set(features)],
     featureSources: featureSources(index, character, sourced),

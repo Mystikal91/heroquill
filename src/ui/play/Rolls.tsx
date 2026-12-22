@@ -13,6 +13,7 @@ import { ABILITIES, type Ability } from "../../data/schema";
 import type { D20Mode } from "../../engine/dice";
 import type { ExhaustionRoll } from "../../engine/exhaustion";
 import { type UiKey, signed, ui } from "../../i18n/ui";
+import { RollMark } from "../RollMark";
 import { Panel } from "../sheet/parts";
 import { AttackCards, ExtraCards } from "./AttackCards";
 
@@ -28,6 +29,7 @@ function RollButton({
   check,
   kind,
   onRoll,
+  modes,
 }: {
   label: string;
   bonus: number;
@@ -42,6 +44,8 @@ function RollButton({
   kind?: ExhaustionRoll;
   /** Makes the roll in its own way (initiative). */
   onRoll?: () => void;
+  /** The advantages and disadvantages the character has on it. */
+  modes?: readonly D20Mode[] | undefined;
 }) {
   return (
     <button
@@ -50,10 +54,12 @@ function RollButton({
       data-ability={ability}
       onClick={
         onRoll ??
-        (() => rollCheck(name, bonus, floor ? { floor } : undefined, check, kind, ability))
+        (() => rollCheck(name, bonus, floor ? { floor } : undefined, check, kind, ability, modes))
       }
     >
-      <span>{label}</span>
+      <span>
+        {label} <RollMark modes={modes} />
+      </span>
       <b>{signed(bonus)}</b>
     </button>
   );
@@ -114,9 +120,9 @@ function RollsPanel({ part }: { part: "attacks" | "checks" }) {
               bonus={s.initiative}
               ability="dex"
               onRoll={rollInitiative}
+              modes={s.initiativeAdvantage ? ["advantage"] : undefined}
             />
           </div>
-          {s.initiativeAdvantage && <p class="muted">{ui("sheet.initiativeAdvantage")}</p>}
           <h4>{ui("play.saves")}</h4>
           <div class="roll-grid">
             {ABILITIES.map((a) => (
@@ -139,6 +145,7 @@ function RollsPanel({ part }: { part: "attacks" | "checks" }) {
                 bonus={sk.bonus}
                 ability={sk.ability}
                 check
+                modes={sk.modes}
                 floor={sk.proficient ? s.proficientSkillFloor : undefined}
               />
             ))}

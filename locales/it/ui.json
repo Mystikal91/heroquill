@@ -3141,5 +3141,7 @@
   "fx.f.orExpertise": "Maestria se si ha già la competenza (solo abilità)",
   "sheet.initiativeAdvantage": "Vantaggio ai tiri per l'iniziativa",
   "fx.rollAdvantage": "Vantaggio a un tiro",
-  "fxhelp.rollAdvantage": "L'iniziativa si tira con vantaggio."
+  "fxhelp.rollAdvantage": "L'iniziativa, o le prove di un'abilità, si tirano con vantaggio.",
+  "explain.part.advantage": "Vantaggio",
+  "explain.part.disadvantage": "Svantaggio"
 }

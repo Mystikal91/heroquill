@@ -2,6 +2,7 @@ import { signal } from "@preact/signals";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { character, sheet } from "../../app/store";
+import { passiveScore } from "../../engine/checks";
 import type { ExplainTarget } from "../../engine/explain";
 import { signed, ui } from "../../i18n/ui";
 import { distance } from "../../i18n/units";
@@ -81,7 +82,7 @@ export function MoreStatsDialog() {
   const caster = s?.spellcasters[0];
   const passive = (slug: string) => {
     const skill = s?.skills.find((k) => k.id === `${ruleset}:skill/${slug}`);
-    return skill ? 10 + skill.bonus : undefined;
+    return skill && passiveScore(skill);
   };
   const investigation = passive("investigation");
   const insight = passive("insight");

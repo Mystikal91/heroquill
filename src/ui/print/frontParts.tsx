@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { printSettings } from "../../app/printSettings";
 import { content } from "../../app/store";
 import { ABILITIES, type Ability } from "../../data/schema";
+import { passiveScore } from "../../engine/checks";
 import { type DamageResult, allAttacks } from "../../engine/equipment";
 import { type UiKey, signed, ui } from "../../i18n/ui";
 import { distance } from "../../i18n/units";
@@ -118,7 +119,10 @@ export function Badges() {
   const ch = printedCharacter.value;
   if (!s) return null;
   const passive = (skill: string, fallback: number) =>
-    10 + (s.skills.find((sk) => sk.id === `${ch.ruleset}:skill/${skill}`)?.bonus ?? fallback);
+    passiveScore(
+      s.skills.find((sk) => sk.id === `${ch.ruleset}:skill/${skill}`),
+      fallback,
+    );
   return (
     <div class="p-badges">
       <div class="p-badge">

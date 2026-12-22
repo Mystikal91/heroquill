@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { Effect, Entry } from "../data/schema";
 import { bothIndex } from "../test/srd52";
-import { createCharacter } from "./character";
+import { type Character, createCharacter } from "./character";
+import { passiveShift } from "./checks";
 import { deriveSheet } from "./derive";
 import { combineModes } from "./exhaustion";
+import { explain } from "./explain";
 import { equipItem } from "./slots";
 import { assumeBeast } from "./wildShape";
 
@@ -96,6 +99,154 @@ describe("advantage on initiative in the shape of a beast", () => {
     };
     expect(wolf("fighter", 1, ["rod-of-alertness"])).toBe(false);
     expect(wolf("barbarian", 7, [])).toBe(true);
+  });
+});
+
+describe("advantage and disadvantage on a skill", () => {
+  const skill = (sheet: ReturnType<typeof sheetOf>, slug: string) =>
+    sheet.skills.find((s) => s.id.endsWith(`/${slug}`));
+
+  it("comes from an item or a feature, and raises the passive score by 5", () => {
+    for (const edition of ["srd51", "srd52"] as const) {
+      const plain = sheetOf(edition, "fighter", 3);
+      expect(skill(plain, "perception")).not.toHaveProperty("modes");
+      const alert = sheetOf(edition, "fighter", 3, ["rod-of-alertness"]);
+      expect(skill(alert, "perception")?.modes).toEqual(["advantage"]);
+      expect(skill(alert, "stealth")).not.toHaveProperty("modes");
+      expect(alert.passivePerception).toBe(plain.passivePerception + 5);
+      const c = createCharacter(edition);
+      const why = explain({ kind: "passivePerception" }, alert, c, bothIndex);
+      expect(why?.lines.reduce((sum, l) => sum + l.value, 0)).toBe(alert.passivePerception);
+    }
+    const champion = sheetOf("srd52", "fighter", 3, [], "champion");
+    expect(skill(champion, "athletics")?.modes).toEqual(["advantage"]);
+  });
+
+  it("is a disadvantage on Stealth in noisy armor, which an advantage cancels", () => {
+    const noisy = sheetOf("srd52", "fighter", 1, ["chain-mail"]);
+    expect(skill(noisy, "stealth")?.modes).toEqual(["disadvantage"]);
+    expect(passiveShift(skill(noisy, "stealth"))).toBe(-5);
+    const both = sheetOf("srd52", "fighter", 1, ["chain-mail", "boots-of-elvenkind"]);
+    expect(passiveShift(skill(both, "stealth"))).toBe(0);
+    const mithral = sheetOf("srd52", "fighter", 1, ["chain-mail", "mithral-armor"]);
+    expect(skill(mithral, "stealth")).not.toHaveProperty("modes");
+  });
+});
+
+describe("what is worn merges into the shape of a beast", () => {
+  const druid = (worn: string[], beast: boolean) => {
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/druid", level: 5 }];
+    c.inventory = worn.map((slug) => ({
+      itemId: `srd51:item/${slug}`,
+      quantity: 1,
+      equipped: true,
+    }));
+    if (beast) c.play = assumeBeast(c.play, "srd51:monster/wolf", 11);
+    return deriveSheet(c, bothIndex);
+  };
+  const numbers = (s: ReturnType<typeof druid>) => ({
+    save: s.saves.cha.bonus,
+    skill: s.skills.find((k) => k.id.endsWith("/arcana"))?.bonus,
+    initiative: s.initiative,
+    attack: s.spellcasters[0]?.attackBonus,
+    darkvision: s.senses.darkvision,
+    defenses: s.defenses,
+    immune: s.conditionImmunities,
+    passive: s.passivePerception,
+    told: s.bonuses,
+  });
+  const WORN = [
+    "stone-of-good-luck-luckstone",
+    "staff-of-the-woodlands",
+    "goggles-of-night",
+    "ring-of-warmth",
+    "periapt-of-proof-against-poison",
+    "rod-of-alertness",
+  ];
+
+  it("so it gives no bonus, sense or defense there, and all of them outside", () => {
+    expect(numbers(druid(WORN, true))).toEqual(numbers(druid([], true)));
+    const worn = numbers(druid(WORN, false));
+    const bare = numbers(druid([], false));
+    expect(worn.save).toBe(bare.save + 1);
+    expect(worn.initiative).toBe(bare.initiative + 1);
+    expect(worn.attack).toBe((bare.attack ?? 0) + 2);
+    expect(worn.darkvision).toBe(60);
+    expect(worn.immune).toHaveLength(1);
+  });
+});
+
+describe("what still counts in the shape of a beast", () => {
+  const RESISTANT = "srd51:trait/dwarven-resilience";
+  const made = (slug: string, effects: Effect[], category = "magic-items"): Entry => ({
+    id: `test:item/${slug}`,
+    kind: "item",
+    effects,
+    data: { category, cost: { amount: 0, unit: "gp" }, rarity: "rare" },
+  });
+  const save: Effect = { type: "modifier", target: "save", value: 1 };
+  const index = new Map<string, Entry>([
+    ...bothIndex,
+    ...[
+      made("ring", [save]),
+      made("gift", [save], "supernatural-gifts"),
+      made("dwarf-belt", [{ type: "trait", id: RESISTANT }]),
+      made("stone", [
+        { type: "proficiency", category: "save", target: "cha" },
+        { type: "proficiency", category: "skill", target: "arcana" },
+      ]),
+    ].map((e) => [e.id, e] as const),
+  ]);
+  const wolf = (worn: string[], edit: (c: Character) => void = () => {}) => {
+    const c = createCharacter("srd51");
+    c.choices.species = "srd51:species/dwarf";
+    c.classes = [{ classId: "srd51:class/druid", level: 5 }];
+    c.inventory = worn.map((slug) => ({
+      itemId: `test:item/${slug}`,
+      quantity: 1,
+      equipped: true,
+    }));
+    c.play = assumeBeast(c.play, "srd51:monster/wolf", 11);
+    edit(c);
+    const sheet = deriveSheet(c, index);
+    for (const ability of ["cha", "wis"] as const) {
+      const why = explain({ kind: "save", ability }, sheet, c, index);
+      expect(why?.lines.reduce((sum, l) => sum + l.value, 0)).toBe(sheet.saves[ability].bonus);
+    }
+    return sheet;
+  };
+  const bare = wolf([]).saves.cha.bonus;
+
+  it("a supernatural gift, which is not worn, but not a ring", () => {
+    expect(wolf(["ring"]).saves.cha.bonus).toBe(bare);
+    expect(wolf(["gift"]).saves.cha.bonus).toBe(bare + 1);
+  });
+
+  it("a trait of the species, also when an item gives the same one", () => {
+    const poison = (worn: string[]) => JSON.stringify(wolf(worn).defenses).includes("poison");
+    expect(poison([])).toBe(true);
+    expect(poison(["dwarf-belt"])).toBe(true);
+  });
+
+  it("a spell in force and an effect written by hand", () => {
+    const resisting = wolf([], (c) => {
+      const effects: Effect[] = [save, { type: "defense", kind: "resistance", damage: "slashing" }];
+      c.play.customEffects = [{ id: "blessed", name: "Blessed", effects }];
+    });
+    expect(resisting.saves.cha.bonus).toBe(bare + 1);
+    expect(JSON.stringify(resisting.defenses)).toContain("slashing");
+    expect(JSON.stringify(wolf([]).defenses)).not.toContain("slashing");
+    const shielded = wolf([], (c) => {
+      c.play.activeSpells = ["srd51:spell/shield-of-faith"];
+    });
+    expect(shielded.armorClass.value).toBe(wolf([]).armorClass.value + 2);
+  });
+
+  it("not a proficiency that an item gives", () => {
+    const sheet = wolf(["stone"]);
+    expect(sheet.saves.cha).toEqual(wolf([]).saves.cha);
+    expect(sheet.skills).toEqual(wolf([]).skills);
   });
 });
 

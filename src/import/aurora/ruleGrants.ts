@@ -4,6 +4,7 @@ import { type Context, FEATURE_TYPES, type Source, isAsiOffer } from "./registry
 import { type MappedRules, type Rule, heldName, readRules, tail } from "./ruleParsing";
 import { EXPERTISE_ID, proficiencyOf, skillOf } from "./ruleProficiencies";
 import { freeCast, spellIdOf, spellLevelOf, spellListEffects } from "./ruleSpells";
+import { description } from "./xml";
 import { slugify } from "./xml";
 
 /** The flags of Aurora's own program that double what a character can carry ("you count as one size larger" does). */
@@ -31,6 +32,29 @@ export function programFlag(aid: string): Effect | undefined {
   return skill
     ? { type: "proficiency", category: "skill", target: skill, orExpertise: true }
     : undefined;
+}
+
+/** "Advantage on Initiative rolls and Wisdom (Perception) checks.", in either order and with nothing after it. */
+const ALSO_ON_SKILL =
+  /advantage on (?:initiative rolls and (?:on )?\w+ \(([a-z ]+)\) checks|\w+ \(([a-z ]+)\) checks and (?:on )?initiative rolls)\./i;
+/** The arcane armor of an Infiltrator: an advantage that the disadvantage of the armor cancels. */
+const DAMPENED =
+  /advantage on Dexterity \(Stealth\) checks\. If the armor normally imposes disadvantage on such checks/i;
+
+/**
+ * Aurora has flags for initiative and for noisy armor only; the advantage on a skill that comes in the same sentence
+ * of the description is read from there.
+ */
+function withSkillAdvantage(known: Effect, source: Source): Effect[] {
+  const text = description(source.el);
+  if (known.type === "rollAdvantage") {
+    const m = text.match(ALSO_ON_SKILL);
+    const skill = skillOf((m?.[1] ?? m?.[2] ?? "").toUpperCase().replace(/ /g, "_"));
+    return skill ? [known, { type: "rollAdvantage", on: "skill", skill }] : [known];
+  }
+  if (known.type === "flag" && known.id === QUIET_ARMOR && DAMPENED.test(text))
+    return [{ type: "rollAdvantage", on: "skill", skill: "stealth" }];
+  return [known];
 }
 
 /** A `<grant>`: what it gives goes into `mapped`. */
@@ -127,7 +151,7 @@ export function mapGrant(
     else mapped.unsupported += 1;
   } else if (rule.type === "Grants") {
     const known = programFlag(rule.id);
-    if (known) mapped.effects.push(known);
+    if (known) mapped.effects.push(...withSkillAdvantage(known, source));
     else if (live) {
       mapped.effects.push({ type: "flag", id: heldName(ctx, rule.id) });
       // The spells a Grants element adds to a list (the Genie's kind) come with it.

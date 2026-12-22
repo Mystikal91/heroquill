@@ -251,13 +251,13 @@ export function rollCheck(
   kind?: ExhaustionRoll,
   /** The ability the roll uses: armor worn without training gives disadvantage on Strength and Dexterity. */
   ability?: string,
-  /** How a feature of the character makes this roll (advantage on initiative). */
-  given: D20Mode = "normal",
+  /** The advantages and disadvantages the character has on this roll (Feral Instinct, noisy armor). */
+  given: readonly D20Mode[] = [],
 ): D20Roll {
   const type = kind ?? (check ? "check" : undefined);
   const mode = combineModes(
     rollMode.value,
-    given,
+    ...given,
     armorMode(sheet.value?.armorClass.untrained ?? false, type, ability, "normal"),
     exhaustionMode(
       exhaustionRuleset(character.value.ruleset, houseRules.value),
@@ -316,7 +316,7 @@ export function rollCheck(
 export function rollInitiative(): D20Roll | undefined {
   const s = sheet.value;
   if (!s) return undefined;
-  const given = s.initiativeAdvantage ? "advantage" : "normal";
+  const given: D20Mode[] = s.initiativeAdvantage ? ["advantage"] : [];
   return rollCheck(
     ui("play.initiative"),
     s.initiative,

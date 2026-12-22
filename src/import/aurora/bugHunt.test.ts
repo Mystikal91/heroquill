@@ -478,4 +478,40 @@ describe("what Aurora's own program defines, which the books only name", () => {
       { type: "flag", id: "heavy-armor-speed" },
     ]);
   });
+
+  it("reads the advantage on a skill from the sentence that gives the one on initiative", () => {
+    const made = (text: string, flag = "GRANTS_INITIATIVE_ADVANTAGE") =>
+      entry(
+        read(
+          el(
+            "Magic Item",
+            "Watcher",
+            "ID_T_ITEM",
+            `<description><p>${text}</p></description>${rules(`<grant type="Grants" id="ID_INTERNAL_${flag}" />`)}`,
+          ),
+        ),
+        "item/watcher",
+      ).effects;
+    const both = [
+      { type: "rollAdvantage", on: "initiative" },
+      { type: "rollAdvantage", on: "skill", skill: "perception" },
+    ];
+    expect(
+      made("You have advantage on initiative rolls and Wisdom (Perception) checks. An eye."),
+    ).toEqual(both);
+    expect(
+      made("You have Advantage on Wisdom (Perception) checks and on Initiative rolls."),
+    ).toEqual(both);
+    expect(
+      made(
+        "You have advantage on initiative rolls and Wisdom (Perception) checks that rely on sight.",
+      ),
+    ).toEqual([both[0]]);
+    expect(
+      made(
+        "You have advantage on Dexterity (Stealth) checks. If the armor normally imposes disadvantage on such checks, they cancel.",
+        "GRANTS_IGNORE_STEALTH_DISADVANTAGE",
+      ),
+    ).toEqual([{ type: "rollAdvantage", on: "skill", skill: "stealth" }]);
+  });
 });

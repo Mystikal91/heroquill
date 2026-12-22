@@ -9147,6 +9147,11 @@
         {
           "type": "rollAdvantage",
           "on": "initiative"
+        },
+        {
+          "type": "rollAdvantage",
+          "on": "skill",
+          "skill": "perception"
         }
       ],
       "data": {

@@ -81,6 +81,10 @@ describe("the catalog of effects", () => {
       type: "ref",
       kinds: ["spell"],
     });
+    expect(effectFields("rollAdvantage").find((f) => f.key === "skill")?.type).toEqual({
+      type: "slug",
+      kind: "skill",
+    });
     expect(effectFields("expertise").find((f) => f.key === "skill")?.type).toEqual({
       type: "slug",
       kind: "skill",

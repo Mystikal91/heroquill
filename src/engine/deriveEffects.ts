@@ -55,7 +55,7 @@ export function effectResults(input: EffectsInput): EffectResults {
   return {
     conditionImmunities: [
       ...new Set(
-        effects.flatMap((e) =>
+        input.lasting.flatMap(({ effect: e }) =>
           e.type === "conditionImmunity" ? [`${ruleset}:condition/${e.condition}`] : [],
         ),
       ),

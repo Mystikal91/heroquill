@@ -152,7 +152,7 @@ const NOTES: Record<EffectType, string> = {
   critRange:
     "The lowest die that is a critical hit with weapon attacks (`min`: 19 for a Champion). The lowest counts.",
   rollAdvantage:
-    "Advantage on a roll the app makes (`on` is `initiative`: Feral Instinct). A disadvantage, such as exhaustion, cancels it.",
+    "Advantage on a roll the app makes (`on` is `initiative`, as for Feral Instinct, or `skill`: the checks of the skill in `skill`, or of every skill without it; the passive score goes up by 5). A disadvantage, such as exhaustion or noisy armor on Stealth, cancels it.",
   d20Floor:
     "A die lower than `value` counts as `value` on a check (Reliable Talent: `on` is `proficientSkills`). The highest counts.",
   uses: 'How many times a feature can be used between rests, ticked off in Play. `term` is the number: a plain number, or `{ "mod": ability }`, `{ "of": "level" }`, `{ "classLevel": slug }`, `{ "table": column }`. The terms of one entry add up; those with a `minLevel` replace one another; `minLevel` counts the level of the class that gives the feature (of the whole character when no class gives it), or of the class `levelIn` names (a slug: `cleric`). `recharge` is `short` or `long`. `pool: true` counts it as a number (points) instead of marks. `min` is the least the total can be. With `recharge: "long"`, `shortRegain` is how many uses a short rest gives back too (not for a `reserve`). `reserve` adds the points to a named reserve declared by the pack, which every source with that name shares.',
