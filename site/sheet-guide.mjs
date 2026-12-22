@@ -64,7 +64,7 @@ export const SHEET_GUIDE = {
         "Saving throws and skills",
         [
           "Your class gives you proficiency in two saving throws, and the class and the background give you skills (the background two, the class two to four of a list). Tick the box of each one you are proficient in.",
-          "The number beside a saving throw or a skill is the modifier of its ability, plus the proficiency bonus if the box is ticked. Some features double the proficiency bonus in a skill you choose. Passive Perception is 10 plus your Perception bonus; passive Insight and Investigation work the same way.",
+          "The number beside a saving throw or a skill is the modifier of its ability, plus the proficiency bonus if the box is ticked. Some features double the proficiency bonus in a skill you choose. Passive Perception is 10 plus your Perception bonus, with 5 more for advantage or 5 less for disadvantage; passive Insight and Investigation work the same way.",
         ],
       ],
       [
@@ -195,7 +195,7 @@ export const SHEET_GUIDE = {
         "Tiri salvezza e abilità",
         [
           "La classe ti dà la competenza in due tiri salvezza, e classe e background ti danno delle abilità (il background due, la classe da due a quattro scelte da un elenco). Segna la casella di ognuna in cui hai competenza.",
-          "Il numero accanto a un tiro salvezza o a un'abilità è il modificatore della sua caratteristica, più il bonus di competenza se la casella è segnata. Alcuni privilegi raddoppiano il bonus di competenza in un'abilità a scelta. La Percezione passiva è 10 più il tuo bonus di Percezione; Intuizione e Indagare passive funzionano allo stesso modo.",
+          "Il numero accanto a un tiro salvezza o a un'abilità è il modificatore della sua caratteristica, più il bonus di competenza se la casella è segnata. Alcuni privilegi raddoppiano il bonus di competenza in un'abilità a scelta. La Percezione passiva è 10 più il tuo bonus di Percezione, con 5 in più per il vantaggio o 5 in meno per lo svantaggio; Intuizione e Indagare passive funzionano allo stesso modo.",
         ],
       ],
       [
@@ -327,7 +327,7 @@ export const SHEET_GUIDE = {
         "Jets de sauvegarde et compétences",
         [
           "Votre classe vous donne la maîtrise de deux jets de sauvegarde, et la classe et l'historique vous donnent des compétences (l'historique deux, la classe deux à quatre dans une liste). Cochez la case de chacun que vous maîtrisez.",
-          "Le nombre à côté d'un jet de sauvegarde ou d'une compétence est le modificateur de sa caractéristique, plus le bonus de maîtrise si la case est cochée. Certaines aptitudes doublent le bonus de maîtrise dans une compétence choisie. La Perception passive vaut 10 plus votre bonus de Perception ; l'Intuition et l'Investigation passives se calculent de la même façon.",
+          "Le nombre à côté d'un jet de sauvegarde ou d'une compétence est le modificateur de sa caractéristique, plus le bonus de maîtrise si la case est cochée. Certaines aptitudes doublent le bonus de maîtrise dans une compétence choisie. La Perception passive vaut 10 plus votre bonus de Perception, avec 5 de plus pour l'avantage ou 5 de moins pour le désavantage ; l'Intuition et l'Investigation passives se calculent de la même façon.",
         ],
       ],
       [
@@ -459,7 +459,7 @@ export const SHEET_GUIDE = {
         "Rettungswürfe und Fertigkeiten",
         [
           "Deine Klasse gibt dir Übung in zwei Rettungswürfen, und Klasse und Hintergrund geben dir Fertigkeiten (der Hintergrund zwei, die Klasse zwei bis vier aus einer Liste). Kreuze das Kästchen jeder an, in der du geübt bist.",
-          "Die Zahl neben einem Rettungswurf oder einer Fertigkeit ist der Modifikator des Attributs, plus der Übungsbonus, wenn das Kästchen angekreuzt ist. Manche Merkmale verdoppeln den Übungsbonus in einer gewählten Fertigkeit. Passive Wahrnehmung ist 10 plus dein Wahrnehmungsbonus; passives Motiv erkennen und passive Nachforschungen funktionieren genauso.",
+          "Die Zahl neben einem Rettungswurf oder einer Fertigkeit ist der Modifikator des Attributs, plus der Übungsbonus, wenn das Kästchen angekreuzt ist. Manche Merkmale verdoppeln den Übungsbonus in einer gewählten Fertigkeit. Passive Wahrnehmung ist 10 plus dein Wahrnehmungsbonus, mit 5 mehr bei Vorteil oder 5 weniger bei Nachteil; passives Motiv erkennen und passive Nachforschungen funktionieren genauso.",
         ],
       ],
       [
@@ -590,7 +590,7 @@ export const SHEET_GUIDE = {
         "Tiradas de salvación y habilidades",
         [
           "Tu clase te da competencia en dos tiradas de salvación, y la clase y el trasfondo te dan habilidades (el trasfondo dos, la clase de dos a cuatro de una lista). Marca la casilla de cada una en la que seas competente.",
-          "El número junto a una tirada de salvación o una habilidad es el modificador de su característica, más el bonificador por competencia si la casilla está marcada. Algunos rasgos duplican el bonificador por competencia en una habilidad a elegir. La Percepción pasiva es 10 más tu bonificador de Percepción; la Perspicacia y la Investigación pasivas funcionan igual.",
+          "El número junto a una tirada de salvación o una habilidad es el modificador de su característica, más el bonificador por competencia si la casilla está marcada. Algunos rasgos duplican el bonificador por competencia en una habilidad a elegir. La Percepción pasiva es 10 más tu bonificador de Percepción, con 5 más por la ventaja o 5 menos por la desventaja; la Perspicacia y la Investigación pasivas funcionan igual.",
         ],
       ],
       [
