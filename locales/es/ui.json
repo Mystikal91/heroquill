@@ -3138,5 +3138,8 @@
   "choice.kind.increaseWay": "Aumento de características",
   "choice.increase.two": "+2 a una característica, +1 a otra",
   "choice.increase.three": "+1 a tres características",
-  "fx.f.orExpertise": "Pericia si ya se tiene la competencia (solo habilidades)"
+  "fx.f.orExpertise": "Pericia si ya se tiene la competencia (solo habilidades)",
+  "sheet.initiativeAdvantage": "Ventaja en las tiradas de iniciativa",
+  "fx.rollAdvantage": "Ventaja en una tirada",
+  "fxhelp.rollAdvantage": "La iniciativa se tira con ventaja."
 }

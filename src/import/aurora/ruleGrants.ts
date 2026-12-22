@@ -1,4 +1,5 @@
 import type { Effect } from "../../data/schema";
+import { HEAVY_ARMOR_SPEED, QUIET_ARMOR } from "../../engine/equipment";
 import { type Context, FEATURE_TYPES, type Source, isAsiOffer } from "./registry";
 import { type MappedRules, type Rule, heldName, readRules, tail } from "./ruleParsing";
 import { EXPERTISE_ID, proficiencyOf, skillOf } from "./ruleProficiencies";
@@ -20,6 +21,12 @@ const SKILL_OR_DOUBLE = /^ID_INTERNAL_GRANTS_PROFICIENCY_SKILL_OR_DOUBLE_(.+)$/;
  */
 export function programFlag(aid: string): Effect | undefined {
   if (DOUBLED_CAPACITY.has(aid)) return { type: "carryingCapacity", value: 2 };
+  if (aid === "ID_INTERNAL_GRANTS_INITIATIVE_ADVANTAGE")
+    return { type: "rollAdvantage", on: "initiative" };
+  if (aid === "ID_INTERNAL_GRANTS_IGNORE_STEALTH_DISADVANTAGE")
+    return { type: "flag", id: QUIET_ARMOR };
+  if (aid === "ID_INTERNAL_GRANT_ARMOR_IGNORE_STRENGTH_REQUIREMENT")
+    return { type: "flag", id: HEAVY_ARMOR_SPEED };
   const skill = skillOf(aid.match(SKILL_OR_DOUBLE)?.[1] ?? "");
   return skill
     ? { type: "proficiency", category: "skill", target: skill, orExpertise: true }

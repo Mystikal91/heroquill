@@ -135,7 +135,12 @@
     {
       "id": "srd51:feature/feral-instinct",
       "kind": "feature",
-      "effects": [],
+      "effects": [
+        {
+          "type": "rollAdvantage",
+          "on": "initiative"
+        }
+      ],
       "data": {
         "class": "srd51:class/barbarian",
         "level": 7

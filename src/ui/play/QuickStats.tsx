@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { rollCheck } from "../../app/play";
+import { rollInitiative } from "../../app/play";
 import { content, sheet } from "../../app/store";
 import type { ExplainTarget } from "../../engine/explain";
 import { signed, ui } from "../../i18n/ui";
@@ -84,9 +84,7 @@ export function QuickStats({ children }: { children?: ComponentChildren }) {
           short={ui("quick.initiative")}
           full={ui("sheet.initiative")}
           value={signed(s.initiative)}
-          onRoll={() =>
-            rollCheck(ui("play.initiative"), s.initiative, undefined, undefined, "check", "dex")
-          }
+          onRoll={rollInitiative}
         />
         <Stat
           icon={<BootIcon />}

@@ -1514,11 +1514,11 @@ it by hand. Run `npm run docs:pack` to update it.
 
 ### Effects
 
-44 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
+45 types. Every effect is an object with a `type` and the fields listed; the optional fields can be left out.
 
 #### `flag`
 
-Sets a name that `when.requires` can ask for, for a rule that says "this is held" without being an entry. It counts only where the effect itself applies, so a flag inside a `when` is set only while that holds.
+Sets a name that `when.requires` can ask for, for a rule that says "this is held" without being an entry. It counts only where the effect itself applies, so a flag inside a `when` is set only while that holds. The app itself asks for three: `two-weapon-fighting`, `heavy-armor-speed` (the Strength an armor asks for does not count: a 2014 dwarf, mithral armor) and `quiet-armor` (the armor worn gives no disadvantage on Stealth).
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -1918,6 +1918,14 @@ A die lower than `value` counts as `value` on a check (Reliable Talent: `on` is 
 | --- | --- | --- | --- |
 | `value` | number (integer, min 2, max 20) | **yes** |  |
 | `on` | `proficientSkills` | **yes** |  |
+
+#### `rollAdvantage`
+
+Advantage on a roll the app makes (`on` is `initiative`: Feral Instinct). A disadvantage, such as exhaustion, cancels it.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `on` | `initiative` | **yes** |  |
 
 #### `uses`
 

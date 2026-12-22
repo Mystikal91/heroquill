@@ -3138,5 +3138,8 @@
   "choice.kind.increaseWay": "Augmentation de caractéristiques",
   "choice.increase.two": "+2 à une caractéristique, +1 à une autre",
   "choice.increase.three": "+1 à trois caractéristiques",
-  "fx.f.orExpertise": "Expertise si la maîtrise est déjà acquise (compétences seulement)"
+  "fx.f.orExpertise": "Expertise si la maîtrise est déjà acquise (compétences seulement)",
+  "sheet.initiativeAdvantage": "Avantage aux jets d'initiative",
+  "fx.rollAdvantage": "Avantage sur un jet",
+  "fxhelp.rollAdvantage": "L'initiative se lance avec l'avantage."
 }

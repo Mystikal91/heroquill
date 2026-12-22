@@ -3,8 +3,9 @@ import "fake-indexeddb/auto";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { loadContent } from "../content/browser";
 import { createCharacter } from "../engine/character";
+import { setExhaustion } from "../engine/exhaustion";
 import { setSpellActive } from "../engine/play";
-import { changePlay, rollCheck, rollLog } from "./play";
+import { changePlay, rollCheck, rollInitiative, rollLog, rollMode } from "./play";
 import { character, content } from "./store";
 
 const BLESS = "srd51:spell/bless";
@@ -57,5 +58,40 @@ describe("a die that an effect adds to the rolls (Bless)", () => {
     rollLog.value = [];
     rollCheck("Check", 3, undefined, true, "check");
     expect(rollLog.value[0]?.detail).not.toMatch(/d4/);
+  });
+});
+
+describe("initiative with advantage (Feral Instinct)", () => {
+  beforeAll(async () => {
+    content.value = await loadContent(["en"]);
+  });
+
+  const faces = (level: number) => {
+    const c = createCharacter("srd51");
+    c.classes = [{ classId: "srd51:class/barbarian", level }];
+    character.value = c;
+    return () => {
+      rollLog.value = [];
+      rollInitiative();
+      return rollLog.value[0]?.parts?.d20;
+    };
+  };
+
+  it("rolls two dice and keeps the higher, from level 7", () => {
+    expect(faces(6)()?.mode).toBe("normal");
+    const d20 = faces(7)();
+    expect(d20?.mode).toBe("advantage");
+    expect(d20?.faces).toHaveLength(2);
+  });
+
+  it("is cancelled by a disadvantage, and by no other roll taken", () => {
+    const roll = faces(7);
+    rollCheck("Athletics", 0, undefined, true, "check", "str");
+    expect(rollLog.value[0]?.parts?.d20?.mode).toBe("normal");
+    rollMode.value = "disadvantage";
+    expect(roll()?.mode).toBe("normal");
+    rollMode.value = "normal";
+    changePlay((p) => setExhaustion(p, 1));
+    expect(roll()?.mode).toBe("normal");
   });
 });

@@ -30,7 +30,14 @@ import {
 import { damageName } from "../ui/damageName";
 import { movementLines } from "../ui/movementLines";
 import { damageEffectRows } from "../ui/play/DamageEffects";
-import { type LogEntry, changePlay, damageCharacter, rollCheck, rollLog } from "./play";
+import {
+  type LogEntry,
+  changePlay,
+  damageCharacter,
+  rollCheck,
+  rollInitiative,
+  rollLog,
+} from "./play";
 import { character, content, sheet } from "./store";
 
 /**
@@ -444,9 +451,8 @@ export function leaveTable() {
 
 /** The DM asked for the initiative: roll it as the quick strip does and send the total. */
 export function answerInitiative() {
-  const s = sheet.value;
-  if (!s) return;
-  const roll = rollCheck(ui("play.initiative"), s.initiative, undefined, undefined, "check", "dex");
+  const roll = rollInitiative();
+  if (!roll) return;
   toDm({ t: "initiative", value: roll.total });
   initiativeAsked.value = false;
 }

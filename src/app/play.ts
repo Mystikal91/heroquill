@@ -15,6 +15,7 @@ import { RAGE_ROUNDS, RAGE_ROUNDS_2024 } from "../engine/durations";
 import {
   type ExhaustionRoll,
   armorMode,
+  combineModes,
   exhaustionLevel,
   exhaustionMode,
 } from "../engine/exhaustion";
@@ -250,17 +251,19 @@ export function rollCheck(
   kind?: ExhaustionRoll,
   /** The ability the roll uses: armor worn without training gives disadvantage on Strength and Dexterity. */
   ability?: string,
+  /** How a feature of the character makes this roll (advantage on initiative). */
+  given: D20Mode = "normal",
 ): D20Roll {
   const type = kind ?? (check ? "check" : undefined);
-  const mode = armorMode(
-    sheet.value?.armorClass.untrained ?? false,
-    type,
-    ability,
+  const mode = combineModes(
+    rollMode.value,
+    given,
+    armorMode(sheet.value?.armorClass.untrained ?? false, type, ability, "normal"),
     exhaustionMode(
       exhaustionRuleset(character.value.ruleset, houseRules.value),
       exhaustionLevel(character.value.play),
       type,
-      rollMode.value,
+      "normal",
     ),
   );
   const roll = rollD20(bonus, mode, undefined, options);
@@ -307,6 +310,22 @@ export function rollCheck(
     },
   });
   return extra > 0 ? { ...roll, total: roll.total + extra } : roll;
+}
+
+/** Rolls the initiative of the character, with the advantage a feature or an item gives. */
+export function rollInitiative(): D20Roll | undefined {
+  const s = sheet.value;
+  if (!s) return undefined;
+  const given = s.initiativeAdvantage ? "advantage" : "normal";
+  return rollCheck(
+    ui("play.initiative"),
+    s.initiative,
+    undefined,
+    undefined,
+    "check",
+    "dex",
+    given,
+  );
 }
 
 /** Spends the inspiration to roll a d20 again: the new roll is the one that counts. */

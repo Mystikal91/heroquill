@@ -464,4 +464,18 @@ describe("what Aurora's own program defines, which the books only name", () => {
     expect(sheet.proficiencies.weapon).toContain("rapiers");
     expect(made.unsupportedBy.ID_T_TRAIT).toBeUndefined();
   });
+
+  it("rolls initiative with advantage, and wears mithral without its drawbacks", () => {
+    const flag = (id: string) => `<grant type="Grants" id="ID_INTERNAL_${id}" />`;
+    const made = speciesOf(
+      flag("GRANTS_INITIATIVE_ADVANTAGE") +
+        flag("GRANTS_IGNORE_STEALTH_DISADVANTAGE") +
+        flag("GRANT_ARMOR_IGNORE_STRENGTH_REQUIREMENT"),
+    );
+    expect(entry(made, "trait/quick").effects).toEqual([
+      { type: "rollAdvantage", on: "initiative" },
+      { type: "flag", id: "quiet-armor" },
+      { type: "flag", id: "heavy-armor-speed" },
+    ]);
+  });
 });

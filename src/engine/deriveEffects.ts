@@ -8,6 +8,7 @@ type EffectResults = Pick<
   DerivedSheet,
   | "conditionImmunities"
   | "critRange"
+  | "initiativeAdvantage"
   | "attacksPerAction"
   | "rollDice"
   | "selfHeals"
@@ -28,6 +29,8 @@ type EffectResults = Pick<
 interface EffectsInput {
   effects: readonly Effect[];
   sourced: readonly SourcedEffect[];
+  /** The effects that count in the shape of a beast too: without those of what is worn. */
+  lasting: readonly SourcedEffect[];
   levelOf: (source: string) => number;
   abilities: Record<Ability, AbilityResult>;
   /** The martial arts die of a monk, for a heal that rolls it. */
@@ -58,6 +61,9 @@ export function effectResults(input: EffectsInput): EffectResults {
       ),
     ],
     critRange: Math.min(20, ...effects.flatMap((e) => (e.type === "critRange" ? [e.min] : []))),
+    initiativeAdvantage: input.lasting.some(
+      ({ effect: e }) => e.type === "rollAdvantage" && e.on === "initiative",
+    ),
     attacksPerAction: Math.max(
       1,
       ...sourced.flatMap(({ effect, source }) =>

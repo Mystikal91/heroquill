@@ -1,4 +1,4 @@
-import { damageCharacter, rollCheck, vitals } from "../../app/play";
+import { damageCharacter, rollInitiative, vitals } from "../../app/play";
 import { changePlay, hpUndo, undoHp } from "../../app/play";
 import { PLAY_GROUPS, type PlayGroup, playGroup, showPlayGroup } from "../../app/playView";
 import { character, content, sheet } from "../../app/store";
@@ -71,13 +71,7 @@ export function StatusBar() {
           <small>{ui("play.ac")}</small>
           <b>{s.armorClass.value}</b>
         </ExplainButton>
-        <button
-          type="button"
-          class="ps-stat ps-roll"
-          onClick={() =>
-            rollCheck(ui("play.initiative"), s.initiative, undefined, undefined, "check", "dex")
-          }
-        >
+        <button type="button" class="ps-stat ps-roll" onClick={rollInitiative}>
           <small>{ui("play.init")}</small>
           <b>{signed(s.initiative)}</b>
         </button>

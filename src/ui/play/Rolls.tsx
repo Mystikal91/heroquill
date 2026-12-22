@@ -4,6 +4,7 @@ import {
   clearLog,
   rollCheck,
   rollDiceText,
+  rollInitiative,
   rollLog,
   rollMode,
 } from "../../app/play";
@@ -26,6 +27,7 @@ function RollButton({
   ability,
   check,
   kind,
+  onRoll,
 }: {
   label: string;
   bonus: number;
@@ -38,13 +40,18 @@ function RollButton({
   check?: boolean;
   /** An ability check, an attack roll or a saving throw (the 2014 exhaustion gives disadvantage on them). */
   kind?: ExhaustionRoll;
+  /** Makes the roll in its own way (initiative). */
+  onRoll?: () => void;
 }) {
   return (
     <button
       type="button"
       class="roll-btn"
       data-ability={ability}
-      onClick={() => rollCheck(name, bonus, floor ? { floor } : undefined, check, kind, ability)}
+      onClick={
+        onRoll ??
+        (() => rollCheck(name, bonus, floor ? { floor } : undefined, check, kind, ability))
+      }
     >
       <span>{label}</span>
       <b>{signed(bonus)}</b>
@@ -106,9 +113,10 @@ function RollsPanel({ part }: { part: "attacks" | "checks" }) {
               label={ui("play.initiative")}
               bonus={s.initiative}
               ability="dex"
-              kind="check"
+              onRoll={rollInitiative}
             />
           </div>
+          {s.initiativeAdvantage && <p class="muted">{ui("sheet.initiativeAdvantage")}</p>}
           <h4>{ui("play.saves")}</h4>
           <div class="roll-grid">
             {ABILITIES.map((a) => (

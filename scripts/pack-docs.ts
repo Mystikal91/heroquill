@@ -76,7 +76,7 @@ export function describe(type: FieldType): string {
  * the engine does not compile here until it is explained, so the page cannot miss one.
  */
 const NOTES: Record<EffectType, string> = {
-  flag: 'Sets a name that `when.requires` can ask for, for a rule that says "this is held" without being an entry. It counts only where the effect itself applies, so a flag inside a `when` is set only while that holds.',
+  flag: 'Sets a name that `when.requires` can ask for, for a rule that says "this is held" without being an entry. It counts only where the effect itself applies, so a flag inside a `when` is set only while that holds. The app itself asks for three: `two-weapon-fighting`, `heavy-armor-speed` (the Strength an armor asks for does not count: a 2014 dwarf, mithral armor) and `quiet-armor` (the armor worn gives no disadvantage on Stealth).',
   abilityBonus:
     "Raises an ability score by `value`. With `max` the bonus never takes the score past it, nor lowers a higher one (`max: 20` for a belt's “+2, to a maximum of 20”, 24 for a barbarian's Primal Champion; the higher maximums come first). Without it the bonus adds in full (an ability score increase) and the sheet warns above 20.",
   abilityIncrease:
@@ -151,6 +151,8 @@ const NOTES: Record<EffectType, string> = {
     "After a failed ability check the character may add `dice` by using up one use of the feature in `spends`. If the check still fails, Play gives the use back when told so. `size` names a value (`featureValue`) of that feature which is the size of the die (Psi-Bolstered Knack: `1d6` rolled as `1d8` when the value is 8).",
   critRange:
     "The lowest die that is a critical hit with weapon attacks (`min`: 19 for a Champion). The lowest counts.",
+  rollAdvantage:
+    "Advantage on a roll the app makes (`on` is `initiative`: Feral Instinct). A disadvantage, such as exhaustion, cancels it.",
   d20Floor:
     "A die lower than `value` counts as `value` on a check (Reliable Talent: `on` is `proficientSkills`). The highest counts.",
   uses: 'How many times a feature can be used between rests, ticked off in Play. `term` is the number: a plain number, or `{ "mod": ability }`, `{ "of": "level" }`, `{ "classLevel": slug }`, `{ "table": column }`. The terms of one entry add up; those with a `minLevel` replace one another; `minLevel` counts the level of the class that gives the feature (of the whole character when no class gives it), or of the class `levelIn` names (a slug: `cleric`). `recharge` is `short` or `long`. `pool: true` counts it as a number (points) instead of marks. `min` is the least the total can be. With `recharge: "long"`, `shortRegain` is how many uses a short rest gives back too (not for a `reserve`). `reserve` adds the points to a named reserve declared by the pack, which every source with that name shares.',

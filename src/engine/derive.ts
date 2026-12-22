@@ -198,6 +198,8 @@ export interface DerivedSheet extends EquipmentResult, ChecksResult {
   conditionImmunities: string[];
   /** The lowest die that is a critical hit with weapon attacks (20, or less with Improved Critical). */
   critRange: number;
+  /** Initiative is rolled with advantage (Feral Instinct); in a beast's shape not by what is worn. */
+  initiativeAdvantage: boolean;
   /** How many attacks the Attack action makes: 1, or the most an Extra Attack of the character gives (they do not add up). */
   attacksPerAction: number;
   /** The features that add a die to a failed ability check by using up a use of another: the feature, the dice and the entry whose use is spent. */
@@ -723,10 +725,9 @@ function deriveForm(
     proficiencyBonus,
   };
   const speedMods = appliedModifiers(lasting, "speed", state);
-  // Armor the character is not strong enough for slows them, but not a 2014 dwarf.
+  // Armor the character is not strong enough for slows them (not a 2014 dwarf, see `HEAVY_ARMOR_SPEED`).
   const { tooHeavy } = equipment.armorClass;
-  if (tooHeavy && !heldIds.has("heavy-armor-speed"))
-    speedMods.push({ target: "speed", value: -10, source: tooHeavy });
+  if (tooHeavy) speedMods.push({ target: "speed", value: -10, source: tooHeavy });
   const initiativeMods = appliedModifiers(sourced, "initiative", state);
   const hpMods = appliedModifiers(sourced, "hpPerLevel", state);
   const hpFlat = appliedModifiers(sourced, "hp", state);
@@ -821,6 +822,7 @@ function deriveForm(
   const { featureDamage, ...fromEffects } = effectResults({
     effects,
     sourced,
+    lasting,
     levelOf,
     abilities,
     martialArts,

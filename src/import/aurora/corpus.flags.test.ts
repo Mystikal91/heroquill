@@ -9,11 +9,6 @@ import { programFlag } from "./ruleGrants";
  * Each one must be read by `programFlag` or be here, with the reason. A new one in the books fails the test.
  */
 const NOT_READ: [flag: RegExp, why: string][] = [
-  [/_GRANTS_INITIATIVE_ADVANTAGE$/, "to do: the app has no effect for an advantage on initiative"],
-  [
-    /_GRANTS_IGNORE_STEALTH_DISADVANTAGE$/,
-    "to do: the app has no effect for it (mithral armor, the Armorer's Infiltrator)",
-  ],
   [/_GRANTS_STEALTH_DISADVANTAGE$/, "read from the setters of the armor"],
   [/_GRANTS_PROFICIENCY_SKILL_[A-Z]+_DOUBLE$/, "the inner half of SKILL_OR_DOUBLE, which is read"],
   [/_GRANTS_WEAPON_MASTERY_FEATURE$/, "the classes of the SRD have their mastery choices"],

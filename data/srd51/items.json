@@ -7663,7 +7663,16 @@
     {
       "id": "srd51:item/mithral-armor",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "flag",
+          "id": "quiet-armor"
+        },
+        {
+          "type": "flag",
+          "id": "heavy-armor-speed"
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {
@@ -7671,8 +7680,7 @@
           "unit": "gp"
         },
         "rarity": "uncommon",
-        "attunement": false,
-        "slot": "body"
+        "attunement": false
       }
     },
     {
@@ -9135,7 +9143,12 @@
     {
       "id": "srd51:item/rod-of-alertness",
       "kind": "item",
-      "effects": [],
+      "effects": [
+        {
+          "type": "rollAdvantage",
+          "on": "initiative"
+        }
+      ],
       "data": {
         "category": "magic-items",
         "cost": {

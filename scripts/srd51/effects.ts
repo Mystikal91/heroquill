@@ -204,6 +204,7 @@ export const FEATURE_EFFECTS: Record<string, Effect[]> = {
   "feature/aura-of-courage": [{ type: "conditionImmunity", condition: "frightened" }],
 
   // Rolls.
+  "feature/feral-instinct": [{ type: "rollAdvantage", on: "initiative" }],
   "feature/improved-critical": [{ type: "critRange", min: 19 }],
   "feature/superior-critical": [{ type: "critRange", min: 18 }],
   "feature/reliable-talent": [{ type: "d20Floor", value: 10, on: "proficientSkills" }],
@@ -441,8 +442,8 @@ const DRAGON_RESISTANCE: Record<string, string> = {
  * the bonus of the named weapons and armor (they have no base item to add it to; what else a named weapon gives,
  * the luck blade's saves or the berserker axe's hit points, is here), the arrow-catching shield (only against
  * ranged attacks), the defender (the person moves its bonus), the ioun stone of mastery (a proficiency bonus),
- * speeds that are a floor (boots of striding and springing) or need an action (cloak of the manta ray), and the rod
- * of alertness (it works while planted).
+ * speeds that are a floor (boots of striding and springing) or need an action (cloak of the manta ray), and what the
+ * rod of alertness does while planted or for Perception (only its advantage on initiative is here).
  */
 const WORN_NUMBERS: Record<string, Effect[]> = {
   "cloak-of-protection": [modifier("ac", 1), modifier("save", 1)],
@@ -480,6 +481,12 @@ const WORN_NUMBERS: Record<string, Effect[]> = {
   "slippers-of-spider-climbing": [{ type: "movement", mode: "climb", feet: "walk" }],
   // Its +1 to attack and damage is left out, like the other named weapons; the hit points come with attunement.
   "berserker-axe": [modifier("hpPerLevel", 1)],
+  "rod-of-alertness": [{ type: "rollAdvantage", on: "initiative" }],
+  // "If the armor normally imposes disadvantage on Stealth or has a Strength requirement, the mithral version doesn't."
+  "mithral-armor": [
+    { type: "flag", id: "quiet-armor" },
+    { type: "flag", id: "heavy-armor-speed" },
+  ],
 };
 
 /** The Strength of each 2014 belt of giant strength (the 2024 SRD has one belt whose giant the person picks). */
@@ -519,6 +526,8 @@ const WORN_NUMBERS_2024_ONLY: Record<string, Effect[]> = {
     { type: "movement", mode: "climb", feet: "walk" },
     { type: "movement", mode: "swim", feet: "walk" },
   ],
+  "sentinel-shield": [{ type: "rollAdvantage", on: "initiative" }],
+  "weapon-of-warning": [{ type: "rollAdvantage", on: "initiative" }],
   "thunderous-greatclub": [{ type: "abilityFloor", ability: "str", value: 20 }],
   // The 2014 text of the source has no darkvision; like the resistance, it is for one who is not a dwarf.
   "belt-of-dwarvenkind": [
@@ -857,6 +866,8 @@ export function magicItemSlot(index: string, category: string): ItemSlotName | u
       ([key]) => index === key || index.startsWith(`${key}-`),
     )?.[1];
   if (category === "armor" && SHIELDS.has(index)) return "shield";
+  // What the armor worn is made of: with a place of its own it would take off the armor it goes with.
+  if (index === "mithral-armor") return undefined;
   if (category === "weapon" && TWO_HANDED_MAGIC.has(index)) return "twoHands";
   return MAGIC_SLOT_OF_CATEGORY[category];
 }

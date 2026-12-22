@@ -145,6 +145,10 @@ const isProficient = (held: Set<string>, keys: string[]) => keys.some((k) => hel
 
 /** The fighting style Two-Weapon Fighting (the fighter's, the ranger's or an imported one: each sets this flag). */
 export const TWO_WEAPON_FIGHTING = "two-weapon-fighting";
+/** The Strength an armor asks for does not count (a 2014 dwarf, mithral armor, an armorer's arcane armor). */
+export const HEAVY_ARMOR_SPEED = "heavy-armor-speed";
+/** The armor worn gives no disadvantage on Stealth (mithral armor). */
+export const QUIET_ARMOR = "quiet-armor";
 const knowsTwoWeaponFighting = (seen: ReadonlySet<string>) => seen.has(TWO_WEAPON_FIGHTING);
 
 export function proficiencyKeys(proficiencies: Record<ProficiencyCategory, string[]>): Set<string> {
@@ -239,8 +243,10 @@ function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
   }))
     parts.push({ source: "feature", value: m.value, feature: m.source });
 
+  const tooWeak = (armor: { strengthMinimum: number }) =>
+    abilities.str.score < armor.strengthMinimum && !ctx.seen.has(HEAVY_ARMOR_SPEED);
   for (const { itemId, armor } of armors) {
-    if (abilities.str.score < armor.strengthMinimum)
+    if (tooWeak(armor))
       warn(warnings, "strengthMinimum", { item: itemId, minimum: armor.strengthMinimum });
     if (!isProficient(held, armor.proficiency)) warn(warnings, "notProficient", { item: itemId });
   }
@@ -251,9 +257,10 @@ function deriveArmorClass(ctx: Context, state: ArmorState): ArmorClassResult {
   return {
     value: overridden ? override : computed,
     overridden,
-    stealthDisadvantage: armors.some((a) => a.armor.stealthDisadvantage),
+    stealthDisadvantage:
+      armors.some((a) => a.armor.stealthDisadvantage) && !ctx.seen.has(QUIET_ARMOR),
     untrained: armors.some((a) => !isProficient(held, a.armor.proficiency)),
-    ...(body && abilities.str.score < body.armor.strengthMinimum && { tooHeavy: body.itemId }),
+    ...(body && tooWeak(body.armor) && { tooHeavy: body.itemId }),
     parts,
   };
 }

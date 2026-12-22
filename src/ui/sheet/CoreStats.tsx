@@ -183,6 +183,7 @@ export function Attacks() {
         ))}
       </ul>
       <ExtraDamageList />
+      {s.initiativeAdvantage && <p class="note">{ui("sheet.initiativeAdvantage")}</p>}
       {s.armorClass.stealthDisadvantage && <p class="note">{ui("sheet.stealthDisadvantage")}</p>}
       {s.armorClass.untrained && <p class="note">{ui("armor.untrained")}</p>}
       <Bonuses />

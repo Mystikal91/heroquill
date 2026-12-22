@@ -69,6 +69,7 @@ export const EFFECT_META: Record<EffectType, EffectMeta> = {
   extraDamage: meta("combat", "advanced", "Damage added to attacks, rolled by a card."),
   extraAttack: meta("combat", "advanced", "More attacks with the Attack action."),
   critRange: meta("combat", "advanced", "The lowest die that is a critical hit."),
+  rollAdvantage: meta("combat", "advanced", "Initiative is rolled with advantage."),
   weaponAbility: meta("combat", "advanced", "Attack with another ability."),
   selfHeal: meta("combat", "advanced", "Using the feature heals the character."),
   checkBoost: meta("combat", "advanced", "Add dice to a failed check."),

@@ -66,6 +66,16 @@ export function exhaustedHitPoints(ruleset: string, level: number, max: number):
   return ruleset !== "srd52" && level >= 4 ? Math.floor(max / 2) : max;
 }
 
+/**
+ * How a d20 is rolled when several things have a say (the mode the person picked, a feature, exhaustion, armor):
+ * any number of advantages and any number of disadvantages cancel each other out, in both editions.
+ */
+export function combineModes(...modes: D20Mode[]): D20Mode {
+  const up = modes.includes("advantage");
+  const down = modes.includes("disadvantage");
+  return up === down ? "normal" : up ? "advantage" : "disadvantage";
+}
+
 export type ExhaustionRoll = "check" | "attack" | "save";
 
 /**
