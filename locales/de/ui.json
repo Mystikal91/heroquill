@@ -3137,5 +3137,6 @@
   "studio.increaseFew": "Hake mindestens drei Attribute an: Mit weniger bewirkt der Effekt nichts.",
   "choice.kind.increaseWay": "Attributserhöhung",
   "choice.increase.two": "+2 auf ein Attribut, +1 auf ein anderes",
-  "choice.increase.three": "+1 auf drei Attribute"
+  "choice.increase.three": "+1 auf drei Attribute",
+  "fx.f.orExpertise": "Expertise, wenn bereits geübt (nur Fertigkeiten)"
 }

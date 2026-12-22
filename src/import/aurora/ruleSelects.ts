@@ -16,6 +16,7 @@ import {
   proficiencyOf,
   skillExpertise,
   taggedProficiencies,
+  weaponsByCategory,
 } from "./ruleProficiencies";
 import { bookSchoolOf, freeCast, selectLevel, spellChoices } from "./ruleSpells";
 
@@ -75,6 +76,15 @@ export function mapSelect(
       choose: rule.number,
       grants: "expertise",
       from: skillExpertise(rule.supports) as string[],
+    });
+  } else if (rule.type === "Proficiency" && weaponsByCategory(ctx, rule.supports)?.length) {
+    // Older imports did not make this choice: a number of its own.
+    mapped.effects.push({
+      type: "choice",
+      id: nextChoiceId("extra"),
+      choose: rule.number,
+      grants: "proficiency",
+      from: weaponsByCategory(ctx, rule.supports) as string[],
     });
   } else if (rule.type === "Proficiency") {
     const listed = rule.supports.split(/\s*[,|]+\s*/).filter((t) => t.startsWith("ID_"));

@@ -144,7 +144,11 @@ export async function loadContent(
     index,
     monsters,
     text,
-    name: (id) => text(id, "name") ?? prettify(id.split("/")[1] ?? id),
+    // The 2024 SRD names only the kinds of weapon its classes use: the others have their name in the 2014 one.
+    name: (id) =>
+      text(id, "name") ??
+      text(id.replace(/^srd52:proficiency\//, "srd51:proficiency/"), "name") ??
+      prettify(id.split("/")[1] ?? id),
     fields: (id) => {
       const prefix = `${id}.`;
       return [...texts.keys()]

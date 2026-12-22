@@ -1552,12 +1552,13 @@ The ability increase of a 2024 background, among the `abilities` listed (three f
 
 #### `proficiency`
 
-Proficiency in one thing. `category` is `skill`, `save`, `weapon`, `armor`, `tool` or `language`; `target` is the slug of an entry of the matching kind (`arcana`, `smiths-tools`, `simple-weapons`, `common`) or, for a save, an ability (`wis`).
+Proficiency in one thing. `category` is `skill`, `save`, `weapon`, `armor`, `tool` or `language`; `target` is the slug of an entry of the matching kind (`arcana`, `smiths-tools`, `simple-weapons`, `common`) or, for a save, an ability (`wis`). For a skill, `orExpertise` gives expertise in it instead when the character has the proficiency from anything else (the 2024 Keen Mind).
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `category` | `skill` or `save` or `weapon` or `armor` or `tool` or `language` | **yes** |  |
 | `target` | text | **yes** |  |
+| `orExpertise` | boolean | no |  |
 
 #### `trait`
 

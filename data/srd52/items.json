@@ -214,6 +214,7 @@
           },
           "mastery": "srd52:property/mastery-topple",
           "proficiency": [
+            "weapon:battleaxes",
             "weapon:martial-weapons"
           ]
         }
@@ -311,6 +312,7 @@
           },
           "mastery": "srd52:property/mastery-vex",
           "proficiency": [
+            "weapon:blowguns",
             "weapon:martial-weapons"
           ]
         }
@@ -786,6 +788,7 @@
           },
           "mastery": "srd52:property/mastery-slow",
           "proficiency": [
+            "weapon:clubs",
             "weapon:simple-weapons"
           ]
         }
@@ -919,6 +922,7 @@
           },
           "mastery": "srd52:property/mastery-nick",
           "proficiency": [
+            "weapon:daggers",
             "weapon:simple-weapons"
           ]
         }
@@ -956,6 +960,7 @@
           },
           "mastery": "srd52:property/mastery-vex",
           "proficiency": [
+            "weapon:darts",
             "weapon:simple-weapons"
           ]
         }
@@ -1305,6 +1310,7 @@
           },
           "mastery": "srd52:property/mastery-sap",
           "proficiency": [
+            "weapon:flails",
             "weapon:martial-weapons"
           ]
         }
@@ -1386,6 +1392,7 @@
           },
           "mastery": "srd52:property/mastery-graze",
           "proficiency": [
+            "weapon:glaives",
             "weapon:martial-weapons"
           ]
         }
@@ -1450,6 +1457,7 @@
           },
           "mastery": "srd52:property/mastery-cleave",
           "proficiency": [
+            "weapon:greataxes",
             "weapon:martial-weapons"
           ]
         }
@@ -1481,6 +1489,7 @@
           },
           "mastery": "srd52:property/mastery-push",
           "proficiency": [
+            "weapon:greatclubs",
             "weapon:simple-weapons"
           ]
         }
@@ -1513,6 +1522,7 @@
           },
           "mastery": "srd52:property/mastery-graze",
           "proficiency": [
+            "weapon:greatswords",
             "weapon:martial-weapons"
           ]
         }
@@ -1546,6 +1556,7 @@
           },
           "mastery": "srd52:property/mastery-cleave",
           "proficiency": [
+            "weapon:halberds",
             "weapon:martial-weapons"
           ]
         }
@@ -1642,6 +1653,7 @@
           },
           "mastery": "srd52:property/mastery-vex",
           "proficiency": [
+            "weapon:handaxes",
             "weapon:simple-weapons"
           ]
         }
@@ -1693,6 +1705,7 @@
           },
           "mastery": "srd52:property/mastery-push",
           "proficiency": [
+            "weapon:crossbows-heavy",
             "weapon:martial-weapons"
           ]
         }
@@ -1849,6 +1862,7 @@
           },
           "mastery": "srd52:property/mastery-slow",
           "proficiency": [
+            "weapon:javelins",
             "weapon:simple-weapons"
           ]
         }
@@ -1946,6 +1960,7 @@
           },
           "mastery": "srd52:property/mastery-topple",
           "proficiency": [
+            "weapon:lances",
             "weapon:martial-weapons"
           ]
         }
@@ -2052,6 +2067,7 @@
           },
           "mastery": "srd52:property/mastery-slow",
           "proficiency": [
+            "weapon:crossbows-light",
             "weapon:simple-weapons"
           ]
         }
@@ -2088,6 +2104,7 @@
           },
           "mastery": "srd52:property/mastery-nick",
           "proficiency": [
+            "weapon:light-hammers",
             "weapon:simple-weapons"
           ]
         }
@@ -2138,6 +2155,7 @@
           },
           "mastery": "srd52:property/mastery-slow",
           "proficiency": [
+            "weapon:longbows",
             "weapon:martial-weapons"
           ]
         }
@@ -2235,6 +2253,7 @@
           },
           "mastery": "srd52:property/mastery-sap",
           "proficiency": [
+            "weapon:maces",
             "weapon:simple-weapons"
           ]
         }
@@ -2347,6 +2366,7 @@
           },
           "mastery": "srd52:property/mastery-topple",
           "proficiency": [
+            "weapon:mauls",
             "weapon:martial-weapons"
           ]
         }
@@ -2376,6 +2396,7 @@
           },
           "mastery": "srd52:property/mastery-sap",
           "proficiency": [
+            "weapon:morningstars",
             "weapon:martial-weapons"
           ]
         }
@@ -2410,6 +2431,7 @@
           },
           "mastery": "srd52:property/mastery-slow",
           "proficiency": [
+            "weapon:muskets",
             "weapon:martial-weapons"
           ]
         }
@@ -2628,6 +2650,7 @@
           },
           "mastery": "srd52:property/mastery-push",
           "proficiency": [
+            "weapon:pikes",
             "weapon:martial-weapons"
           ]
         }
@@ -2661,6 +2684,7 @@
           },
           "mastery": "srd52:property/mastery-vex",
           "proficiency": [
+            "weapon:pistols",
             "weapon:martial-weapons"
           ]
         }
@@ -2895,6 +2919,7 @@
           },
           "mastery": "srd52:property/mastery-topple",
           "proficiency": [
+            "weapon:quarterstaffs",
             "weapon:simple-weapons"
           ]
         }
@@ -3260,6 +3285,7 @@
           },
           "mastery": "srd52:property/mastery-vex",
           "proficiency": [
+            "weapon:shortbows",
             "weapon:simple-weapons"
           ]
         }
@@ -3340,6 +3366,7 @@
           },
           "mastery": "srd52:property/mastery-nick",
           "proficiency": [
+            "weapon:sickles",
             "weapon:simple-weapons"
           ]
         }
@@ -3388,6 +3415,7 @@
           },
           "mastery": "srd52:property/mastery-slow",
           "proficiency": [
+            "weapon:slings",
             "weapon:simple-weapons"
           ]
         }
@@ -3444,6 +3472,7 @@
           },
           "mastery": "srd52:property/mastery-sap",
           "proficiency": [
+            "weapon:spears",
             "weapon:simple-weapons"
           ]
         }
@@ -3757,6 +3786,7 @@
           },
           "mastery": "srd52:property/mastery-topple",
           "proficiency": [
+            "weapon:tridents",
             "weapon:martial-weapons"
           ]
         }
@@ -3840,6 +3870,7 @@
           },
           "mastery": "srd52:property/mastery-push",
           "proficiency": [
+            "weapon:warhammers",
             "weapon:martial-weapons"
           ]
         }
@@ -3875,6 +3906,7 @@
           },
           "mastery": "srd52:property/mastery-sap",
           "proficiency": [
+            "weapon:war-picks",
             "weapon:martial-weapons"
           ]
         }

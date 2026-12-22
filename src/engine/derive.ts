@@ -11,7 +11,7 @@ import {
 import { type BeastBase, beastBase, inBeastShape, withBeastChecks } from "./beastForm";
 import type { Character, ExtraDefense } from "./character";
 import { type ChecksResult, deriveChecks, halfBonus } from "./checks";
-import { type PendingChoice, type SourcedEffect, collectEffects } from "./choices";
+import { type PendingChoice, type SourcedEffect, collectEffects, doubledSkills } from "./choices";
 import { customResources } from "./custom";
 import { handReductions } from "./damageReduction";
 import { applyScoreImprovements, deriveAbilities, warnFeatPrerequisites } from "./deriveAbilities";
@@ -453,6 +453,9 @@ function deriveForm(
       ),
     ].filter((e): e is Entry => e !== undefined),
   ];
+  const proficientIn = others.flatMap(({ entry }) =>
+    entry ? classData(entry).multiclassing.proficiencies : [],
+  );
   const {
     effects,
     sourced: collected,
@@ -475,9 +478,7 @@ function deriveForm(
       levelOf,
       ruleset: character.ruleset,
       // The weapons a second class brings count for the masteries it offers (added to the sheet below).
-      proficientIn: others.flatMap(({ entry }) =>
-        entry ? classData(entry).multiclassing.proficiencies : [],
-      ),
+      proficientIn,
     },
     [
       ...character.classes.flatMap((cl) => [cl.classId, cl.subclassId ?? ""]),
@@ -644,7 +645,7 @@ function deriveForm(
   });
 
   // Expertise doubles the proficiency bonus of skills the character is proficient in.
-  const expertise = new Set<string>();
+  const expertise = doubledSkills(sourced, proficientIn);
   for (const effect of effects) {
     if (effect.type !== "expertise") continue;
     const isSkill = index.has(`${character.ruleset}:skill/${effect.skill}`);

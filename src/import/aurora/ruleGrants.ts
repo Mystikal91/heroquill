@@ -1,8 +1,30 @@
+import type { Effect } from "../../data/schema";
 import { type Context, FEATURE_TYPES, type Source, isAsiOffer } from "./registry";
 import { type MappedRules, type Rule, heldName, readRules, tail } from "./ruleParsing";
 import { EXPERTISE_ID, proficiencyOf, skillOf } from "./ruleProficiencies";
 import { freeCast, spellIdOf, spellLevelOf, spellListEffects } from "./ruleSpells";
 import { slugify } from "./xml";
+
+/** The flags of Aurora's own program that double what a character can carry ("you count as one size larger" does). */
+const DOUBLED_CAPACITY = new Set([
+  "ID_INTERNAL_GRANTS_WEIGHT_CAPACITY_COUNTS_AS_LARGER",
+  "ID_INTERNAL_GRANTS_WEIGHT_CAPACITY_DOUBLED",
+]);
+
+/** Proficiency in a skill, or expertise for who has it already (the 2024 Keen Mind and Observant). */
+const SKILL_OR_DOUBLE = /^ID_INTERNAL_GRANTS_PROFICIENCY_SKILL_OR_DOUBLE_(.+)$/;
+
+/**
+ * What a flag of Aurora's program does, for those the program works out by itself: a book only names them, so as
+ * plain flags they would be lost without a word (`corpus.flags.test.ts` lists the flags that nothing reads).
+ */
+export function programFlag(aid: string): Effect | undefined {
+  if (DOUBLED_CAPACITY.has(aid)) return { type: "carryingCapacity", value: 2 };
+  const skill = skillOf(aid.match(SKILL_OR_DOUBLE)?.[1] ?? "");
+  return skill
+    ? { type: "proficiency", category: "skill", target: skill, orExpertise: true }
+    : undefined;
+}
 
 /** A `<grant>`: what it gives goes into `mapped`. */
 export function mapGrant(
@@ -46,7 +68,12 @@ export function mapGrant(
       (r) => r.tag === "stat" && r.name.toLowerCase() === `${sense}:range`,
     );
     if (ctx.options.index.has(trait)) mapped.effects.push({ type: "trait", id: trait });
-    else if (!ranged) mapped.unsupported += 1;
+    else if (ranged) {
+      // The stat gives the sense.
+    } else if (rule.id === "ID_VISION_SUPERIORDARKVISION")
+      // Its 120 feet are in Aurora's own definition of it, which the files of a book do not have.
+      mapped.effects.push({ type: "sense", sense: "darkvision", range: 120 });
+    else mapped.unsupported += 1;
   } else if (rule.type === "Spell") {
     const spell = spellIdOf(ctx, rule.id);
     // A spell that comes at a level (the legacy of a tiefling) counts from that level.
@@ -92,7 +119,9 @@ export function mapGrant(
     if (target && isAsiOffer(target)) mapped.grants.push({ source: target, level: rule.level });
     else mapped.unsupported += 1;
   } else if (rule.type === "Grants") {
-    if (live) {
+    const known = programFlag(rule.id);
+    if (known) mapped.effects.push(known);
+    else if (live) {
       mapped.effects.push({ type: "flag", id: heldName(ctx, rule.id) });
       // The spells a Grants element adds to a list (the Genie's kind) come with it.
       const target = ctx.byAid.get(rule.id);

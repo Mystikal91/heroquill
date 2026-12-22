@@ -82,7 +82,7 @@ const NOTES: Record<EffectType, string> = {
   abilityIncrease:
     "The ability increase of a 2024 background, among the `abilities` listed (three for a background; all six for an increase that goes anywhere): the person takes +2 to one and +1 to another, or +1 to three of them. With exactly three abilities the second way leaves nothing to pick. Fewer than three give nothing. It is a rule of 2024: a 2014 character gets nothing from it, so a background can serve both editions. An entry may have more than one, each with picks of its own: two can raise the same ability. Their picks are kept by the order the effects are written in, so do not reorder them in a pack that is in use.",
   proficiency:
-    "Proficiency in one thing. `category` is `skill`, `save`, `weapon`, `armor`, `tool` or `language`; `target` is the slug of an entry of the matching kind (`arcana`, `smiths-tools`, `simple-weapons`, `common`) or, for a save, an ability (`wis`).",
+    "Proficiency in one thing. `category` is `skill`, `save`, `weapon`, `armor`, `tool` or `language`; `target` is the slug of an entry of the matching kind (`arcana`, `smiths-tools`, `simple-weapons`, `common`) or, for a save, an ability (`wis`). For a skill, `orExpertise` gives expertise in it instead when the character has the proficiency from anything else (the 2024 Keen Mind).",
   trait:
     "Gives the character a trait: another entry (kind `trait` or `feature`) with its own text and effects. This is how a species, a subspecies, a class, a feature or an option owns its traits. `minLevel` makes the trait come with that level (of the class that gives it, of the whole character for a species).",
   choice:

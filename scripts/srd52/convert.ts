@@ -1312,7 +1312,6 @@ const categoriesOf = (e: Raw): string[] =>
 
 /** Every item of the equipment table: weapons, armor, tools, adventuring gear and ammunition. */
 function convertEquipment(raw: RawSource): Converted {
-  const namedKinds = new Set(raw.proficiencies.map((p: Raw) => p.index as string));
   const entries: Entry[] = [];
   const strings: Strings = {};
   for (const e of raw.equipment) {
@@ -1336,9 +1335,10 @@ function convertEquipment(raw: RawSource): Converted {
         range: e.range,
         ...(e.throw_range && { throwRange: e.throw_range }),
         ...(e.mastery && { mastery: id("property", `mastery-${e.mastery.index}`) }),
-        // A kind of weapon some classes are proficient with by name (rapiers, scimitars): its own key first.
+        // Its own key first, as in the 2014 data: a proficiency with one kind of weapon (the rogue's rapiers, the
+        // weapon a Bladesinger of a pack picks) counts for a 2024 character too. The 2014 names of the crossbows differ.
         proficiency: [
-          ...(namedKinds.has(`${e.index}s`) ? [`weapon:${e.index}s`] : []),
+          `weapon:${{ "light-crossbow": "crossbows-light", "heavy-crossbow": "crossbows-heavy" }[e.index as string] ?? `${e.index}s`}`,
           `weapon:${category}-weapons`,
         ],
       };

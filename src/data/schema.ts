@@ -137,6 +137,8 @@ export const PlainEffectSchema = v.variant("type", [
     type: v.literal("proficiency"),
     category: ProficiencyCategorySchema,
     target: v.string(),
+    /** For a skill: expertise in it instead, when the character has the proficiency from elsewhere (2024 Keen Mind). */
+    orExpertise: v.optional(v.boolean()),
   }),
   v.object({
     type: v.literal("trait"),

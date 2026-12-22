@@ -3137,5 +3137,6 @@
   "studio.increaseFew": "Coche au moins trois caractéristiques : avec moins, l'effet ne donne rien.",
   "choice.kind.increaseWay": "Augmentation de caractéristiques",
   "choice.increase.two": "+2 à une caractéristique, +1 à une autre",
-  "choice.increase.three": "+1 à trois caractéristiques"
+  "choice.increase.three": "+1 à trois caractéristiques",
+  "fx.f.orExpertise": "Expertise si la maîtrise est déjà acquise (compétences seulement)"
 }

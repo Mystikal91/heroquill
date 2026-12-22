@@ -397,3 +397,71 @@ describe("a file with mistakes", () => {
     ]);
   });
 });
+
+describe("what Aurora's own program defines, which the books only name", () => {
+  it("sees 120 feet with superior darkvision, unless the element says how far", () => {
+    const range = (more: string) =>
+      sheetOf(
+        speciesOf(`<grant type="Vision" id="ID_VISION_SUPERIORDARKVISION" />${more}`),
+        (c) => {
+          c.choices.species = "imp1:species/runner";
+        },
+      ).senses.darkvision;
+    expect(range("")).toBe(120);
+    expect(range('<stat name="darkvision:range" value="90" bonus="base" />')).toBe(90);
+  });
+
+  it("goes past the darkvision of the species (a drow, an elf)", () => {
+    const made = read(
+      el(
+        "Sub Race",
+        "Night Elf",
+        "ID_T_SUB",
+        `<supports>Elf</supports>${rules('<grant type="Vision" id="ID_VISION_SUPERIORDARKVISION" />')}`,
+      ),
+    );
+    expect(entry(made, "subspecies/night-elf").effects).toContainEqual({
+      type: "sense",
+      sense: "darkvision",
+      range: 120,
+    });
+    expect(made.unsupportedBy.ID_T_SUB).toBeUndefined();
+  });
+
+  it("carries twice as much when it counts as one size larger", () => {
+    for (const flag of ["COUNTS_AS_LARGER", "DOUBLED"]) {
+      const made = speciesOf(
+        `<grant type="Grants" id="ID_INTERNAL_GRANTS_WEIGHT_CAPACITY_${flag}" />`,
+      );
+      expect(entry(made, "trait/quick").effects).toEqual([{ type: "carryingCapacity", value: 2 }]);
+    }
+  });
+
+  it("gives a skill, or expertise in it to who has it already", () => {
+    const made = speciesOf(
+      '<grant type="Grants" id="ID_INTERNAL_GRANTS_PROFICIENCY_SKILL_OR_DOUBLE_SLEIGHTOFHAND" />',
+    );
+    expect(entry(made, "trait/quick").effects).toEqual([
+      { type: "proficiency", category: "skill", target: "sleight-of-hand", orExpertise: true },
+    ]);
+  });
+
+  it("offers a one-handed melee weapon, without the list of Aurora's core files", () => {
+    const made = speciesOf(
+      '<select type="Proficiency" name="Weapon" supports="(ID_INTERNAL_WEAPON_CATEGORY_SIMPLE_MELEE||ID_INTERNAL_WEAPON_CATEGORY_MARTIAL_MELEE),!ID_INTERNAL_WEAPON_PROPERTY_TWOHANDED" />',
+    );
+    const sheet = sheetOf(made, (c) => {
+      c.choices.species = "imp1:species/runner";
+      c.classes = [{ classId: "srd51:class/wizard", level: 2 }];
+      c.selections = { "imp1:trait/quick/trait-extra-1": ["weapon:rapiers"] };
+    });
+    const choice = sheet.choices.find((p) => p.source === "imp1:trait/quick");
+    expect(choice?.options).toEqual(
+      expect.arrayContaining(["weapon:longswords", "weapon:rapiers", "weapon:clubs"]),
+    );
+    for (const no of ["greatswords", "longbows", "hand-crossbows", "martial-weapons"])
+      expect(choice?.options).not.toContain(`weapon:${no}`);
+    expect(sheet.proficiencies.weapon).toContain("rapiers");
+    expect(made.unsupportedBy.ID_T_TRAIT).toBeUndefined();
+  });
+});

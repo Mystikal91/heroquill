@@ -1,3 +1,4 @@
+import { readItemData } from "../../data/items";
 import { type Context, type Source, ofType } from "./registry";
 import { is2024 } from "./repeats";
 import { abilityFromWord, selectMatches } from "./ruleParsing";
@@ -143,6 +144,33 @@ export function taggedProficiencies(ctx: Context, supports: string): string[] {
         }),
     ),
   ];
+}
+
+/**
+ * The weapons a select asks for by Aurora's categories, without the two-handed ones: "(ID_INTERNAL_WEAPON_CATEGORY_
+ * SIMPLE_MELEE||..._MARTIAL_MELEE),!ID_INTERNAL_WEAPON_PROPERTY_TWOHANDED" (the Bladesinger's one-handed melee weapon).
+ * They are looked up among the weapons of the SRD, which are those of the Player's Handbook, because a book imported
+ * on its own lacks Aurora's list. Undefined for a select that says anything else.
+ */
+export function weaponsByCategory(ctx: Context, supports: string): string[] | undefined {
+  const rest = supports.replace(/\s/g, "");
+  const oneHanded = /,!ID_INTERNAL_WEAPON_PROPERTY_TWOHANDED$/;
+  const asked = rest.replace(oneHanded, "").replace(/^\((.*)\)$/, "$1");
+  const categories = asked
+    .split("||")
+    .map((w) => w.match(/^ID_INTERNAL_WEAPON_CATEGORY_(SIMPLE|MARTIAL)_(MELEE|RANGED)$/));
+  if (categories.some((m) => !m)) return undefined;
+  const wanted = new Set(categories.map((m) => `${m?.[1]} ${m?.[2]}`.toLowerCase()));
+  const found = new Set<string>();
+  for (const [id, entry] of ctx.options.index) {
+    const weapon = id.startsWith("srd51:item/") ? readItemData(entry)?.weapon : undefined;
+    if (!weapon || !wanted.has(`${weapon.category} ${weapon.kind}`)) continue;
+    if (oneHanded.test(rest) && weapon.properties.includes("srd51:property/two-handed")) continue;
+    // Its own proficiency, not the one in all the weapons of the category.
+    for (const key of weapon.proficiency)
+      if (!/^weapon:(?:simple|martial)-weapons$/.test(key)) found.add(key);
+  }
+  return [...found];
 }
 
 /** "Artisan tools", "Skill||Tool"...: the options when every word names a group of skills or tools. */

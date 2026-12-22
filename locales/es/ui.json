@@ -3137,5 +3137,6 @@
   "studio.increaseFew": "Marca al menos tres características: con menos el efecto no da nada.",
   "choice.kind.increaseWay": "Aumento de características",
   "choice.increase.two": "+2 a una característica, +1 a otra",
-  "choice.increase.three": "+1 a tres características"
+  "choice.increase.three": "+1 a tres características",
+  "fx.f.orExpertise": "Pericia si ya se tiene la competencia (solo habilidades)"
 }

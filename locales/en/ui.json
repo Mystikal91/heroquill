@@ -3137,5 +3137,6 @@
   "studio.increaseFew": "Tick at least three abilities: with fewer the effect gives nothing.",
   "choice.kind.increaseWay": "Ability score increase",
   "choice.increase.two": "+2 to one ability, +1 to another",
-  "choice.increase.three": "+1 to three abilities"
+  "choice.increase.three": "+1 to three abilities",
+  "fx.f.orExpertise": "Expertise if already proficient (skills only)"
 }

@@ -3137,5 +3137,6 @@
   "studio.increaseFew": "Spunta almeno tre caratteristiche: con meno l'effetto non dà nulla.",
   "choice.kind.increaseWay": "Aumento di caratteristiche",
   "choice.increase.two": "+2 a una caratteristica, +1 a un'altra",
-  "choice.increase.three": "+1 a tre caratteristiche"
+  "choice.increase.three": "+1 a tre caratteristiche",
+  "fx.f.orExpertise": "Maestria se si ha già la competenza (solo abilità)"
 }

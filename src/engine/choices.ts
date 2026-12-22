@@ -326,7 +326,7 @@ function walkEffects(
       choice.grants === "mastery" ? weaponProficiencies(effects, proficientIn) : undefined;
     // Expertise is offered only for a skill or tool the character is proficient in and has no expertise in yet.
     const skilled =
-      choice.grants === "expertise" ? skillProficiencies(effects, proficientIn) : undefined;
+      choice.grants === "expertise" ? skillProficiencies(sourced, proficientIn) : undefined;
     const options = all.filter(
       (o) =>
         picks.includes(o) ||
@@ -462,6 +462,30 @@ function walkEffects(
   return { effects, sourced, choices, seen, gated };
 }
 
+/**
+ * The skills that a "proficiency, or expertise if you have it" (`orExpertise`: the 2024 Keen Mind and Observant)
+ * doubles: those the character is proficient in from anything else, whatever the order the effects come in, or from
+ * an effect of this kind of another entry (two copies of one ring are one source). `more` are the proficiencies of a second class, as keys (`skill:stealth`).
+ */
+export function doubledSkills(
+  sourced: readonly SourcedEffect[],
+  more: readonly string[] = [],
+): Set<string> {
+  const skills = sourced.flatMap(({ effect: e, source }) =>
+    e.type === "proficiency" && e.category === "skill" ? [{ ...e, source }] : [],
+  );
+  const had = new Set([
+    ...more.filter((k) => k.startsWith("skill:")).map(bareSkill),
+    ...skills.filter((e) => !e.orExpertise).map((e) => e.target),
+  ]);
+  const givers = new Map<string, Set<string>>();
+  for (const { target, orExpertise, source } of skills)
+    if (orExpertise) givers.set(target, (givers.get(target) ?? new Set()).add(source));
+  return new Set(
+    [...givers].flatMap(([skill, from]) => (had.has(skill) || from.size > 1 ? [skill] : [])),
+  );
+}
+
 /** A skill or tool as expertise names it: `stealth`, also when written as a proficiency (`skill:stealth`). */
 const bareSkill = (option: string) => option.replace(/^(?:skill|tool):/, "");
 
@@ -470,15 +494,15 @@ const bareSkill = (option: string) => option.replace(/^(?:skill|tool):/, "");
  * proficiencies of a second class (`tool:thieves-tools` of a rogue taken by multiclassing).
  */
 function skillProficiencies(
-  effects: readonly Effect[],
+  sourced: readonly SourcedEffect[],
   more: readonly string[] = [],
 ): {
   proficient: Set<string>;
   expert: Set<string>;
 } {
   const proficient = new Set<string>(more.filter((k) => /^(?:skill|tool):/.test(k)).map(bareSkill));
-  const expert = new Set<string>();
-  for (const e of effects) {
+  const expert = doubledSkills(sourced, more);
+  for (const { effect: e } of sourced) {
     if (e.type === "proficiency" && (e.category === "skill" || e.category === "tool"))
       proficient.add(e.target);
     else if (e.type === "expertise") expert.add(e.skill);
